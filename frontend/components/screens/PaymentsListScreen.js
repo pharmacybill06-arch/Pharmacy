@@ -17,6 +17,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppBar from '@/components/ui/AppBar';
 import Card from '@/components/ui/Card';
 import Chip from '@/components/ui/Chip';
+import ListFooterLoader from '@/components/ui/ListFooterLoader';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import { getPaymentAppName, formatPaymentAmount } from '@/utils/paymentParser';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
@@ -271,23 +272,11 @@ export default function PaymentsListScreen({
     </View>
   );
 
-  const ListFooter = () => {
-    if (!hasMore) return <View style={styles.bottomSpacer} />;
-
-    return (
-      <Pressable style={styles.loadMoreButton} onPress={onLoadMore}>
-        {loading ? (
-          <ActivityIndicator size="small" color="#4F46E5" />
-        ) : (
-          <ThemedText style={styles.loadMoreText}>Load More</ThemedText>
-        )}
-      </Pressable>
-    );
-  };
+  const ListFooter = () => <ListFooterLoader loading={hasMore && loading && payments.length > 0} />;
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <AppBar
           title="Payments"
           onBack={onBack}
@@ -302,6 +291,8 @@ export default function PaymentsListScreen({
           ListHeaderComponent={ListHeader}
           ListEmptyComponent={payments.length === 0 ? (loading ? <SkeletonList rows={6} /> : ListEmpty) : null}
           ListFooterComponent={ListFooter}
+          onEndReached={hasMore ? onLoadMore : undefined}
+          onEndReachedThreshold={0.5}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           refreshControl={
@@ -516,20 +507,6 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 24,
     lineHeight: 20,
-  },
-
-  // Footer
-  loadMoreButton: {
-    paddingVertical: 16,
-    alignItems: 'center',
-  },
-  loadMoreText: {
-    fontSize: 14,
-    color: '#4F46E5',
-    fontWeight: '600',
-  },
-  bottomSpacer: {
-    height: 24,
   },
 
   // Loading

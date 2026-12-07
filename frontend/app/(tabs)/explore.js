@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
-import { Pressable, SafeAreaView } from 'react-native';
+import { Pressable } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import BillUploadScreen from '@/components/screens/BillUploadScreen';
 import BillFormRedesigned from '@/components/bill-form/BillFormRedesigned';
 import OnAccountPromptDialog from '@/components/ui/OnAccountPromptDialog';
@@ -589,7 +590,7 @@ export default function ExploreScreen() {
     console.log('[Camera] Permission state:', permission);
     
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#000' }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: '#000' }} edges={['top', 'bottom']}>
         <CameraView
           ref={cameraRef}
           style={{ flex: 1 }}

@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   StyleSheet,
-  SafeAreaView,
   ScrollView,
   Pressable,
   Modal,
@@ -11,6 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
 import { Ionicons } from '@expo/vector-icons';
@@ -337,6 +337,7 @@ export default function BillDetailsScreen({
 }) {
   const toast = useToast();
   const [currentBill, setCurrentBill] = useState(bill);
+  const insets = useSafeAreaInsets();
   const [quickDateModal, setQuickDateModal] = useState({ visible: false, field: null, label: '' });
   const [headerModalVisible, setHeaderModalVisible] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
@@ -367,7 +368,7 @@ export default function BillDetailsScreen({
   if (!currentBill) {
     return (
       <ThemedView style={styles.container}>
-        <SafeAreaView style={styles.safeArea}>
+        <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
           <AppBar title="Bill Details" onBack={onBack} />
           <View style={styles.emptyContainer}>
             <ThemedText style={styles.emptyText}>No bill data</ThemedText>
@@ -440,7 +441,7 @@ export default function BillDetailsScreen({
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <AppBar
           title="Bill Details"
           onBack={onBack}
@@ -595,7 +596,7 @@ export default function BillDetailsScreen({
         </ScrollView>
 
         {/* Sticky Bottom Actions */}
-        <View style={styles.stickyActions}>
+        <View style={[styles.stickyActions, { paddingBottom: 16 + insets.bottom }]}>
           <PrimaryButton
             title="Export PDF"
             icon="download-outline"

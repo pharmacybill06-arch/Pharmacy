@@ -165,7 +165,7 @@ export default function NeedsDetailsRoute() {
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={{ flex: 1 }} edges={['top']}>
+      <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
         <AppBar title="Bills me details baaki" onBack={() => router.back()} />
         <ScrollView
           contentContainerStyle={styles.content}

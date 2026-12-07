@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
 import { Ionicons } from '@expo/vector-icons';
+import ListFooterLoader from '@/components/ui/ListFooterLoader';
 import AppBar from '@/components/ui/AppBar';
 import Card from '@/components/ui/Card';
 import Chip from '@/components/ui/Chip';
@@ -111,6 +112,7 @@ export default function DistributorDetailScreen({
   searchingBills = false,
   loading = false,
   hasMoreBills = false,
+  loadingMoreBills = false,
   // Payment props
   paymentStats = null,
   recentPayments = [],
@@ -129,7 +131,7 @@ export default function DistributorDetailScreen({
   if (!distributor) {
     return (
       <ThemedView style={styles.container}>
-        <SafeAreaView style={styles.safeArea} edges={['top']}>
+        <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
           <AppBar title="Distributor" onBack={onBack} />
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color="#4F46E5" />
@@ -385,26 +387,11 @@ export default function DistributorDetailScreen({
     </View>
   );
 
-  const ListFooter = () => {
-    if (!hasMoreBills) return null;
-    
-    return (
-      <Pressable 
-        style={styles.loadMoreButton}
-        onPress={onLoadMoreBills}
-      >
-        {loading ? (
-          <ActivityIndicator size="small" color="#4F46E5" />
-        ) : (
-          <ThemedText style={styles.loadMoreText}>Load More Bills</ThemedText>
-        )}
-      </Pressable>
-    );
-  };
+  const ListFooter = () => <ListFooterLoader loading={hasMoreBills && (loadingMoreBills || loading)} />;
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <AppBar 
           title="Distributor Details" 
           onBack={onBack}
@@ -418,6 +405,8 @@ export default function DistributorDetailScreen({
           keyboardShouldPersistTaps="handled"
           ListEmptyComponent={ListEmpty}
           ListFooterComponent={ListFooter}
+          onEndReached={hasMoreBills ? onLoadMoreBills : undefined}
+          onEndReachedThreshold={0.5}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
         />
@@ -778,14 +767,5 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#64748B',
     marginTop: 12,
-  },
-  loadMoreButton: {
-    paddingVertical: 16,
-    alignItems: 'center',
-  },
-  loadMoreText: {
-    fontSize: 14,
-    color: '#4F46E5',
-    fontWeight: '600',
   },
 });

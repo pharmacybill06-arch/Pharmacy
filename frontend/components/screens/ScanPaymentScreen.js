@@ -171,7 +171,7 @@ export default function ScanPaymentScreen({
   const canContinue = status === 'done' && !!selected && !duplicate && !failed;
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <AppBar title="Scan UPI Screenshot" onBack={onBack} />
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         {status === 'idle' && (

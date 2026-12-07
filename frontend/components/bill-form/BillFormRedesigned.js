@@ -15,6 +15,7 @@ import {
 } from './bill-parser';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
 import { checkBillHeader, DATE_MESSAGES } from '@/utils/dateRules';
+import { isFlaggedPending } from './review';
 
 /**
  * BillFormRedesigned Component
@@ -34,6 +35,8 @@ export default function BillFormRedesigned({
   billImageUri = null,
   // { invoiceNumber?, invoiceDate?, dueDate? } from a server rejection
   serverFieldErrors = {},
+  // Editing an already-saved bill: no per-row checks, no "shak" highlight
+  editMode = false,
 }) {
   const { user } = useAuth();
   const userId = user?.id;
@@ -145,6 +148,11 @@ export default function BillFormRedesigned({
   const [removeDialog, setRemoveDialog] = useState({ visible: false, itemIndex: null });
   // Invoice date older than 12 months: warn, let the user confirm and save
   const [oldDateDialog, setOldDateDialog] = useState(false);
+  // "X rows me shak hai" is asked once per bill, never again after that
+  const [reviewDialog, setReviewDialog] = useState({ visible: false, count: 0 });
+  const [reviewAsked, setReviewAsked] = useState(false);
+  // Bumped to ask BillFormScreen to scroll to a row: { index, nonce }
+  const [focusItem, setFocusItem] = useState(null);
 
   const showToast = (message, type = 'info', title = '') => {
     setToast({ visible: true, message, type, title });
@@ -277,11 +285,11 @@ export default function BillFormRedesigned({
             : numericValue
           : cellValue;
 
+        // The user typed in this row, so they have looked at it: it counts as checked.
         const updatedItem = {
           ...item,
           [field]: parsedValue,
-          humanVerified: false,
-          needsReview: true,
+          humanVerified: true,
         };
 
         return updatedItem;
@@ -294,7 +302,7 @@ export default function BillFormRedesigned({
       ...prev,
       items: prev.items.map((item, itemIndex) =>
         itemIndex === index
-          ? { ...item, humanVerified: true, needsReview: false, reviewReason: [] }
+          ? { ...item, humanVerified: true }
           : item
       ),
     }));
@@ -375,9 +383,9 @@ export default function BillFormRedesigned({
       quantity: 1,
       batchNumber: '',
       expiryDate: '',
-      humanVerified: false,
-      needsReview: true,
-      reviewReason: ['New row needs human verification'],
+      // Typed by the user, not read by the AI: nothing to doubt
+      humanVerified: true,
+      needsReview: false,
     };
     updateItems([...formData.items, newItem]);
   };
@@ -475,55 +483,38 @@ export default function BillFormRedesigned({
     }
   };
 
-  const handleSubmit = () => {
-    const pendingReviewCount = formData.items.filter(
-      (item) => item.needsReview || item.humanVerified !== true
-    ).length;
+  // Rows the AI flagged that the user has neither ticked nor edited
+  const pendingFlaggedIndexes = editMode
+    ? []
+    : formData.items.reduce((acc, item, i) => (isFlaggedPending(item) ? [...acc, i] : acc), []);
 
-    if (pendingReviewCount > 0) {
-      showToast(
-        `Please verify ${pendingReviewCount} item row${pendingReviewCount === 1 ? '' : 's'} before saving.`,
-        'warning',
-        'Review Required'
-      );
+  // Runs after the "shak" prompt (or when there is nothing to ask)
+  const continueSubmit = () => {
+    const { oldDateWarning } = checkBillHeader(formData);
+    if (oldDateWarning) {
+      setOldDateDialog(true);
       return;
     }
+    onSubmit(formData);
+  };
 
-    // Invoice number + date are mandatory and must be possible dates. The button is
-    // already disabled in that state; this is the belt to that braces.
-    const { errors, oldDateWarning } = checkBillHeader(formData);
+  const handleSubmit = () => {
+    // Invoice number + date are mandatory and must be possible dates.
+    const { errors } = checkBillHeader(formData);
     const firstError = Object.values(errors)[0];
     if (firstError) {
       showToast(firstError, 'error', 'Bill details');
       return;
     }
-    if (oldDateWarning) {
-      setOldDateDialog(true);
+
+    // Row checks never block saving. Flagged rows left unseen get one reminder.
+    if (pendingFlaggedIndexes.length > 0 && !reviewAsked) {
+      setReviewAsked(true);
+      setReviewDialog({ visible: true, count: pendingFlaggedIndexes.length });
       return;
     }
 
-    // Validation
-    // if (!formData.pharmacyName.trim()) {
-    //   showToast('Pharmacy name is required', 'error', 'Error');
-    //   return;
-    // }
-
-    // if (!formData.invoiceNumber.trim()) {
-    //   showToast('Invoice number is required', 'error', 'Error');
-    //   return;
-    // }
-
-    // if (!formData.invoiceDate.trim()) {
-    //   showToast('Invoice date is required', 'error', 'Error');
-    //   return;
-    // }
-
-    // if (formData.items.length === 0) {
-    //   showToast('At least one item is required', 'error', 'Error');
-    //   return;
-    // }
-
-    onSubmit(formData);
+    continueSubmit();
   };
 
   return (
@@ -558,6 +549,27 @@ export default function BillFormRedesigned({
         onDistributorModeChange={handleDistributorModeChange}
         billImageUri={billImageUri}
         serverFieldErrors={serverFieldErrors}
+        editMode={editMode}
+        focusItem={focusItem}
+      />
+
+      <ConfirmDialog
+        visible={reviewDialog.visible}
+        title="Shak wali rows"
+        message={`${reviewDialog.count} row${reviewDialog.count === 1 ? '' : 's'} me shak hai. Dekh liya?`}
+        type="warning"
+        confirmText="Save karo"
+        cancelText="Dikhao"
+        onConfirm={() => {
+          setReviewDialog({ visible: false, count: 0 });
+          continueSubmit();
+        }}
+        onCancel={() => {
+          setReviewDialog({ visible: false, count: 0 });
+          if (pendingFlaggedIndexes.length > 0) {
+            setFocusItem({ index: pendingFlaggedIndexes[0], nonce: Date.now() });
+          }
+        }}
       />
 
       <ConfirmDialog

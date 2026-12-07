@@ -108,6 +108,7 @@ export default function BillsRoute() {
       <ScreenTransition key="edit" direction={transition}>
         <BillFormRedesigned
           initialData={editingBill}
+          editMode
           onSubmit={handleSaveBillEdit}
           onCancel={() => setEditingBill(null)}
           serverFieldErrors={editFieldErrors}

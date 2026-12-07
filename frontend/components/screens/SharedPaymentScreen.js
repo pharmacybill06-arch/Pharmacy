@@ -228,7 +228,7 @@ export default function SharedPaymentScreen({
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <AppBar title="Record Payment" onBack={onBack} />
 
         <KeyboardAvoidingView

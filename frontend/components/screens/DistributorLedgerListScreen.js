@@ -6,7 +6,7 @@ import {
   RefreshControl,
   Pressable,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -80,6 +80,7 @@ export default function DistributorLedgerListScreen({
   refreshing = false,
   onRefresh,
 }) {
+  const insets = useSafeAreaInsets();
   const renderItem = useCallback(({ item }) => (
     <DistributorLedgerRow item={item} onPress={onDistributorPress} />
   ), [onDistributorPress]);
@@ -114,7 +115,7 @@ export default function DistributorLedgerListScreen({
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <AppBar
           title="Distributor Payments"
           onBack={onBack}
@@ -137,7 +138,7 @@ export default function DistributorLedgerListScreen({
 
         {onScanScreenshot && (
           <Pressable
-            style={({ pressed }) => [styles.scanFab, pressed && { opacity: 0.85 }]}
+            style={({ pressed }) => [styles.scanFab, { bottom: 24 + insets.bottom }, pressed && { opacity: 0.85 }]}
             onPress={onScanScreenshot}
             accessibilityLabel="Scan UPI payment screenshot"
           >

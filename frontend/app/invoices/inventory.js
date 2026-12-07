@@ -11,6 +11,7 @@ import {
   TextInput,
   Modal
 } from 'react-native';
+import BottomInsetSpacer from '@/components/ui/BottomInsetSpacer';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -262,7 +263,7 @@ export default function InventoryScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <AppBar
         title="Inventory"
         onBack={() => router.back()}
@@ -391,6 +392,7 @@ export default function InventoryScreen() {
                 </View>
               </>
             )}
+            <BottomInsetSpacer />
           </View>
         </View>
       </Modal>

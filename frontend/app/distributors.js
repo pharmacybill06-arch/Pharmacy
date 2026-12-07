@@ -202,21 +202,35 @@ function DistributorsScreenContent() {
     setRefreshing(false);
   }, [userId, fetchDistributors]);
 
-  // Load more bills
+  // Next page of bills, fetched automatically as the list nears its end.
+  // The ref stops the scroll from firing a second request for the same page.
+  const loadingMoreBillsRef = useRef(false);
+  const [loadingMoreBills, setLoadingMoreBills] = useState(false);
   const handleLoadMoreBills = useCallback(async () => {
-    if (!selectedDistributor || !hasMoreBills) return;
-    
-    const nextPage = billsPage + 1;
-    const billsResult = await getDistributorBills(selectedDistributor.id, {
-      page: nextPage,
-      limit: 10,
-      search: loadedSearch.current || undefined,
-    });
+    if (!selectedDistributor || !hasMoreBills || loadingMoreBillsRef.current) return;
+    loadingMoreBillsRef.current = true;
+    setLoadingMoreBills(true);
+    try {
+      const nextPage = billsPage + 1;
+      const billsResult = await getDistributorBills(selectedDistributor.id, {
+        page: nextPage,
+        limit: 10,
+        search: loadedSearch.current || undefined,
+      });
+      const pageBills = billsResult?.bills || [];
 
-    setDistributorBills(prev => [...prev, ...(billsResult.bills || [])]);
-    setBillsPage(nextPage);
-    setBillsTotal(billsResult.total || 0);
-    setHasMoreBills(distributorBills.length + (billsResult.bills?.length || 0) < (billsResult.total || 0));
+      setDistributorBills(prev => {
+        const seen = new Set(prev.map((b) => b.id));
+        return [...prev, ...pageBills.filter((b) => !seen.has(b.id))];
+      });
+      setBillsPage(nextPage);
+      setBillsTotal(billsResult?.total || 0);
+      // An empty page means the server has nothing more, whatever total said
+      setHasMoreBills(pageBills.length > 0 && distributorBills.length + pageBills.length < (billsResult?.total || 0));
+    } finally {
+      loadingMoreBillsRef.current = false;
+      setLoadingMoreBills(false);
+    }
   }, [selectedDistributor, hasMoreBills, billsPage, distributorBills.length, getDistributorBills]);
 
   // Handle bill press — open bill details with whole-bill edit (header + per-item,
@@ -361,6 +375,7 @@ function DistributorsScreenContent() {
       <ScreenTransition key="bill-edit" direction={transition}>
         <BillFormRedesigned
           initialData={editingBill}
+          editMode
           onSubmit={handleSaveBillEdit}
           onCancel={handleCancelBillEdit}
         />
@@ -432,6 +447,7 @@ function DistributorsScreenContent() {
           onBillPress={handleBillPress}
           onBillDelete={handleBillDelete}
           onLoadMoreBills={handleLoadMoreBills}
+          loadingMoreBills={loadingMoreBills}
           loading={isLoading}
           hasMoreBills={hasMoreBills}
           paymentStats={distributorPaymentStats}

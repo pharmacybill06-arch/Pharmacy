@@ -172,7 +172,7 @@ export default function DistributorFormScreen({
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <AppBar
           title={isEditing ? 'Edit Distributor' : 'Add Distributor'}
           onBack={handleBack}

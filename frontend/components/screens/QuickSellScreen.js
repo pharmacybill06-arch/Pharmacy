@@ -10,6 +10,7 @@ import {
   Platform,
   Modal,
 } from 'react-native';
+import BottomInsetSpacer from '@/components/ui/BottomInsetSpacer';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { Ionicons } from '@expo/vector-icons';
@@ -115,6 +116,7 @@ function BatchPickerModal({ visible, batches, product, selectedId, onSelect, onC
               <ThemedText style={styles.emptyHint}>No batches on record for this product.</ThemedText>
             )}
           </ScrollView>
+          <BottomInsetSpacer />
         </View>
       </View>
     </Modal>
@@ -461,7 +463,7 @@ export default function QuickSellScreen({
   }, [canSave, cart, customerName, doctorName, customerPhone, total, onSave]);
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <AppBar title="Quick Sell" onBack={onBack} />
 
       <KeyboardAvoidingView

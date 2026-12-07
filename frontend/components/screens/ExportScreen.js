@@ -121,7 +121,7 @@ function DistributorPicker({ visible, distributors, selectedIds, multi, onToggle
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <SafeAreaView style={styles.container} edges={['top']}>
+      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
         <AppBar title="Select Distributor" onBack={onClose} />
         <View style={styles.searchBar}>
           <Ionicons name="search" size={18} color="#94A3B8" />
@@ -269,7 +269,7 @@ export default function ExportScreen({
   // ===== Step 1: pick a type =====
   if (!config) {
     return (
-      <SafeAreaView style={styles.container} edges={['top']}>
+      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
         <AppBar title="Export Data" onBack={onBack} />
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <ThemedText style={styles.introText}>
@@ -303,7 +303,7 @@ export default function ExportScreen({
   const noData = preview && preview.rowCount === 0;
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <AppBar title={config.title} onBack={() => setSelectedType(null)} />
 
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">

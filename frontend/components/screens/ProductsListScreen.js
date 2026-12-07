@@ -13,7 +13,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
 import { Ionicons } from '@expo/vector-icons';
@@ -682,6 +682,7 @@ const EmptyState = ({ hasActiveFilters, onClearFilters, onAddPress }) => (
  */
 export default function ProductsListScreen({ userId, onBack, onProductPress, onAddPress, onSellPress }) {
   const toast = useToast();
+  const insets = useSafeAreaInsets();
   const [searchQuery, setSearchQuery] = useState('');
   const [deleteDialog, setDeleteDialog] = useState({ visible: false, product: null });
   const [expandedId, setExpandedId] = useState(null);
@@ -926,7 +927,7 @@ export default function ProductsListScreen({ userId, onBack, onProductPress, onA
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <AppBar title="My Products" onBack={onBack} rightIcon="add" onRightPress={onAddPress} />
 
         <View style={styles.content}>
@@ -1078,7 +1079,7 @@ export default function ProductsListScreen({ userId, onBack, onProductPress, onA
         </View>
 
         {mergeMode && mergeSelection.length === 2 && (
-          <View style={styles.mergeActionBar}>
+          <View style={[styles.mergeActionBar, { bottom: 16 + insets.bottom }]}>
             <ThemedText style={styles.mergeActionBarText} numberOfLines={1}>
               {mergeSelection[0].name} + {mergeSelection[1].name}
             </ThemedText>

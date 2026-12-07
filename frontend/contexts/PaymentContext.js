@@ -29,7 +29,16 @@ export function PaymentProvider({ children }) {
       setIsLoading(true);
       setError(null);
       const response = await paymentApi.getPayments(userId, options);
-      setPayments(response.payments || []);
+      const pageItems = response.payments || [];
+      if ((options.page || 1) > 1) {
+        // Next page while scrolling: append, skipping anything already in the list
+        setPayments((prev) => {
+          const seen = new Set(prev.map((p) => p.id));
+          return [...prev, ...pageItems.filter((p) => !seen.has(p.id))];
+        });
+      } else {
+        setPayments(pageItems);
+      }
       setPagination({
         page: response.page || 1,
         total: response.total || 0,
