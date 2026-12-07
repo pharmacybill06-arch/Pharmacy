@@ -70,7 +70,7 @@ function ConvertForm({ sale, onBack, onConfirm, isSaving }) {
   }, [sale, customerName, customerPhone, invoiceNumber, prices, total, onConfirm]);
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <AppBar title="Create Bill" onBack={onBack} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
@@ -199,7 +199,7 @@ export default function PendingBillsScreen({
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <AppBar title="Pending Bills" onBack={onBack} />
 
       <ScrollView contentContainerStyle={styles.scrollContent}>

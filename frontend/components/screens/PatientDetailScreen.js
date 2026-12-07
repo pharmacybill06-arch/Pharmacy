@@ -11,6 +11,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import BottomInsetSpacer from '@/components/ui/BottomInsetSpacer';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
@@ -180,6 +181,7 @@ const ConfirmPickupModal = ({ visible, medicines, syncItems, onClose, onConfirm,
               disabled={isLoading}
             />
           </View>
+          <BottomInsetSpacer />
         </KeyboardAvoidingView>
       </View>
     </Modal>
@@ -211,7 +213,7 @@ export default function PatientDetailScreen({
   if (!patient) {
     return (
       <ThemedView style={styles.container}>
-        <SafeAreaView style={styles.safeArea} edges={['top']}>
+        <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
           <AppBar title="Patient" onBack={onBack} />
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color="#4F46E5" />
@@ -250,7 +252,7 @@ export default function PatientDetailScreen({
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <AppBar title="Patient Details" onBack={onBack} />
 
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>

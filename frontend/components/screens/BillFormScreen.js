@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   StyleSheet,
-  SafeAreaView,
   ScrollView,
   Pressable,
   Platform,
@@ -11,6 +10,7 @@ import {
   Image,
   Modal,
 } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
 import { Ionicons } from '@expo/vector-icons';
@@ -25,6 +25,7 @@ import UnitPickerField from '@/components/ui/UnitPickerField';
 import { PACK_LABELS, BASE_UNITS, capitalize } from '@/constants/units';
 import { useAuth } from '@/contexts/AuthContext';
 import { checkBillHeader, isExpiryBeforeInvoice, DATE_MESSAGES } from '@/utils/dateRules';
+import { isFlaggedPending } from '@/components/bill-form/review';
 
 const REVIEW_COLUMNS = [
   { key: 'name', label: 'ITEM NAME', width: 230 },
@@ -49,9 +50,11 @@ const REVIEW_TABLE_WIDTH = REVIEW_COLUMNS.reduce((sum, column) => sum + column.w
 /**
  * Item Row Component for column-based human review
  */
-const ItemReviewRow = ({ item, index, onUpdateCell, onVerify, onRemove, invoiceDate }) => {
+const ItemReviewRow = React.forwardRef(({ item, index, onUpdateCell, onVerify, onRemove, invoiceDate, editMode }, ref) => {
   const isVerified = item.humanVerified === true;
-  const needsReview = item.needsReview || !isVerified;
+  // Only rows the AI doubted get a check, and never while editing a saved bill.
+  const showCheck = !editMode && item.needsReview === true;
+  const needsReview = !editMode && isFlaggedPending(item);
   const [unitsExpanded, setUnitsExpanded] = useState(false);
 
   // Dual-unit capture (P3) — confirmed value if the row's been touched, else the
@@ -63,7 +66,7 @@ const ItemReviewRow = ({ item, index, onUpdateCell, onVerify, onRemove, invoiceD
   const hasUnitSuggestion = !!(packLabel || baseUnit || packSize);
 
   return (
-    <View>
+    <View ref={ref} collapsable={false}>
     <View
       style={[
         styles.reviewRow,
@@ -81,6 +84,7 @@ const ItemReviewRow = ({ item, index, onUpdateCell, onVerify, onRemove, invoiceD
           return (
             <View key={column.key} style={[styles.reviewCell, { width: column.width }]}>
               <View style={styles.rowActions}>
+                {showCheck ? (
                 <Pressable
                   style={[
                     styles.verifyButton,
@@ -103,6 +107,9 @@ const ItemReviewRow = ({ item, index, onUpdateCell, onVerify, onRemove, invoiceD
                     {isVerified ? 'Done' : 'Check'}
                   </ThemedText>
                 </Pressable>
+                ) : (
+                  <View style={styles.verifyPlaceholder} />
+                )}
                 <Pressable
                   style={[styles.unitsToggleButton, hasUnitSuggestion && !unitsExpanded && styles.unitsToggleButtonHint]}
                   onPress={() => setUnitsExpanded((v) => !v)}
@@ -241,7 +248,8 @@ const ItemReviewRow = ({ item, index, onUpdateCell, onVerify, onRemove, invoiceD
     )}
     </View>
   );
-};
+});
+ItemReviewRow.displayName = 'ItemReviewRow';
 
 /**
  * BillFormScreen (Redesigned)
@@ -280,32 +288,52 @@ export default function BillFormScreen({
   billImageUri = null,
   // Field errors from the server (e.g. INVALID_BILL_DETAILS), keyed by field
   serverFieldErrors = {},
+  // Editing a saved bill: no row checks
+  editMode = false,
+  // { index, nonce }: scroll to this row (from the "Dikhao" button)
+  focusItem = null,
 }) {
   // Get user ID for product suggestions
   const { user } = useAuth();
   const userId = user?.id;
   const [photoOpen, setPhotoOpen] = useState(false);
+  const insets = useSafeAreaInsets();
+  const scrollRef = useRef(null);
+  const rowRefs = useRef({});
+  const [itemsSectionKey, setItemsSectionKey] = useState(0);
 
   const itemCount = formData.items?.length || 0;
-  const pendingReviewCount = (formData.items || []).filter(
-    (item) => item.needsReview || item.humanVerified !== true
-  ).length;
+  const flaggedCount = editMode ? 0 : (formData.items || []).filter((item) => item.needsReview === true).length;
+  const pendingReviewCount = editMode ? 0 : (formData.items || []).filter(isFlaggedPending).length;
 
   // Invoice number + date are mandatory; a future invoice date or a due date before
-  // the invoice date is impossible. Confirm stays disabled until they are fixed.
+  // the invoice date is impossible. The button stays tappable and says what is wrong.
   const headerCheck = checkBillHeader(formData);
   const headerErrors = { ...serverFieldErrors, ...headerCheck.errors };
   const headerOk = Object.keys(headerCheck.errors).length === 0;
-  const canSubmit = headerOk && (itemCount === 0 || pendingReviewCount === 0);
-  const submitTitle = !headerOk
-    ? 'Invoice number aur date sahi bharein'
-    : canSubmit
-      ? 'Save Expiry Items'
-      : `Verify ${pendingReviewCount} Row${pendingReviewCount === 1 ? '' : 's'} First`;
+  const submitTitle = !headerOk ? 'Invoice number aur date sahi bharein' : 'Save Expiry Items';
+
+  // "Dikhao": open the Items section (re-mount it expanded) and scroll to the row.
+  useEffect(() => {
+    if (!focusItem) return undefined;
+    setItemsSectionKey((k) => k + 1);
+    const timer = setTimeout(() => {
+      const row = rowRefs.current[focusItem.index];
+      const scroll = scrollRef.current;
+      const inner = scroll?.getInnerViewRef?.() || scroll?.getInnerViewNode?.();
+      if (!row || !scroll || !inner) return;
+      row.measureLayout(
+        inner,
+        (_x, y) => scroll.scrollTo({ y: Math.max(0, y - 120), animated: true }),
+        () => {}
+      );
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [focusItem]);
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView style={styles.safeArea} edges={['top']}>
         <AppBar title="Edit Bill" onBack={onCancel} />
 
         <KeyboardAvoidingView
@@ -314,7 +342,8 @@ export default function BillFormScreen({
           keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         >
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          ref={scrollRef}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: 160 + insets.bottom }]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
@@ -582,10 +611,12 @@ export default function BillFormScreen({
 
           {/* Items Section */}
           <CollapsibleSection
+            key={`items-${itemsSectionKey}`}
             title="Items"
             icon="list-outline"
             defaultExpanded={true}
           >
+            {flaggedCount > 0 && (
             <View style={styles.reviewSummary}>
               <View style={styles.reviewSummaryItem}>
                 <ThemedText style={styles.reviewSummaryValue}>{itemCount}</ThemedText>
@@ -601,9 +632,10 @@ export default function BillFormScreen({
                 >
                   {pendingReviewCount}
                 </ThemedText>
-                <ThemedText style={styles.reviewSummaryLabel}>Need check</ThemedText>
+                <ThemedText style={styles.reviewSummaryLabel}>AI ko shak</ThemedText>
               </View>
             </View>
+            )}
 
             <View style={styles.itemsContainer}>
               {formData.items && formData.items.length > 0 ? (
@@ -630,6 +662,8 @@ export default function BillFormScreen({
                     {formData.items.map((item, index) => (
                       <ItemReviewRow
                         key={item.id || index}
+                        ref={(node) => { rowRefs.current[index] = node; }}
+                        editMode={editMode}
                         item={item}
                         index={index}
                         onUpdateCell={onUpdateItemCell}
@@ -661,12 +695,11 @@ export default function BillFormScreen({
         </ScrollView>
 
         {/* Sticky Bottom Actions */}
-        <View style={styles.stickyActions}>
+        <View style={[styles.stickyActions, { paddingBottom: 16 + insets.bottom }]}>
           <PrimaryButton
             title={submitTitle}
-            icon={canSubmit ? 'checkmark-circle-outline' : 'alert-circle-outline'}
+            icon={headerOk ? 'checkmark-circle-outline' : 'alert-circle-outline'}
             onPress={onSubmit}
-            disabled={!canSubmit}
           />
           
           {onSaveDraft && (
@@ -728,7 +761,6 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
-    paddingTop: Platform.OS === 'android' ? 25 : 0,
   },
   keyboardView: {
     flex: 1,
@@ -855,8 +887,13 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E2E8F0',
     backgroundColor: '#FFFFFF',
   },
+  // AI ko shak: clearly yellow so the 2 doubtful rows stand out of 20
   reviewRowNeedsCheck: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: '#FEF08A',
+  },
+  // Keeps the units/delete icons aligned on rows without a check
+  verifyPlaceholder: {
+    width: 72,
   },
   reviewRowPressed: {
     backgroundColor: '#EEF2FF',
@@ -896,6 +933,7 @@ const styles = StyleSheet.create({
   },
   verifyButton: {
     minHeight: 30,
+    minWidth: 72,
     borderRadius: 999,
     paddingHorizontal: 8,
     flexDirection: 'row',

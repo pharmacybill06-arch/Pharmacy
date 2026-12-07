@@ -316,7 +316,7 @@ export default function RecordPaymentScreen({
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <AppBar title={isEditing ? 'Edit Payment' : 'Record Payment'} onBack={onBack} />
 
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>

@@ -230,7 +230,7 @@ export default function ProductFormScreen({
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <AppBar
           title={isEditing ? 'Edit Product' : 'Add Product'}
           onBack={onBack}

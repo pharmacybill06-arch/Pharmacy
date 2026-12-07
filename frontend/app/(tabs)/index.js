@@ -17,6 +17,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys, invalidateBillData } from '@/lib/queryClient';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import ScreenTransition, { useTransitionDirection } from '@/components/ui/ScreenTransition';
+import ListFooterLoader from '@/components/ui/ListFooterLoader';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BillFormRedesigned from '@/components/bill-form/BillFormRedesigned';
 import BillDetailsScreen from '@/components/screens/BillDetailsScreen';
 import Toast from '@/components/ui/Toast';
@@ -113,7 +115,7 @@ function parseExpiryDate(value) {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
-const STOCK_PAGE_SIZE = 5;
+const STOCK_PAGE_SIZE = 20;
 
 export default function BillsHomeScreen() {
   const router = useRouter();
@@ -122,6 +124,7 @@ export default function BillsHomeScreen() {
   const [viewingBill, setViewingBill] = useState(null);
   const [toast, setToast] = useState({ visible: false, message: '', type: 'info', title: '' });
   const [visibleStockCount, setVisibleStockCount] = useState(STOCK_PAGE_SIZE);
+  const insets = useSafeAreaInsets();
   const [overdueAlert, setOverdueAlert] = useState({ totalOverdue: 0, distributorsWithOverdue: 0 });
 
   // Only use authenticated user ID; do not fetch with placeholder
@@ -197,6 +200,14 @@ export default function BillsHomeScreen() {
   const handleLoadMoreStock = useCallback(() => {
     setVisibleStockCount((count) => Math.min(count + STOCK_PAGE_SIZE, expiringItems.length));
   }, [expiringItems.length]);
+
+  // Infinite scroll: the stock list is the last section, so nearing the bottom of
+  // the page means nearing the end of the list.
+  const handleHomeScroll = useCallback(({ nativeEvent }) => {
+    const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
+    const nearEnd = layoutMeasurement.height + contentOffset.y >= contentSize.height - 400;
+    if (nearEnd && visibleStockCount < expiringItems.length) handleLoadMoreStock();
+  }, [visibleStockCount, expiringItems.length, handleLoadMoreStock]);
 
   // Refresh bills whenever the screen comes into focus
   useFocusEffect(
@@ -302,6 +313,7 @@ export default function BillsHomeScreen() {
       <ScreenTransition key="edit" direction={transition}>
         <BillFormRedesigned
           initialData={editingBill}
+          editMode
           onSubmit={handleSaveBill}
           onCancel={handleCancelEdit}
         />
@@ -354,8 +366,10 @@ export default function BillsHomeScreen() {
 
         <ScrollView
           style={styles.scrollView}
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom }]}
           showsVerticalScrollIndicator={false}
+          onScroll={handleHomeScroll}
+          scrollEventThrottle={100}
         >
           {/* Hero Card */}
           <View style={styles.heroCard}>
@@ -454,54 +468,6 @@ export default function BillsHomeScreen() {
             userId={userId}
             onScanPress={handleScanBill}
           />
-
-          {/* Expiring Items Section — full raw list below */}
-          <View style={styles.recentBillsSection}>
-            {/* Section Header */}
-            <View style={styles.sectionHeader}>
-              <ThemedText style={styles.sectionTitle}>All Tracked Stock</ThemedText>
-              <Pressable onPress={handleViewAll}>
-                <ThemedText style={styles.viewAllButton}>Add stock</ThemedText>
-              </Pressable>
-            </View>
-
-            {/* Expiry List */}
-            {isLoading ? (
-              // Rows the shape of what is coming, instead of a blank spinner.
-              <SkeletonList rows={6} style={{ paddingHorizontal: 0 }} />
-            ) : error ? (
-              <View style={styles.errorContainer}>
-                <MaterialIcons name="error-outline" size={48} color="#FF3B30" />
-                <ThemedText style={styles.errorText}>{error}</ThemedText>
-                <Pressable style={styles.retryButton} onPress={fetchBills}>
-                  <ThemedText style={styles.retryButtonText}>Retry</ThemedText>
-                </Pressable>
-              </View>
-            ) : expiringItems.length === 0 ? (
-              <View style={styles.emptyContainer}>
-                <MaterialIcons name="event-available" size={64} color="#C7C7CC" />
-                <ThemedText style={styles.emptyText}>No expiry items yet</ThemedText>
-                <ThemedText style={styles.emptySubtext}>Scan a distributor bill to start tracking stock expiry</ThemedText>
-              </View>
-            ) : (
-              <View style={styles.billsList}>
-                {visibleStockItems.map((item) => (
-                  <ExpiryItemRow
-                    key={item.id || `${item.bill.id}-${item.name}-${item.batchNumber}`}
-                    item={item}
-                    onPress={handleBillPress}
-                  />
-                ))}
-                {visibleStockCount < expiringItems.length && (
-                  <Pressable style={styles.loadMoreButton} onPress={handleLoadMoreStock}>
-                    <ThemedText style={styles.loadMoreText}>
-                      Load More ({expiringItems.length - visibleStockCount} remaining)
-                    </ThemedText>
-                  </Pressable>
-                )}
-              </View>
-            )}
-          </View>
 
           {/* Quick Actions Section */}
           <View style={styles.quickActionsSection}>
@@ -630,6 +596,51 @@ export default function BillsHomeScreen() {
                 <ThemedText style={styles.quickActionSubtitle} numberOfLines={1}>Medication sync</ThemedText>
               </Pressable>
             </View>
+          </View>
+
+          {/* Expiring Items Section — full raw list below */}
+          <View style={styles.recentBillsSection}>
+            {/* Section Header */}
+            <View style={styles.sectionHeader}>
+              <ThemedText style={styles.sectionTitle}>All Tracked Stock</ThemedText>
+              <Pressable onPress={handleViewAll}>
+                <ThemedText style={styles.viewAllButton}>Add stock</ThemedText>
+              </Pressable>
+            </View>
+
+            {/* Expiry List */}
+            {isLoading ? (
+              // Rows the shape of what is coming, instead of a blank spinner.
+              <SkeletonList rows={6} style={{ paddingHorizontal: 0 }} />
+            ) : error ? (
+              <View style={styles.errorContainer}>
+                <MaterialIcons name="error-outline" size={48} color="#FF3B30" />
+                <ThemedText style={styles.errorText}>{error}</ThemedText>
+                <Pressable style={styles.retryButton} onPress={fetchBills}>
+                  <ThemedText style={styles.retryButtonText}>Retry</ThemedText>
+                </Pressable>
+              </View>
+            ) : expiringItems.length === 0 ? (
+              <View style={styles.emptyContainer}>
+                <MaterialIcons name="event-available" size={64} color="#C7C7CC" />
+                <ThemedText style={styles.emptyText}>No expiry items yet</ThemedText>
+                <ThemedText style={styles.emptySubtext}>Scan a distributor bill to start tracking stock expiry</ThemedText>
+              </View>
+            ) : (
+              <View style={styles.billsList}>
+                {visibleStockItems.map((item) => (
+                  <ExpiryItemRow
+                    key={item.id || `${item.bill.id}-${item.name}-${item.batchNumber}`}
+                    item={item}
+                    onPress={handleBillPress}
+                  />
+                ))}
+                {visibleStockCount < expiringItems.length && (
+                  // More rows appear on their own as the list is scrolled to its end
+                  <ListFooterLoader loading />
+                )}
+              </View>
+            )}
           </View>
 
           {/* Add bottom padding for FAB */}
@@ -985,15 +996,6 @@ const styles = StyleSheet.create({
   // Expiry List Styles
   billsList: {
     gap: 10,
-  },
-  loadMoreButton: {
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  loadMoreText: {
-    fontSize: 14,
-    color: '#4F46E5',
-    fontWeight: '600',
   },
   expiryRow: {
     minHeight: 72,

@@ -175,7 +175,7 @@ export default function CreateInvoiceScreen() {
   const excludeProductIds = currentInvoice.items.map((item) => item.productId);
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <AppBar title="Create Invoice" onBack={() => router.back()} />
 
       <KeyboardAvoidingView

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, Pressable, Modal, ScrollView } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
+import BottomInsetSpacer from '@/components/ui/BottomInsetSpacer';
 import { Ionicons } from '@expo/vector-icons';
 import { capitalize } from '@/constants/units';
 
@@ -46,6 +47,7 @@ export default function UnitPickerField({ label, value, options, onChange, place
                 );
               })}
             </ScrollView>
+            <BottomInsetSpacer />
           </Pressable>
         </Pressable>
       </Modal>

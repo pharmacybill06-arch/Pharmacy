@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { View, Modal, StyleSheet, TextInput, Pressable, ScrollView, Alert } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import { LedgerProvider, useLedger } from '@/contexts/LedgerContext';
@@ -29,7 +30,7 @@ function DistributorPickerModal({ visible, distributors, onSelect, onClose }) {
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <View style={styles.modalContainer}>
+      <SafeAreaView style={styles.modalContainer} edges={['top', 'bottom']}>
         <AppBar title="Select Distributor" onBack={onClose} />
         <View style={styles.pickerSearchRow}>
           <Ionicons name="search" size={18} color="#94A3B8" />
@@ -55,7 +56,7 @@ function DistributorPickerModal({ visible, distributors, onSelect, onClose }) {
             <ThemedText style={styles.pickerEmptyText}>No distributors found</ThemedText>
           )}
         </ScrollView>
-      </View>
+      </SafeAreaView>
     </Modal>
   );
 }

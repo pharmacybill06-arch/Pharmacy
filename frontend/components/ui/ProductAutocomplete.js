@@ -11,6 +11,7 @@ import {
   Modal,
 } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
+import BottomInsetSpacer from '@/components/ui/BottomInsetSpacer';
 import { Ionicons } from '@expo/vector-icons';
 import { useProductSearch, useProductAutofill } from '@/hooks/useProducts';
 
@@ -337,6 +338,7 @@ export function ProductAutocompleteModal({
             )
           }
         />
+        <BottomInsetSpacer />
       </View>
     </Modal>
   );

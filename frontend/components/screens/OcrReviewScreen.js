@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, StyleSheet, SafeAreaView, ScrollView, Pressable, Platform } from 'react-native';
+import { View, StyleSheet, ScrollView, Pressable, Platform } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
 import { Ionicons } from '@expo/vector-icons';
@@ -21,9 +22,10 @@ export default function OcrReviewScreen({
   onBack,
   onCopyText,
 }) {
+  const insets = useSafeAreaInsets();
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <AppBar
           title="OCR Review"
           onBack={onBack}
@@ -76,7 +78,7 @@ export default function OcrReviewScreen({
         </ScrollView>
 
         {/* Sticky Bottom Actions */}
-        <View style={styles.stickyActions}>
+        <View style={[styles.stickyActions, { paddingBottom: 16 + insets.bottom }]}>
           <PrimaryButton
             title="Continue"
             icon="checkmark-outline"

@@ -156,7 +156,7 @@ export default function PatientsListScreen({
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <AppBar
           title="Refill Reminders"
           onBack={onBack}

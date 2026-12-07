@@ -2,11 +2,11 @@ import React, { useState, useCallback } from 'react';
 import {
   View,
   StyleSheet,
-  SafeAreaView,
   TextInput,
   Pressable,
   Platform,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
 import { Ionicons } from '@expo/vector-icons';
@@ -149,7 +149,7 @@ export default function BillsListScreen({
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <AppBar
           title="All Bills"
           onBack={onBack}

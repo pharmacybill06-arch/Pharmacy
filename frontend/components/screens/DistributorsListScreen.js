@@ -151,7 +151,7 @@ export default function DistributorsListScreen({
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <AppBar 
           title="Distributors" 
           onBack={onBack}

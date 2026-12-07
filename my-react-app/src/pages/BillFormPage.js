@@ -80,9 +80,19 @@ export default function BillFormPage() {
     }
   };
 
-  const verifyRow = (index) => setItems((prev) => prev.map((it, i) => (i === index ? { ...it, humanVerified: true, needsReview: false, reviewReason: [] } : it)));
-  // Only clean rows: anything the AI flagged still has to be looked at individually
-  const verifyClean = () => setItems((prev) => prev.map((it) => (it.needsReview ? it : { ...it, humanVerified: true })));
+  // Only rows the AI doubted (needsReview) carry a check. Ticking it, or editing any
+  // field of the row, marks it seen. Checks never block saving: unseen flagged rows
+  // get one "Dekh liya?" prompt, same as the mobile app.
+  const verifyRow = (index) => setItems((prev) => prev.map((it, i) => (i === index ? { ...it, humanVerified: true } : it)));
+  const isFlaggedPending = (it) => it.fromScan && it.needsReview && !it.humanVerified && (it.name || '').trim();
+  const [reviewAsked, setReviewAsked] = useState(false);
+  const [reviewPrompt, setReviewPrompt] = useState(0);
+  const showFirstFlaggedRow = () => {
+    setReviewPrompt(0);
+    const index = items.findIndex(isFlaggedPending);
+    const row = index >= 0 && document.getElementById(`bill-item-row-${index}`);
+    if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
 
   const searchProducts = async (query, index) => {
     if (!query || query.length < 2) {
@@ -162,7 +172,7 @@ export default function BillFormPage() {
           gstPercent: toStr(item.gstPercent ?? item.gst_percent ?? item.gst),
           discount: toStr(item.discount),
           itemTotal: toStr(item.itemTotal ?? item.item_total ?? item.amount ?? item.total),
-          // Scanned rows must be checked by a person before the bill can be saved
+          // Scanned rows the AI doubted get a check (never blocks saving)
           fromScan: true,
           humanVerified: false,
           needsReview: !!item.needsReview,
@@ -180,7 +190,7 @@ export default function BillFormPage() {
     setItems(prev => prev.map((item, i) => {
       if (i !== index) return item;
       const updated = { ...item, [field]: value };
-      if (item.fromScan) updated.humanVerified = false; // an edited row is checked again
+      if (item.fromScan) updated.humanVerified = true; // the user edited it, so they have seen it
       // Auto-calc item total (pre-tax: qty × rate × (1 - disc%))
       if (['quantity', 'rate', 'discount', 'gstPercent'].includes(field)) {
         const qty = parseFloat(updated.quantity) || 0;
@@ -340,18 +350,19 @@ export default function BillFormPage() {
     }
   };
 
-  const handleSave = async (confirmOldDate = false) => {
+  const handleSave = async (confirmOldDate = false, skipReview = false) => {
     if (!items[0]?.name) {
       toast.error('Please add at least one item');
       return;
     }
-    const pending = items.filter((it) => it.fromScan && it.name.trim() && (it.needsReview || !it.humanVerified)).length;
-    if (pending > 0) {
-      toast.error(`Please verify ${pending} item row${pending === 1 ? '' : 's'} before saving.`);
-      return;
-    }
     if (!headerOk) {
       toast.error(Object.values(headerCheck.errors)[0]);
+      return;
+    }
+    const pending = items.filter(isFlaggedPending).length;
+    if (pending > 0 && !reviewAsked && !skipReview) {
+      setReviewAsked(true);
+      setReviewPrompt(pending);
       return;
     }
     if (headerCheck.oldDateWarning && !confirmOldDate) {
@@ -508,9 +519,6 @@ export default function BillFormPage() {
         <div className="card-header">
           <h3>Bill Items ({items.length})</h3>
           <div style={{ display: 'flex', gap: 8 }}>
-            {items.some((it) => it.fromScan && !it.needsReview && !it.humanVerified) && (
-              <button className="btn btn-secondary btn-sm" onClick={verifyClean}><Check size={14} /> Verify unflagged rows</button>
-            )}
             <button className="btn btn-secondary btn-sm" onClick={addItem}>
               <Plus size={14} /> Add Item
             </button>
@@ -545,8 +553,8 @@ export default function BillFormPage() {
                 const afterDisc = base - (base * disc / 100);
                 const gstAmt = afterDisc * gstPct / 100;
                 return (
-                <tr key={index} title={(item.reviewReason || []).join(' • ') || undefined}
-                  style={{ background: item.needsReview ? '#fffbeb' : item.fromScan && !item.humanVerified ? '#f8fafc' : undefined }}>
+                <tr key={index} id={`bill-item-row-${index}`} title={(item.reviewReason || []).join(' • ') || undefined}
+                  style={{ background: isFlaggedPending(item) ? '#fef08a' : undefined }}>
                   <td>{index + 1}</td>
                   <td style={{ position: 'relative' }}>
                     <input 
@@ -619,11 +627,11 @@ export default function BillFormPage() {
                   </td>
                   <td style={{ fontWeight: 600 }}>₹{item.itemTotal || '0.00'}</td>
                   <td style={{ whiteSpace: 'nowrap' }}>
-                    {item.fromScan && (item.humanVerified
-                      ? <Check size={15} style={{ color: '#059669', verticalAlign: 'middle' }} aria-label="Verified" />
-                      : <button type="button" className={`btn btn-sm ${item.needsReview ? 'btn-primary' : 'btn-secondary'}`}
+                    {item.fromScan && item.needsReview && (item.humanVerified
+                      ? <Check size={15} style={{ color: '#059669', verticalAlign: 'middle' }} aria-label="Checked" />
+                      : <button type="button" className="btn btn-sm btn-primary"
                           title={(item.reviewReason || []).join(' • ') || 'Confirm this row matches the bill'} onClick={() => verifyRow(index)}>
-                          {item.needsReview ? 'Review ✓' : 'Verify'}
+                          Check
                         </button>)}
                     <button className="btn btn-ghost btn-icon" aria-label="Remove item" onClick={() => removeItem(index)}>
                       <Trash2 size={14} style={{ color: '#dc2626' }} />
@@ -739,6 +747,18 @@ export default function BillFormPage() {
           </div>
         </div>
       </div>
+      {reviewPrompt > 0 && (
+        <div className="modal-overlay">
+          <div className="modal" style={{ maxWidth: 420 }}>
+            <div className="modal-header"><h3>Shak wali rows</h3></div>
+            <div className="modal-body">{reviewPrompt} row{reviewPrompt === 1 ? '' : 's'} me shak hai. Dekh liya?</div>
+            <div className="modal-footer" style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+              <button className="btn btn-secondary" onClick={showFirstFlaggedRow}>Dikhao</button>
+              <button className="btn btn-primary" onClick={() => { setReviewPrompt(0); handleSave(false, true); }}>Save karo</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

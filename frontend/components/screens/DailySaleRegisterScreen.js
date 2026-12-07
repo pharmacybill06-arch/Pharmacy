@@ -7,7 +7,7 @@ import {
   Pressable,
   RefreshControl,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { Ionicons } from '@expo/vector-icons';
 import AppBar from '@/components/ui/AppBar';
@@ -121,6 +121,7 @@ export default function DailySaleRegisterScreen({
 }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [refreshing, setRefreshing] = useState(false);
+  const insets = useSafeAreaInsets();
 
   const summary = register?.summary || {};
   const sales = register?.sales || [];
@@ -154,7 +155,7 @@ export default function DailySaleRegisterScreen({
   }, [searchResults]);
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <AppBar title="Daily Sales" onBack={onBack} />
 
       {/* Cross-date medicine search */}
@@ -295,7 +296,7 @@ export default function DailySaleRegisterScreen({
       )}
 
       {/* Sell FAB */}
-      <Pressable style={styles.fab} onPress={onSellPress}>
+      <Pressable style={[styles.fab, { bottom: 28 + insets.bottom }]} onPress={onSellPress}>
         <Ionicons name="add" size={26} color="#FFFFFF" />
         <ThemedText style={styles.fabText}>Sell</ThemedText>
       </Pressable>
