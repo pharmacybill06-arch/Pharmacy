@@ -1450,6 +1450,34 @@ export const purchaseReturnApi = {
 // EXPORT API (Excel / CSV data export)
 // ============================================================================
 
+/**
+ * Monthly expiry report (generated on the 1st, 08:00 IST, for the previous month).
+ * Counts and batches only; no rupee figures.
+ */
+export const monthlyReportApi = {
+  list: async (userId) => apiFetch(`/reports/user/${userId}/monthly`),
+
+  /** @param {string} month 'YYYY-MM' */
+  get: async (userId, month) => apiFetch(`/reports/user/${userId}/monthly/${month}`),
+
+  /** Optional Excel copy, as base64 for expo-file-system + share sheet. */
+  downloadExcel: async (userId, month) => {
+    const response = await fetch(`${API_BASE_URL}/reports/user/${userId}/monthly/${month}/excel`);
+    if (!response.ok) {
+      let message = `Download failed: ${response.status}`;
+      try {
+        message = (await response.json()).error || message;
+      } catch {
+        // keep status message
+      }
+      throw new Error(message);
+    }
+    const fileName = response.headers.get('X-Export-File-Name') || `Setu_Expiry_Report_${month}.xlsx`;
+    const base64 = arrayBufferToBase64(await response.arrayBuffer());
+    return { base64, fileName, mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+  },
+};
+
 export const exportApi = {
   /**
    * Row count before generating, e.g. "142 items from 9 bills"

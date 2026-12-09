@@ -57,6 +57,11 @@ async function api(method, path, body) {
   return { status: res.status, body: json };
 }
 
+/** Raw fetch (binary bodies, custom headers). */
+function apiRaw(method, path, headers = {}) {
+  return fetch(`${baseUrl}${path}`, { method, headers });
+}
+
 async function createUser(id = 'user_test') {
   return prisma.user.create({ data: { id, email: `${id}@test.local`, name: 'Test', phone: `+91${Date.now()}` } });
 }
@@ -74,4 +79,4 @@ function istInstant(isoLocal) {
   return new Date(new Date(`${isoLocal}Z`).getTime() - (5 * 60 + 30) * 60 * 1000);
 }
 
-module.exports = { prisma, clock, startServer, stopServer, resetDb, api, createUser, saveBill, istInstant };
+module.exports = { prisma, clock, startServer, stopServer, resetDb, api, apiRaw, createUser, saveBill, istInstant };

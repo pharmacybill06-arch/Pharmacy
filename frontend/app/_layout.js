@@ -17,9 +17,17 @@ import * as Notifications from 'expo-notifications';
 import 'react-native-reanimated';
 
 /**
- * Navigate to Refill Reminders when a low-stock push notification is tapped
- * (whether the app was foregrounded, backgrounded, or launched from a kill state).
+ * Navigate when a push notification is tapped (foregrounded, backgrounded, or launched
+ * from a kill state): low-stock -> Refill Reminders, monthly report -> Expiry Report.
  */
+function openFromNotification(router, data) {
+  if (data?.type === 'low_stock_reminder') {
+    router.push('/patients');
+  } else if (data?.type === 'monthly_expiry_report') {
+    router.push({ pathname: '/expiry-report', params: data.month ? { month: data.month } : {} });
+  }
+}
+
 function NotificationTapHandler() {
   const router = useRouter();
 
@@ -30,16 +38,12 @@ function NotificationTapHandler() {
 
     Notifications.getLastNotificationResponseAsync()
       .then((response) => {
-        if (response?.notification.request.content.data?.type === 'low_stock_reminder') {
-          router.push('/patients');
-        }
+        openFromNotification(router, response?.notification.request.content.data);
       })
       .catch((err) => console.warn('[Notifications] Could not read launch notification:', err?.message));
 
     const subscription = Notifications.addNotificationResponseReceivedListener((response) => {
-      if (response.notification.request.content.data?.type === 'low_stock_reminder') {
-        router.push('/patients');
-      }
+      openFromNotification(router, response.notification.request.content.data);
     });
     return () => subscription.remove();
   }, []);
@@ -160,6 +164,7 @@ export default function RootLayout() {
                 <Stack.Screen name="sales" options={{ headerShown: false, title: 'Daily Sales' }} />
                 <Stack.Screen name="exports" options={{ headerShown: false, title: 'Export Data' }} />
                 <Stack.Screen name="expiry" options={{ headerShown: false, title: 'Needs Attention' }} />
+                <Stack.Screen name="expiry-report" options={{ headerShown: false, title: 'Expiry Report' }} />
                 <Stack.Screen name="purchase-returns" options={{ headerShown: false, title: 'Purchase Returns' }} />
                 <Stack.Screen name="patients" options={{ headerShown: false }} />
                 <Stack.Screen name="invoices" options={{ headerShown: false }} />

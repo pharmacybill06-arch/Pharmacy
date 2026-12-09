@@ -18,5 +18,6 @@ services:
       # OPENAI_API_KEY
       # GROQ_API_KEY
       # JWT_SECRET    → any random 64-char string
+      # CRON_SECRET   → random string; an external scheduler sends it as x-cron-secret to POST /api/reports/run-due
       - key: PORT
         value: 5000

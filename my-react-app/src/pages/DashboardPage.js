@@ -34,6 +34,7 @@ const MORE_TILES = [
   { to: '/exports', Icon: Download, title: 'Export' },
   { to: '/sales', Icon: ClipboardList, title: 'Daily Sales' },
   { to: '/purchase-returns', Icon: Undo2, title: 'Returns' },
+  { to: '/expiry-report', Icon: CalendarClock, title: 'Expiry Report' },
 ];
 
 function urgency(days) {
@@ -96,7 +97,8 @@ export default function DashboardPage() {
   }
 
   const expiryItems = expiry?.items || [];
-  const expiryValue = expiry?.summary?.totalValueAtRisk || 0;
+  // Counts only: no ₹ for expiry. Bill rate data is not reliable enough to show an amount.
+  const expiringIn30 = expiryItems.filter((i) => i.daysUntilExpiry <= 30).length;
   const topItems = expiryItems.slice(0, NEEDS_ATTENTION_LIMIT);
   const totalOverdue = overdue?.totalOverdue || 0;
 
@@ -111,13 +113,13 @@ export default function DashboardPage() {
         <p style={{ color: '#6b7280', fontSize: 14 }}>{user?.shopName || 'Pharmacy'}</p>
       </div>
 
-      {/* Alert card: money stuck in expiring stock + money owed past due */}
+      {/* Alert card: batches expiring in 90 days (count) + money owed past due (from the ledger) */}
       <div style={{ display: 'flex', flexWrap: 'wrap', background: '#fff', border: '1px solid #f3ddb8', borderLeft: `4px solid ${AMBER}`, borderRadius: 14, marginBottom: 12 }}>
         <Link to="/expiry" style={alertRow}>
           <span style={alertIcon(AMBER_TINT, AMBER)}><CalendarClock size={20} /></span>
           <span style={{ flex: 1 }}>
-            <div style={{ fontSize: 22, fontWeight: 800 }}>{expiry ? formatINRShort(expiryValue) : '—'}</div>
-            <div style={{ fontSize: 13, color: '#64748b' }}>ka maal 90 din mein expire · {expiryItems.length} batch</div>
+            <div style={{ fontSize: 22, fontWeight: 800 }}>{expiry ? `${expiryItems.length} batch` : '—'}</div>
+            <div style={{ fontSize: 13, color: '#64748b' }}>90 din mein expire · {expiringIn30} agle 30 din mein</div>
           </span>
           <ChevronRight size={18} color="#94a3b8" />
         </Link>
@@ -169,7 +171,7 @@ export default function DashboardPage() {
           ) : (
             <table>
               <thead>
-                <tr><th>Item</th><th>Expiry</th><th>Qty</th><th>Value</th><th>Distributor</th><th></th></tr>
+                <tr><th>Item</th><th>Expiry</th><th>Qty</th><th>Distributor</th><th></th></tr>
               </thead>
               <tbody>
                 {topItems.map((item) => {
@@ -182,7 +184,6 @@ export default function DashboardPage() {
                         <span style={{ display: 'inline-block', marginLeft: 6, padding: '2px 8px', borderRadius: 8, fontSize: 12, fontWeight: 700, background: u.bg, color: u.color }}>{u.label}</span>
                       </td>
                       <td>{item.remainingQty != null ? item.remainingQty : item.quantity}</td>
-                      <td>{item.valueAtRisk > 0 ? formatINRShort(item.valueAtRisk) : '—'}</td>
                       <td>{item.distributor || '—'}</td>
                       <td><Link to={returnLink(item)} className="btn btn-ghost btn-sm" style={{ color: TEAL }}><Undo2 size={14} /> Return</Link></td>
                     </tr>
