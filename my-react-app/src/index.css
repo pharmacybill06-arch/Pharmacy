@@ -3,15 +3,15 @@
    ============================================================================ */
 
 :root {
-  --primary: #2563eb;
-  --primary-dark: #1d4ed8;
-  --primary-light: #dbeafe;
+  --primary: #0F6E56;
+  --primary-dark: #0A5341;
+  --primary-light: #E7F3EF;
   --secondary: #7c3aed;
   --success: #16a34a;
   --success-light: #dcfce7;
   --danger: #dc2626;
   --danger-light: #fee2e2;
-  --warning: #f59e0b;
+  --warning: #EF9F27;
   --warning-light: #fef3c7;
   --gray-50: #f9fafb;
   --gray-100: #f3f4f6;

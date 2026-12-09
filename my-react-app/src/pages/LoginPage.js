@@ -111,7 +111,7 @@ export default function LoginPage() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <h1><Pill size={28} style={{ marginRight: 8 }} /> PharmaBill</h1>
+        <h1><Pill size={28} style={{ marginRight: 8 }} /> Setu</h1>
         <p className="subtitle">Pharmacy Management System</p>
 
         {step === 'phone' && (

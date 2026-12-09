@@ -51,6 +51,26 @@ function daysLabel(days) {
   return `${days}d left`;
 }
 
+/**
+ * Route params for opening Purchase Return prefilled from an expiry-window item.
+ * Shared by this panel and the home screen's "Needs Attention" list.
+ */
+export function buildReturnParams(item) {
+  const q = {
+    view: 'new',
+    reason: item.suggestedReturnReason || 'NEAR_EXPIRY',
+    billItemId: item.id,
+  };
+  if (item.distributorId) q.distributorId = item.distributorId;
+  if (item.productId) q.productId = item.productId;
+  if (item.batchId) q.batchId = item.batchId;
+  if (item.remainingQty != null && item.batchQtyBase != null) {
+    // remainingQty is in packs on the bill line; the return screen caps it at stock
+    q.qtyBase = String(item.remainingQty * (item.packSize || 1));
+  }
+  return q;
+}
+
 // ─── Qty prompt modal ────────────────────────────────────────────────────────
 
 function QtyModal({ item, onConfirm, onClose }) {
@@ -199,14 +219,14 @@ BatchCard.displayName = 'BatchCard';
 
 // ─── Main panel ──────────────────────────────────────────────────────────────
 
-export default function ExpiryActionPanel({ userId, onScanPress }) {
+export default function ExpiryActionPanel({ userId, onScanPress, initialShowAll = false }) {
   const router = useRouter();
   const [items, setItems] = useState([]);
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, setShowAll] = useState(initialShowAll);
   const [qtyItem, setQtyItem] = useState(null); // item being qty-prompted
   const [hasFetched, setHasFetched] = useState(false);
 
@@ -281,19 +301,7 @@ export default function ExpiryActionPanel({ userId, onScanPress }) {
 
   // Return opens the Purchase Return screen with distributor, batch, qty and reason filled in.
   const handleReturn = (item) => {
-    const q = {
-      view: 'new',
-      reason: item.suggestedReturnReason || 'NEAR_EXPIRY',
-      billItemId: item.id,
-    };
-    if (item.distributorId) q.distributorId = item.distributorId;
-    if (item.productId) q.productId = item.productId;
-    if (item.batchId) q.batchId = item.batchId;
-    if (item.remainingQty != null && item.batchQtyBase != null) {
-      // remainingQty is in packs on the bill line; the return screen caps it at stock
-      q.qtyBase = String(item.remainingQty * (item.packSize || 1));
-    }
-    router.push({ pathname: '/purchase-returns', params: q });
+    router.push({ pathname: '/purchase-returns', params: buildReturnParams(item) });
   };
 
   // ── render ──────────────────────────────────────────────────────────────────

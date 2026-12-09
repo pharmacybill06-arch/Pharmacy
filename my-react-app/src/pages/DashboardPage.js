@@ -1,39 +1,64 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { billApi, productApi, invoiceApi, distributorApi, ledgerApi, expiryApi } from '../services/api';
+import { billApi, productApi, ledgerApi, expiryApi } from '../services/api';
 import { formatDDMMYYYYOr } from '../utils/dateFormat';
-import { formatINR } from '../utils/money';
+import { formatINRShort } from '../utils/money';
 import {
-  FileText, Package, Truck, Receipt, ScanLine,
-  Plus, AlertTriangle, Clock, ShoppingCart, AlertCircle, ChevronRight, CalendarClock,
-  ClipboardList, Download, Wallet, IndianRupee, HeartPulse,
+  Package, Truck, ScanLine, ShoppingCart, ChevronRight, CalendarClock, Clock, AlertTriangle,
+  ClipboardList, Download, Wallet, IndianRupee, HeartPulse, Undo2, FileEdit,
 } from 'lucide-react';
 
-/** Same grouping as the mobile home screen's Quick Actions. */
-const QUICK_ACTIONS = [
-  { label: 'Sales', items: [
-    { to: '/sales', Icon: ClipboardList, title: 'Daily Sales', sub: 'Sale register', color: '#059669', bg: '#ecfdf5' },
-    { to: '/sales/new', Icon: ShoppingCart, title: 'Quick Sell', sub: 'Record a sale', color: '#4f46e5', bg: '#eef2ff' },
-  ] },
-  { label: 'Inventory', items: [
-    { to: '/products', Icon: Package, title: 'Products', sub: 'Manage catalog', color: '#4f46e5', bg: '#eef2ff' },
-    { to: '/distributors', Icon: Truck, title: 'Distributors', sub: 'Manage suppliers', color: '#d97706', bg: '#fef3c7' },
-    { to: '/exports', Icon: Download, title: 'Export Data', sub: 'Excel & CSV', color: '#0d9488', bg: '#f0fdfa' },
-  ] },
-  { label: 'Payments & Care', items: [
-    { to: '/ledger', Icon: Wallet, title: 'Distributor Dues', sub: 'Khata & payments', color: '#dc2626', bg: '#fef2f2' },
-    { to: '/payments', Icon: IndianRupee, title: 'UPI Payments', sub: 'Payment history', color: '#059669', bg: '#f0fdf4' },
-    { to: '/patients', Icon: HeartPulse, title: 'Refill Reminders', sub: 'Medication sync', color: '#dc2626', bg: '#fef2f2' },
-  ] },
+// Setu brand
+const TEAL = '#0F6E56';
+const TEAL_TINT = '#e7f3ef';
+const AMBER = '#EF9F27';
+const AMBER_DARK = '#9a5b05';
+const AMBER_TINT = '#fef4e4';
+const RED = '#c2410c';
+
+const NEEDS_ATTENTION_LIMIT = 5;
+
+/** Same four tiles as the mobile home screen. Everything else lives under More. */
+const MAIN_TILES = [
+  { to: '/scan', Icon: ScanLine, title: 'Scan Bill' },
+  { to: '/sales/new', Icon: ShoppingCart, title: 'Quick Sell' },
+  { to: '/products', Icon: Package, title: 'Products' },
+  { to: '/distributors', Icon: Truck, title: 'Distributors' },
 ];
+
+const MORE_TILES = [
+  { to: '/ledger', Icon: Wallet, title: 'Khata' },
+  { to: '/payments', Icon: IndianRupee, title: 'UPI' },
+  { to: '/patients', Icon: HeartPulse, title: 'Refills' },
+  { to: '/exports', Icon: Download, title: 'Export' },
+  { to: '/sales', Icon: ClipboardList, title: 'Daily Sales' },
+  { to: '/purchase-returns', Icon: Undo2, title: 'Returns' },
+];
+
+function urgency(days) {
+  if (days == null) return { color: '#64748b', bg: '#f1f5f9', label: 'No date' };
+  if (days <= 0) return { color: RED, bg: '#fff1eb', label: 'Expires today' };
+  if (days <= 30) return { color: RED, bg: '#fff1eb', label: `${days}d left` };
+  if (days <= 60) return { color: AMBER_DARK, bg: AMBER_TINT, label: `${days}d left` };
+  return { color: TEAL, bg: TEAL_TINT, label: `${days}d left` };
+}
+
+/** Same prefill as the Expiry page's Return button (and mobile buildReturnParams). */
+function returnLink(item) {
+  const q = new URLSearchParams({ reason: item.suggestedReturnReason || 'NEAR_EXPIRY', billItemId: item.id });
+  if (item.distributorId) q.set('distributorId', item.distributorId);
+  if (item.productId) q.set('productId', item.productId);
+  if (item.batchId) q.set('batchId', item.batchId);
+  if (item.remainingQty != null) q.set('qtyBase', String(item.remainingQty * (item.packSize || 1)));
+  return `/purchase-returns/new?${q.toString()}`;
+}
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const [stats, setStats] = useState({ bills: 0, products: 0, distributors: 0, invoices: 0 });
   const [recentBills, setRecentBills] = useState([]);
   const [lowStock, setLowStock] = useState([]);
-  const [overdue, setOverdue] = useState({ totalOverdue: 0, distributorsWithOverdue: 0 });
+  const [overdue, setOverdue] = useState(null);
   const [needsDetailsCount, setNeedsDetailsCount] = useState(0);
   const [expiry, setExpiry] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -41,28 +66,17 @@ export default function DashboardPage() {
   const loadDashboard = useCallback(async () => {
     try {
       billApi.getBillsNeedingDetails(user.id).then((r) => setNeedsDetailsCount(r.count || 0)).catch(() => {});
-      const [billsRes, productsRes, distributorsRes, invoiceStats, overdueRes, windowRes] = await Promise.all([
+      const [billsRes, productsRes, overdueRes, windowRes] = await Promise.all([
         billApi.getUserBills(user.id).catch(() => ({ bills: [] })),
         productApi.getAllProducts(user.id).catch(() => ({ products: [], total: 0 })),
-        distributorApi.getDistributors(user.id).catch(() => ({ distributors: [] })),
-        invoiceApi.getInvoices(user.id, { page: 1, limit: 1 }).catch(() => null),
         ledgerApi.getOverdueAlert(user.id).catch(() => null),
-        expiryApi.getWindow(user.id).catch(() => null),
+        expiryApi.getWindow(user.id, 90).catch(() => null),
       ]);
-      if (overdueRes) setOverdue(overdueRes);
-      if (windowRes) setExpiry({ count: windowRes.items?.length || 0, summary: windowRes.summary });
+      setOverdue(overdueRes);
+      setExpiry(windowRes);
 
       const bills = billsRes.bills || [];
       const products = productsRes.products || [];
-      const distributors = distributorsRes.distributors || [];
-
-      setStats({
-        bills: bills.length,
-        products: productsRes.total || products.length,
-        distributors: distributors.length,
-        invoices: invoiceStats?.pagination?.total || 0,
-      });
-
       setRecentBills(bills.slice(0, 5));
       setLowStock(products.filter(p => p.stock !== null && p.minStock !== null && p.stock <= p.minStock).slice(0, 5));
     } catch (err) {
@@ -81,115 +95,114 @@ export default function DashboardPage() {
     return <div className="loading-spinner"><div className="spinner" /></div>;
   }
 
+  const expiryItems = expiry?.items || [];
+  const expiryValue = expiry?.summary?.totalValueAtRisk || 0;
+  const topItems = expiryItems.slice(0, NEEDS_ATTENTION_LIMIT);
+  const totalOverdue = overdue?.totalOverdue || 0;
+
+  const alertRow = { display: 'flex', alignItems: 'center', gap: 14, padding: '14px 18px', textDecoration: 'none', color: 'inherit', flex: '1 1 280px' };
+  const alertIcon = (bg, color) => ({ width: 40, height: 40, borderRadius: 12, display: 'grid', placeItems: 'center', background: bg, color, flexShrink: 0 });
+  const sectionTitle = { fontSize: 17, fontWeight: 700, color: '#0f172a' };
+
   return (
     <div>
-      <div style={{ marginBottom: 24 }}>
+      <div style={{ marginBottom: 20 }}>
         <h2 style={{ fontSize: 24, fontWeight: 700 }}>Welcome, {user?.name || 'User'}!</h2>
-        <p style={{ color: '#6b7280', fontSize: 14 }}>{user?.shopName || 'Pharmacy Dashboard'}</p>
+        <p style={{ color: '#6b7280', fontSize: 14 }}>{user?.shopName || 'Pharmacy'}</p>
       </div>
 
-      {/* The counter path and the scan path are never more than a click away */}
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
-        <Link to="/sales/new" className="btn btn-primary"><ShoppingCart size={16} /> Sell</Link>
-        <Link to="/scan" className="btn btn-secondary"><ScanLine size={16} /> Scan For Expiry</Link>
+      {/* Alert card: money stuck in expiring stock + money owed past due */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', background: '#fff', border: '1px solid #f3ddb8', borderLeft: `4px solid ${AMBER}`, borderRadius: 14, marginBottom: 12 }}>
+        <Link to="/expiry" style={alertRow}>
+          <span style={alertIcon(AMBER_TINT, AMBER)}><CalendarClock size={20} /></span>
+          <span style={{ flex: 1 }}>
+            <div style={{ fontSize: 22, fontWeight: 800 }}>{expiry ? formatINRShort(expiryValue) : '—'}</div>
+            <div style={{ fontSize: 13, color: '#64748b' }}>ka maal 90 din mein expire · {expiryItems.length} batch</div>
+          </span>
+          <ChevronRight size={18} color="#94a3b8" />
+        </Link>
+        <Link to="/ledger" style={{ ...alertRow, borderLeft: '1px solid #f1f5f9' }}>
+          <span style={alertIcon('#fff1eb', RED)}><Wallet size={20} /></span>
+          <span style={{ flex: 1 }}>
+            <div style={{ fontSize: 22, fontWeight: 800, color: totalOverdue > 0 ? RED : undefined }}>{overdue ? formatINRShort(totalOverdue) : '—'}</div>
+            <div style={{ fontSize: 13, color: '#64748b' }}>
+              distributors ka overdue
+              {overdue?.distributorsWithOverdue ? ` (${overdue.distributorsWithOverdue})` : ''}
+              {overdue?.totalOutstanding > 0 ? ` · kul baaki ${formatINRShort(overdue.totalOutstanding)}` : ''}
+            </div>
+          </span>
+          <ChevronRight size={18} color="#94a3b8" />
+        </Link>
       </div>
 
       {needsDetailsCount > 0 && (
-        <Link to="/bills/needs-details" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', marginBottom: 12, borderRadius: 10, background: '#fffbeb', border: '1px solid #fde68a', color: '#92400e', textDecoration: 'none', fontWeight: 600 }}>
+        <Link to="/bills/needs-details" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px', marginBottom: 12, borderRadius: 10, background: AMBER_TINT, color: AMBER_DARK, textDecoration: 'none', fontWeight: 700 }}>
+          <FileEdit size={18} />
           <span style={{ flex: 1 }}>{needsDetailsCount} bill{needsDetailsCount !== 1 ? 's' : ''} me details baaki</span>
-          <span>›</span>
-        </Link>
-      )}
-
-      {overdue.totalOverdue > 0 && (
-        <Link to="/ledger" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', marginBottom: 12, borderRadius: 10, background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', textDecoration: 'none', fontWeight: 600 }}>
-          <AlertCircle size={20} />
-          <span style={{ flex: 1 }}>{formatINR(overdue.totalOverdue)} overdue across {overdue.distributorsWithOverdue} distributor{overdue.distributorsWithOverdue !== 1 ? 's' : ''}</span>
           <ChevronRight size={18} />
         </Link>
       )}
 
-      {expiry && (
-        <Link to="/expiry" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', marginBottom: 20, borderRadius: 10, textDecoration: 'none', fontWeight: 600,
-          background: expiry.count ? '#fff7ed' : '#f0fdf4', border: `1px solid ${expiry.count ? '#fed7aa' : '#bbf7d0'}`, color: expiry.count ? '#9a3412' : '#166534' }}>
-          <CalendarClock size={20} />
-          <span style={{ flex: 1 }}>
-            {expiry.count
-              ? `${expiry.count} batch${expiry.count === 1 ? '' : 'es'} expiring within ${expiry.summary?.windowDays || 90} days${expiry.summary?.totalValueAtRisk ? ` — ${formatINR(expiry.summary.totalValueAtRisk)} at risk` : ' — enter what is left to see the value at risk'}`
-              : 'All clear — nothing needs action in the expiry window'}
-          </span>
-          <ChevronRight size={18} />
-        </Link>
-      )}
-
-      {/* Stats Grid */}
-      <div className="stats-grid">
-        <Link to="/bills" style={{ textDecoration: 'none' }}>
-          <div className="stat-card">
-            <div className="stat-card-icon" style={{ background: '#dbeafe', color: '#2563eb' }}>
-              <FileText size={20} />
-            </div>
-            <div className="stat-card-value">{stats.bills}</div>
-            <div className="stat-card-label">Purchase Bills</div>
-          </div>
-        </Link>
-        <Link to="/products" style={{ textDecoration: 'none' }}>
-          <div className="stat-card">
-            <div className="stat-card-icon" style={{ background: '#dcfce7', color: '#16a34a' }}>
-              <Package size={20} />
-            </div>
-            <div className="stat-card-value">{stats.products}</div>
-            <div className="stat-card-label">Products</div>
-          </div>
-        </Link>
-        <Link to="/distributors" style={{ textDecoration: 'none' }}>
-          <div className="stat-card">
-            <div className="stat-card-icon" style={{ background: '#fef3c7', color: '#f59e0b' }}>
-              <Truck size={20} />
-            </div>
-            <div className="stat-card-value">{stats.distributors}</div>
-            <div className="stat-card-label">Distributors</div>
-          </div>
-        </Link>
-        <Link to="/invoices" style={{ textDecoration: 'none' }}>
-          <div className="stat-card">
-            <div className="stat-card-icon" style={{ background: '#f3e8ff', color: '#7c3aed' }}>
-              <Receipt size={20} />
-            </div>
-            <div className="stat-card-value">{stats.invoices}</div>
-            <div className="stat-card-label">Sales Invoices</div>
-          </div>
-        </Link>
+      {/* Main tiles */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12, marginTop: 4, marginBottom: 24 }}>
+        {MAIN_TILES.map(({ to, Icon, title }) => (
+          <Link key={to} to={to} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '16px 14px', background: '#fff', border: '1px solid #e6eeeb', borderRadius: 14, textDecoration: 'none', color: '#0f172a', fontWeight: 700, fontSize: 15 }}>
+            <span style={{ width: 42, height: 42, borderRadius: 12, display: 'grid', placeItems: 'center', background: TEAL, color: '#fff', flexShrink: 0 }}><Icon size={22} /></span>
+            {title}
+          </Link>
+        ))}
       </div>
 
-      {/* Quick Actions */}
+      {/* Needs Attention — top 5 batches expiring within 90 days, soonest first */}
       <div className="card" style={{ marginBottom: 24 }}>
         <div className="card-header">
-          <h3>Quick Actions</h3>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <Link to="/products/new" className="btn btn-ghost btn-sm"><Plus size={14} /> Product</Link>
-            <Link to="/distributors/new" className="btn btn-ghost btn-sm"><Plus size={14} /> Distributor</Link>
-            <Link to="/invoices/create" className="btn btn-ghost btn-sm"><Plus size={14} /> Invoice</Link>
-          </div>
+          <h3 style={sectionTitle}>Needs Attention</h3>
+          {expiryItems.length > 0 && (
+            <Link to="/expiry" style={{ fontWeight: 700, color: TEAL, fontSize: 14 }}>View all ({expiryItems.length})</Link>
+          )}
         </div>
-        <div className="card-body">
-          {QUICK_ACTIONS.map((group) => (
-            <div key={group.label} style={{ marginBottom: 14 }}>
-              <div style={{ fontSize: 12, fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 8 }}>{group.label}</div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 10 }}>
-                {group.items.map(({ to, Icon, title, sub, color, bg }) => (
-                  <Link key={to} to={to} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 10, border: '1px solid #e5e7eb', borderRadius: 10, textDecoration: 'none', color: 'inherit' }}>
-                    <span style={{ width: 36, height: 36, borderRadius: 10, display: 'grid', placeItems: 'center', background: bg, color, flexShrink: 0 }}><Icon size={18} /></span>
-                    <span>
-                      <div style={{ fontWeight: 600, fontSize: 14 }}>{title}</div>
-                      <div style={{ fontSize: 12, color: '#6b7280' }}>{sub}</div>
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          ))}
+        <div className="card-body" style={{ padding: 0 }}>
+          {!expiry ? (
+            <div className="empty-state" style={{ padding: 24 }}><p>Expiry data load nahi hua.</p></div>
+          ) : topItems.length === 0 ? (
+            <div className="empty-state" style={{ padding: 24 }}><p>90 din mein kuch expire nahi ho raha.</p></div>
+          ) : (
+            <table>
+              <thead>
+                <tr><th>Item</th><th>Expiry</th><th>Qty</th><th>Value</th><th>Distributor</th><th></th></tr>
+              </thead>
+              <tbody>
+                {topItems.map((item) => {
+                  const u = urgency(item.daysUntilExpiry);
+                  return (
+                    <tr key={item.id}>
+                      <td style={{ fontWeight: 600 }}>{item.name}<div style={{ fontSize: 12, color: '#64748b', fontWeight: 400 }}>Batch {item.batchNumber || 'N/A'}</div></td>
+                      <td>
+                        {item.expiryDate}{' '}
+                        <span style={{ display: 'inline-block', marginLeft: 6, padding: '2px 8px', borderRadius: 8, fontSize: 12, fontWeight: 700, background: u.bg, color: u.color }}>{u.label}</span>
+                      </td>
+                      <td>{item.remainingQty != null ? item.remainingQty : item.quantity}</td>
+                      <td>{item.valueAtRisk > 0 ? formatINRShort(item.valueAtRisk) : '—'}</td>
+                      <td>{item.distributor || '—'}</td>
+                      <td><Link to={returnLink(item)} className="btn btn-ghost btn-sm" style={{ color: TEAL }}><Undo2 size={14} /> Return</Link></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
         </div>
+      </div>
+
+      {/* More */}
+      <h3 style={{ ...sectionTitle, marginBottom: 12 }}>More</h3>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 10, marginBottom: 24 }}>
+        {MORE_TILES.map(({ to, Icon, title }) => (
+          <Link key={to} to={to} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: '14px 8px', background: '#fff', border: '1px solid #eef2f1', borderRadius: 12, textDecoration: 'none', color: '#334155', fontWeight: 700, fontSize: 13 }}>
+            <Icon size={20} color={TEAL} />
+            {title}
+          </Link>
+        ))}
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
