@@ -19,7 +19,7 @@ const navItems = [
   { to: '/sales', icon: ShoppingCart, label: 'Sales Register' },
   { to: '/invoices', icon: Receipt, label: 'Sales Invoices' },
   { to: '/inventory', icon: Warehouse, label: 'Inventory' },
-  { to: '/expiry', icon: CalendarClock, label: 'Expiry Manager' },
+  { to: '/expiry', icon: CalendarClock, label: 'Expiry' },
   { to: '/purchase-returns', icon: Undo2, label: 'Purchase Returns' },
   { to: '/patients', icon: HeartPulse, label: 'Refill Reminders' },
   { to: '/exports', icon: Download, label: 'Export Data' },
@@ -47,7 +47,7 @@ export default function Layout() {
 
       <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
         <div className="sidebar-header">
-          <h1><Pill size={22} /> PharmaBill</h1>
+          <h1><Pill size={22} /> Setu</h1>
           <p>{user?.shopName || 'Pharmacy Management'}</p>
         </div>
 

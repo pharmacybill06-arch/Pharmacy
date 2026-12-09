@@ -960,11 +960,13 @@ async function updateOpeningBalance(distributorId, { openingBalance, note }) {
 
 /**
  * Home screen alert: total overdue across all distributors, and the distributor count.
+ * Overdue = unpaid balance of bills whose dueDate (IST day) has passed. Bills with no
+ * dueDate are never overdue, so totalOutstanding is returned alongside for context.
  */
 async function getOverdueAlert(userId) {
-  const { distributors, totalOverdue } = await getLedgerSummary(userId);
+  const { distributors, totalOverdue, totalOutstanding } = await getLedgerSummary(userId);
   const distributorsWithOverdue = distributors.filter((d) => d.overdue > 0.005).length;
-  return { totalOverdue, distributorsWithOverdue };
+  return { totalOverdue, distributorsWithOverdue, totalOutstanding };
 }
 
 module.exports = {

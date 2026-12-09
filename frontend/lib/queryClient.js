@@ -43,6 +43,8 @@ export const queryKeys = {
   distributorBills: (distributorId) => ['distributor-bills', distributorId],
   ledgerSummary: (userId) => ['ledger-summary', userId],
   needsDetails: (userId) => ['needs-details', userId],
+  expiryWindow: (userId) => ['expiry-window', userId],
+  overdueAlert: (userId) => ['overdue-alert', userId],
 };
 
 /**

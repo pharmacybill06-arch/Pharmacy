@@ -20,7 +20,7 @@ function daysLabel(days) {
 }
 
 /**
- * Expiry Manager — web counterpart of the mobile home screen.
+ * Expiry — web counterpart of the mobile Needs Attention (View all) screen.
  *
  *   Action Required  GET /expiry/user/:id/window — batches inside the expiry window,
  *                    each with Sold / Return / Write-off and an editable quantity
@@ -150,7 +150,7 @@ export default function ExpiryPage() {
 
   return (
     <div>
-      <h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 24 }}>Expiry Manager</h2>
+      <h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 24 }}>Expiry</h2>
 
       <div className="stats-grid" style={{ marginBottom: 24 }}>
         <div className="stat-card">
