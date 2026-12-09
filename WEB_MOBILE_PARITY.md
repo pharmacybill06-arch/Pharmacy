@@ -53,8 +53,8 @@ files that must stay in step. When you touch one, check the other.
 
 Shared today:
 
-- **All 16 API modules.** `batchApi`, `expiryApi`, `ledgerApi`, `salesApi`,
-  `patientApi`, `userApi` and `exportApi` were ported from mobile to web; they
+- **All 17 API modules.** `batchApi`, `expiryApi`, `ledgerApi`, `salesApi`,
+  `patientApi`, `userApi`, `exportApi` and `purchaseReturnApi` were ported from mobile to web; they
   are byte-identical apart from the two exceptions below.
 - **`apiFetch` error shape.** Both attach `status`, `code` and `details` to the
   thrown Error, and prefer the server's `message` over `error`. Callers rely on

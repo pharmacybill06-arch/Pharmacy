@@ -63,6 +63,10 @@ async function mergeProducts(userId, survivorId, duplicateId) {
           data: { productId: survivorId, productBatchId: match.id },
         });
         saleItemsRepointed += repointed.count;
+        await tx.purchaseReturnItem.updateMany({
+          where: { batchId: dupBatch.id },
+          data: { productId: survivorId, batchId: match.id },
+        });
 
         await tx.productBatch.update({
           where: { id: dupBatch.id },
@@ -96,6 +100,12 @@ async function mergeProducts(userId, survivorId, duplicateId) {
       data: { productId: survivorId },
     });
     saleItemsRepointed += remainingSaleItems.count;
+
+    // Purchase return lines follow their batch to the survivor, same as sale lines.
+    await tx.purchaseReturnItem.updateMany({
+      where: { productId: duplicateId },
+      data: { productId: survivorId },
+    });
 
     await tx.product.update({
       where: { id: duplicateId },

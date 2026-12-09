@@ -501,7 +501,7 @@ export default function ProductsPage() {
                           <tr>
                             <td colSpan={5} style={{ background: '#f8fafc', padding: 0 }}>
                               <table style={{ margin: 0 }}>
-                                <thead><tr><th>Batch</th><th>Qty</th><th>Expiry</th><th>Distributor</th><th>Invoice</th></tr></thead>
+                                <thead><tr><th>Batch</th><th>Qty</th><th>Expiry</th><th>Distributor</th><th>Invoice</th><th /></tr></thead>
                                 <tbody>
                                   {(p.batches || []).map((b, i) => (
                                     <tr key={`${b.billId}-${i}`} style={{ opacity: b.isArchived ? 0.6 : 1 }}>
@@ -513,6 +513,17 @@ export default function ProductsPage() {
                                       <td style={{ fontSize: 13 }}>{b.distributorName || 'Unknown distributor'}</td>
                                       <td style={{ fontSize: 13 }}>
                                         {b.invoiceNumber ? <Link to={`/bills/${b.billId}`}>#{b.invoiceNumber}</Link> : '—'}{b.invoiceDate ? ` · ${b.invoiceDate}` : ''}
+                                      </td>
+                                      <td style={{ textAlign: 'right' }}>
+                                        {b.batchId && !b.isArchived && Number(b.quantity) > 0 && (
+                                          <Link
+                                            className="btn btn-ghost btn-sm"
+                                            style={{ color: '#1d4ed8' }}
+                                            to={`/purchase-returns/new?${new URLSearchParams({ productId: p.id, batchId: b.batchId, ...(b.distributorId ? { distributorId: b.distributorId } : {}) }).toString()}`}
+                                          >
+                                            Return this batch
+                                          </Link>
+                                        )}
                                       </td>
                                     </tr>
                                   ))}

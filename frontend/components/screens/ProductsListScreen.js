@@ -25,6 +25,7 @@ import { useEnrichedProductList, useProductCRUD } from '@/hooks/useProducts';
 import { productApi, distributorApi } from '@/services/api';
 import { ddmmyyyyToIso } from '@/utils/dateFormat';
 import { useToast } from '@/contexts/ToastContext';
+import { useRouter } from 'expo-router';
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -39,8 +40,9 @@ function getExpiryColor(daysLeft) {
 /**
  * Batch row — used inside an expanded product card
  */
-function BatchRow({ batch }) {
+function BatchRow({ batch, onReturn }) {
   const color = getExpiryColor(batch.daysLeft);
+  const canReturn = !!onReturn && !!batch.batchId && !batch.isArchived && Number(batch.quantity) > 0;
   return (
     <View style={[styles.batchRow, batch.isArchived && styles.batchRowArchived]}>
       <View style={styles.batchRowTop}>
@@ -79,6 +81,12 @@ function BatchRow({ batch }) {
           </>
         )}
       </View>
+      {canReturn && (
+        <Pressable onPress={() => onReturn(batch)} hitSlop={6} style={styles.returnBatchBtn}>
+          <Ionicons name="arrow-undo-outline" size={13} color="#1D4ED8" />
+          <ThemedText style={styles.returnBatchText}>Return this batch</ThemedText>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -86,7 +94,7 @@ function BatchRow({ batch }) {
 /**
  * Product card — new redesigned layout with expand-in-place batch list
  */
-const ProductCard = React.memo(({ item, expanded, onToggleExpand, onEdit, onLongPress, onSell, onIdentify, mergeMode, selected, onToggleSelect }) => {
+const ProductCard = React.memo(({ item, expanded, onToggleExpand, onEdit, onLongPress, onSell, onIdentify, onReturnBatch, mergeMode, selected, onToggleSelect }) => {
   const color = getExpiryColor(item.daysToEarliestExpiry);
   const searchMatch = item.batches.find((b) => b.matchedSearch);
 
@@ -162,7 +170,7 @@ const ProductCard = React.memo(({ item, expanded, onToggleExpand, onEdit, onLong
       {expanded && !mergeMode && (
         <View style={styles.batchListContainer}>
           {item.batches.map((b, idx) => (
-            <BatchRow key={`${b.billId}-${idx}`} batch={b} />
+            <BatchRow key={`${b.billId}-${idx}`} batch={b} onReturn={(batch) => onReturnBatch?.(item, batch)} />
           ))}
         </View>
       )}
@@ -682,6 +690,7 @@ const EmptyState = ({ hasActiveFilters, onClearFilters, onAddPress }) => (
  */
 export default function ProductsListScreen({ userId, onBack, onProductPress, onAddPress, onSellPress }) {
   const toast = useToast();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const [searchQuery, setSearchQuery] = useState('');
   const [deleteDialog, setDeleteDialog] = useState({ visible: false, product: null });
@@ -880,6 +889,16 @@ export default function ProductsListScreen({ userId, onBack, onProductPress, onA
     setIdentify({ visible: false, product: null, result: null, isLoading: false, error: null, isApplying: false });
   }, []);
 
+  // "Return this batch" -> Purchase Return screen with product + batch (+ its distributor) filled in
+  const handleReturnBatch = useCallback(
+    (product, batch) => {
+      const params = { view: 'new', productId: product.id, batchId: batch.batchId };
+      if (batch.distributorId) params.distributorId = batch.distributorId;
+      router.push({ pathname: '/purchase-returns', params });
+    },
+    [router]
+  );
+
   const renderItem = useCallback(
     ({ item }) => (
       <ProductCard
@@ -890,12 +909,13 @@ export default function ProductsListScreen({ userId, onBack, onProductPress, onA
         onLongPress={handleLongPress}
         onSell={onSellPress}
         onIdentify={handleIdentify}
+        onReturnBatch={handleReturnBatch}
         mergeMode={mergeMode}
         selected={!!mergeSelection.find((p) => p.id === item.id)}
         onToggleSelect={handleToggleSelect}
       />
     ),
-    [expandedId, handleToggleExpand, handleEdit, handleLongPress, onSellPress, handleIdentify, mergeMode, mergeSelection, handleToggleSelect]
+    [expandedId, handleToggleExpand, handleEdit, handleLongPress, onSellPress, handleIdentify, handleReturnBatch, mergeMode, mergeSelection, handleToggleSelect]
   );
 
   const keyExtractor = useCallback((item) => item.id, []);
@@ -1146,6 +1166,20 @@ export default function ProductsListScreen({ userId, onBack, onProductPress, onA
 }
 
 const styles = StyleSheet.create({
+  returnBatchBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 4,
+    marginTop: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1,
+    borderColor: '#BFDBFE',
+  },
+  returnBatchText: { fontSize: 11, fontWeight: '700', color: '#1D4ED8' },
   container: { flex: 1, backgroundColor: '#F8FAFC' },
   safeArea: { flex: 1 },
   content: { flex: 1, paddingHorizontal: 16, paddingTop: 8 },

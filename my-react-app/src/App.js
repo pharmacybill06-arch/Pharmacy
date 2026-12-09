@@ -33,6 +33,8 @@ import PatientFormPage from './pages/PatientFormPage';
 import PatientDetailPage from './pages/PatientDetailPage';
 import ExportsPage from './pages/ExportsPage';
 import ScanPaymentPage from './pages/ScanPaymentPage';
+import PurchaseReturnsPage from './pages/PurchaseReturnsPage';
+import PurchaseReturnFormPage from './pages/PurchaseReturnFormPage';
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -83,6 +85,9 @@ function AppRoutes() {
         <Route path="ledger/scan" element={<ScanPaymentPage />} />
         <Route path="payments" element={<PaymentsPage />} />
         <Route path="expiry" element={<ExpiryPage />} />
+        <Route path="purchase-returns" element={<PurchaseReturnsPage />} />
+        <Route path="purchase-returns/new" element={<PurchaseReturnFormPage />} />
+        <Route path="purchase-returns/:returnId" element={<PurchaseReturnsPage />} />
         <Route path="sales" element={<SalesPage />} />
         <Route path="sales/new" element={<QuickSellPage />} />
         <Route path="patients" element={<PatientsPage />} />

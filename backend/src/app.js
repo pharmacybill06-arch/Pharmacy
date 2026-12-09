@@ -36,6 +36,7 @@ app.use('/api/expiry', require('./routes/expiryRoutes'));
 app.use('/api/patients', require('./routes/patientRoutes'));
 app.use('/api/sales', require('./routes/saleRoutes'));
 app.use('/api/exports', require('./routes/exportRoutes'));
+app.use('/api/purchase-returns', require('./routes/purchaseReturnRoutes'));
 
 // Error handling middleware
 app.use((err, req, res, next) => {

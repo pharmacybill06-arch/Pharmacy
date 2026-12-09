@@ -1068,6 +1068,53 @@ export const userApi = {
    */
 };
 
+// ============================================================================
+// PURCHASE RETURN API
+// ============================================================================
+
+export const purchaseReturnApi = {
+  /** @param {{distributorId?:string,status?:'PENDING'|'CREDITED'|'REJECTED'}} filters */
+  list: async (userId, filters = {}) => {
+    const params = new URLSearchParams();
+    if (filters.distributorId) params.append('distributorId', filters.distributorId);
+    if (filters.status) params.append('status', filters.status);
+    const qs = params.toString();
+    return apiFetch(`/purchase-returns/user/${userId}${qs ? `?${qs}` : ''}`);
+  },
+
+  get: async (userId, returnId) => apiFetch(`/purchase-returns/user/${userId}/${returnId}`),
+
+  /** Batches that still have stock; the distributor's own batches come first. */
+  returnableBatches: async (userId, { distributorId, productId, q } = {}) => {
+    const params = new URLSearchParams();
+    if (distributorId) params.append('distributorId', distributorId);
+    if (productId) params.append('productId', productId);
+    if (q) params.append('q', q);
+    const qs = params.toString();
+    return apiFetch(`/purchase-returns/user/${userId}/returnable-batches${qs ? `?${qs}` : ''}`);
+  },
+
+  /**
+   * Save a return. Stock leaves the batches in the same transaction.
+   * @param {Object} data - { distributorId, returnDate, reason, note, expectedAmount,
+   *   items: [{ batchId, qtyBase, expectedValue?, sourceBillItemId? }] }
+   */
+  create: async (userId, data) =>
+    apiFetch(`/purchase-returns/user/${userId}`, { method: 'POST', body: JSON.stringify(data) }),
+
+  /** @param {Object} data - { creditedAmount, creditDate, referenceNumber? } */
+  markCredited: async (userId, returnId, data) =>
+    apiFetch(`/purchase-returns/user/${userId}/${returnId}/credit`, { method: 'POST', body: JSON.stringify(data) }),
+
+  /** @param {Object} data - { restock?: boolean, note? } */
+  markRejected: async (userId, returnId, data = {}) =>
+    apiFetch(`/purchase-returns/user/${userId}/${returnId}/reject`, { method: 'POST', body: JSON.stringify(data) }),
+
+  /** Soft delete: stock goes back, credit line (if any) is archived. */
+  remove: async (userId, returnId) =>
+    apiFetch(`/purchase-returns/user/${userId}/${returnId}`, { method: 'DELETE' }),
+};
+
 export const exportApi = {
   /**
    * Row count before generating, e.g. "142 items from 9 bills"
