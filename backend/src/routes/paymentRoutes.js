@@ -1,5 +1,7 @@
 const express = require('express');
 const router = express.Router();
+const { protectRouter } = require('../middleware/auth');
+protectRouter(router);
 const paymentController = require('../controllers/paymentController');
 
 // Get all payments for a user

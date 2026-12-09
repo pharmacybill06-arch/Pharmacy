@@ -110,7 +110,8 @@ exports.getAllUsers = async (req, res) => {
 exports.updateUser = async (req, res) => {
   try {
     const { userId } = req.params;
-    const { name, phone } = req.body;
+    // Phone is the login identity: it can only change through a verified OTP flow.
+    const { name } = req.body;
 
     // Check if user exists
     const user = await prisma.user.findUnique({
@@ -125,8 +126,7 @@ exports.updateUser = async (req, res) => {
     const updatedUser = await prisma.user.update({
       where: { id: userId },
       data: {
-        ...(name && { name }),
-        ...(phone && { phone })
+        ...(name && { name })
       },
       select: {
         id: true,

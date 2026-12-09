@@ -1,20 +1,23 @@
 const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');
+const { requireAuth, protectRouter } = require('../middleware/auth');
 
-// Send OTP to phone number
+// Public: OTP login
 router.post('/send-otp', authController.sendOtp);
-
-// Verify OTP and login/signup
 router.post('/verify-otp', authController.verifyOtp);
-
-// Resend OTP
 router.post('/resend-otp', authController.resendOtp);
 
-// Get user profile
-router.get('/profile/:userId', authController.getProfile);
+// Everything below needs a valid token; the user always comes from the token.
+router.use(requireAuth);
+protectRouter(router);
 
-// Update user profile
+router.get('/me', authController.getProfile);
+router.put('/me', authController.updateProfile);
+router.post('/logout-all', authController.logoutAll);
+
+// Old URL shape kept for existing app builds; :userId must be the caller's own.
+router.get('/profile/:userId', authController.getProfile);
 router.put('/profile/:userId', authController.updateProfile);
 
 module.exports = router;

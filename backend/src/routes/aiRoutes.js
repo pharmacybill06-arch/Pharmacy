@@ -1,5 +1,7 @@
 const express = require('express');
 const router = express.Router();
+const { protectRouter } = require('../middleware/auth');
+protectRouter(router);
 const aiController = require('../controllers/aiController');
 const upload = require('../config/multer');
 

@@ -136,7 +136,8 @@ export default function OtpScreen() {
       
       if (response.success) {
         // Store user in auth context
-        await login(response.user);
+        const ok = await login(response.user, response.token);
+        if (!ok) throw new Error('Login failed. Please try again.');
         
         // Navigate to main app
         router.replace('/(tabs)');

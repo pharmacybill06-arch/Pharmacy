@@ -6,6 +6,8 @@
 const express = require('express');
 
 const router = express.Router();
+const { protectRouter } = require('../middleware/auth');
+protectRouter(router);
 const emailBillController = require('../controllers/emailBillController');
 
 router.get('/connection', emailBillController.getConnection);

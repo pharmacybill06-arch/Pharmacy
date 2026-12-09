@@ -1,7 +1,8 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import * as FileSystem from 'expo-file-system/legacy';
-import { authApi, userApi } from '../services/api';
+import { authApi, userApi, setAuthToken, setUnauthorizedHandler } from '../services/api';
 import { registerForPushNotificationsAsync } from '../utils/pushNotifications';
+import { queryClient } from '../lib/queryClient';
 
 async function registerPushTokenForUser(userId) {
   try {
@@ -59,35 +60,97 @@ const Storage = {
   },
 };
 
+// The login token lives in the OS keychain/keystore (expo-secure-store). If the native
+// module isn't in this build, fall back to the app's private file storage.
+const TOKEN_KEY = 'setu_auth_token';
+let SecureStore = null;
+try {
+  // eslint-disable-next-line global-require
+  SecureStore = require('expo-secure-store');
+} catch (e) {
+  SecureStore = null;
+}
+const TokenStore = {
+  get: async () => {
+    try {
+      if (SecureStore?.getItemAsync) return await SecureStore.getItemAsync(TOKEN_KEY);
+    } catch (e) { /* fall through */ }
+    return Storage.getItem(TOKEN_KEY);
+  },
+  set: async (token) => {
+    try {
+      if (SecureStore?.setItemAsync) return await SecureStore.setItemAsync(TOKEN_KEY, token);
+    } catch (e) { /* fall through */ }
+    return Storage.setItem(TOKEN_KEY, token);
+  },
+  clear: async () => {
+    try { if (SecureStore?.deleteItemAsync) await SecureStore.deleteItemAsync(TOKEN_KEY); } catch (e) { /* ignore */ }
+    await Storage.removeItem(TOKEN_KEY);
+  },
+};
+
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  // Shown once on the login screen when the session ended (e.g. old login without token).
+  const [sessionNotice, setSessionNotice] = useState(null);
+  const clearingRef = useRef(false);
+
+  const clearSession = async (notice = null) => {
+    if (clearingRef.current) return;
+    clearingRef.current = true;
+    try {
+      setAuthToken(null);
+      await TokenStore.clear();
+      await Storage.removeItem(AUTH_STORAGE_KEY);
+      setUser(null);
+      setIsAuthenticated(false);
+      queryClient.clear(); // never show the previous shop's cached data
+      if (notice) setSessionNotice(notice);
+    } finally {
+      clearingRef.current = false;
+    }
+  };
 
   // Load user from storage on app start
   useEffect(() => {
+    // Any 401 from the backend = token expired/revoked: back to login.
+    setUnauthorizedHandler(() => {
+      clearSession('Session expire ho gaya. Please dobara login karein.');
+    });
     loadStoredUser();
+    return () => setUnauthorizedHandler(null);
   }, []);
 
   const loadStoredUser = async () => {
     try {
       const storedData = await Storage.getItem(AUTH_STORAGE_KEY);
-      if (storedData) {
+      const token = await TokenStore.get();
+      if (storedData && !token) {
+        // Logged in on an older build that had no token. One-time OTP login needed.
+        console.log('[Auth] Stored login has no token (pre-security-update). Re-login required.');
+        await clearSession('Security update: ek baar OTP se dobara login karein. Aapka data safe hai.');
+      } else if (storedData && token) {
         const userData = JSON.parse(storedData);
-        
-        // Validate user still exists on backend (DB may have been reset)
+        setAuthToken(token);
         try {
-          await authApi.getProfile(userData.id);
-          setUser(userData);
+          const profile = await authApi.getProfile();
+          const fresh = { ...userData, ...(profile?.user || {}) };
+          setUser(fresh);
           setIsAuthenticated(true);
-          registerPushTokenForUser(userData.id);
+          registerPushTokenForUser(fresh.id);
         } catch (validationError) {
-          console.log('[Auth] Stored user no longer exists on server, clearing session. Re-login required.');
-          await Storage.removeItem(AUTH_STORAGE_KEY);
-          setUser(null);
-          setIsAuthenticated(false);
+          if (validationError?.status === 401 || validationError?.status === 404) {
+            console.log('[Auth] Stored session rejected by server. Re-login required.');
+            await clearSession('Session expire ho gaya. Please dobara login karein.');
+          } else {
+            // Offline / server waking up: keep the user signed in, requests will retry.
+            setUser(userData);
+            setIsAuthenticated(true);
+          }
         }
       }
     } catch (error) {
@@ -97,8 +160,12 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const login = async (userData) => {
+  const login = async (userData, token) => {
     try {
+      if (!token) throw new Error('Login response had no token');
+      setAuthToken(token);
+      await TokenStore.set(token);
+      setSessionNotice(null);
       await Storage.setItem(AUTH_STORAGE_KEY, JSON.stringify(userData));
       setUser(userData);
       setIsAuthenticated(true);
@@ -112,9 +179,7 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     try {
-      await Storage.removeItem(AUTH_STORAGE_KEY);
-      setUser(null);
-      setIsAuthenticated(false);
+      await clearSession();
       return true;
     } catch (error) {
       console.error('Error removing user data:', error);
@@ -140,6 +205,7 @@ export function AuthProvider({ children }) {
         user,
         isLoading,
         isAuthenticated,
+        sessionNotice,
         login,
         logout,
         updateUser,

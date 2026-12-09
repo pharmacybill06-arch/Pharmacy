@@ -5,6 +5,21 @@ const os = require('os');
 // Load environment variables
 require('dotenv').config({ path: path.join(__dirname, '../.env') });
 
+// Refuse to boot in production without a real signing secret: a guessable secret means
+// anyone can mint a token for any shop. (Render keeps the previous deploy running.)
+try {
+  require('./middleware/auth').getSecret();
+} catch (err) {
+  console.error(`[Auth] ${err.message}. Set JWT_SECRET in the Render dashboard.`);
+  process.exit(1);
+}
+const { authMode } = require("./middleware/auth");
+const { providerName } = require('./services/smsService');
+console.log(`[Auth] mode=${authMode()} sms=${providerName()} cors=${process.env.CORS_ORIGINS || '(dev defaults)'}`);
+if (authMode() === 'transition') {
+  console.warn('[Auth] AUTH_MODE=transition: requests WITHOUT a token are still allowed. Switch back to enforce once old app builds are gone.');
+}
+
 // Get port from environment or use default
 const PORT = process.env.PORT || 5000;
 

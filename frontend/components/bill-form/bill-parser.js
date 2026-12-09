@@ -11,6 +11,7 @@
  */
 
 import Constants from 'expo-constants';
+import { authHeaders } from '../../services/api';
 
 const _extra = Constants.expoConfig?.extra || Constants.manifest?.extra || {};
 
@@ -172,7 +173,7 @@ async function callBackendParser(ocrText, backendUrl) {
 
     const res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
       body: JSON.stringify({ ocrText }),
     });
 

@@ -7,6 +7,45 @@ const API_BASE_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:5000
 
 console.log('[API Service] Initialized with URL:', API_BASE_URL);
 
+// ─── Auth token ──────────────────────────────────────────────────────────────
+// Set by AuthContext. Every request sends it; the backend takes the shop from the
+// token, never from the userId in the URL.
+let authToken = null;
+let unauthorizedHandler = null;
+
+export function setAuthToken(token) {
+  authToken = token || null;
+}
+
+export function setUnauthorizedHandler(fn) {
+  unauthorizedHandler = fn;
+}
+
+function authHeaders() {
+  return authToken ? { Authorization: `Bearer ${authToken}` } : {};
+}
+
+function handleUnauthorized(endpoint, status) {
+  if (status === 401 && unauthorizedHandler && !/^\/auth\/(send|verify|resend)-otp/.test(endpoint)) {
+    try { unauthorizedHandler(); } catch (e) { /* ignore */ }
+  }
+}
+
+async function authedFetch(url, options = {}) {
+  const response = await fetch(url, { ...options, headers: { ...(options.headers || {}), ...authHeaders() } });
+  handleUnauthorized(url.replace(API_BASE_URL, ''), response.status);
+  return response;
+}
+
+/** Absolute URL for a private /uploads/... file, usable in <img src> / <a href>. */
+export function getFileUrl(relativePath) {
+  if (!relativePath) return null;
+  if (/^(https?:|blob:|data:)/i.test(relativePath)) return relativePath;
+  const origin = API_BASE_URL.replace(/\/api\/?$/, '');
+  const url = `${origin}${relativePath.startsWith('/') ? '' : '/'}${relativePath}`;
+  return authToken ? `${url}${url.includes('?') ? '&' : '?'}token=${encodeURIComponent(authToken)}` : url;
+}
+
 async function apiFetch(endpoint, options = {}) {
   const url = `${API_BASE_URL}${endpoint}`;
 
@@ -16,8 +55,10 @@ async function apiFetch(endpoint, options = {}) {
       headers: {
         'Content-Type': 'application/json',
         ...options.headers,
+        ...authHeaders(),
       },
     });
+    handleUnauthorized(endpoint, response.status);
 
     const data = await response.json();
 
@@ -46,7 +87,9 @@ async function apiUpload(endpoint, formData) {
     const response = await fetch(url, {
       method: 'POST',
       body: formData,
+      headers: authHeaders(),
     });
+    handleUnauthorized(endpoint, response.status);
 
     const data = await response.json();
 
@@ -92,8 +135,8 @@ export const authApi = {
     });
   },
 
-  getProfile: async (userId) => {
-    return apiFetch(`/auth/profile/${userId}`);
+  getProfile: async () => {
+    return apiFetch('/auth/me');
   },
 
   updateProfile: async (userId, data) => {
@@ -1137,7 +1180,7 @@ export const monthlyReportApi = {
 
   /** Optional Excel copy: browser download. */
   downloadExcel: async (userId, month) => {
-    const response = await fetch(`${API_BASE_URL}/reports/user/${userId}/monthly/${month}/excel`);
+    const response = await authedFetch(`${API_BASE_URL}/reports/user/${userId}/monthly/${month}/excel`);
     if (!response.ok) {
       let message = `Download failed: ${response.status}`;
       try {
@@ -1190,7 +1233,7 @@ export const exportApi = {
    */
   generate: async (userId, type, filters = {}, format = 'xlsx') => {
     const url = `${API_BASE_URL}/exports/user/${userId}`;
-    const response = await fetch(url, {
+    const response = await authedFetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type, filters, format }),

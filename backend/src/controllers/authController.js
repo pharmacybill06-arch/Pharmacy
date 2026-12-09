@@ -1,4 +1,8 @@
+const crypto = require('crypto');
 const prisma = require('../models/prisma');
+const { signToken, clearUserCache } = require('../middleware/auth');
+const { sendOtpSms, exposeDevOtp } = require('../services/smsService');
+const { hit } = require('../middleware/rateLimit');
 
 // Retry wrapper for Prisma operations that may fail due to connection drops
 async function withRetry(fn, retries = 3, delay = 1000) {
@@ -35,9 +39,30 @@ async function withRetry(fn, retries = 3, delay = 1000) {
 }
 
 // Generate a 6-digit OTP
-const generateOTP = () => {
-  return Math.floor(100000 + Math.random() * 900000).toString();
-};
+const generateOTP = () => crypto.randomInt(100000, 1000000).toString();
+
+// SMS costs money and OTP endpoints get abused (SMS pumping), so cap sends per phone
+// and per IP. In-memory: good enough for one Render instance.
+const OTP_PER_PHONE_PER_HOUR = Number(process.env.OTP_PER_PHONE_PER_HOUR || 5);
+const OTP_PER_IP_PER_HOUR = Number(process.env.OTP_PER_IP_PER_HOUR || 20);
+const OTP_MIN_GAP_SECONDS = 30;
+
+function publicUser(user) {
+  return {
+    id: user.id,
+    phone: user.phone,
+    name: user.name,
+    shopName: user.shopName,
+    email: user.email,
+    createdAt: user.createdAt,
+  };
+}
+
+function safeEqual(a, b) {
+  const x = Buffer.from(String(a));
+  const y = Buffer.from(String(b));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
 
 // OTP expiry time in minutes
 const OTP_EXPIRY_MINUTES = 5;
@@ -62,6 +87,14 @@ exports.sendOtp = async (req, res) => {
       return res.status(400).json({ error: 'Invalid phone number. Please enter a valid 10-digit mobile number.' });
     }
 
+    if (!hit(`otp-gap:${phone}`, 1, OTP_MIN_GAP_SECONDS * 1000)) {
+      return res.status(429).json({ error: 'Please wait before requesting a new OTP.', retryAfter: OTP_MIN_GAP_SECONDS });
+    }
+    if (!hit(`otp-phone:${phone}`, OTP_PER_PHONE_PER_HOUR, 60 * 60 * 1000) ||
+        !hit(`otp-ip:${req.ip}`, OTP_PER_IP_PER_HOUR, 60 * 60 * 1000)) {
+      return res.status(429).json({ error: 'Too many OTP requests. Try again after some time.', retryAfter: 3600 });
+    }
+
     // Generate OTP
     const otp = generateOTP();
     const expiresAt = new Date(Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000);
@@ -81,9 +114,16 @@ exports.sendOtp = async (req, res) => {
       });
     });
 
-    // In production, send OTP via SMS gateway here
-    // For development, we'll log it and return success
-    console.log(`[OTP] Phone: ${phone}, OTP: ${otp} (expires in ${OTP_EXPIRY_MINUTES} minutes)`);
+    const devOtp = exposeDevOtp();
+    try {
+      await sendOtpSms(phone, otp, OTP_EXPIRY_MINUTES);
+    } catch (smsError) {
+      console.error('[OTP] SMS send failed:', smsError.message);
+      // Without SMS the only way to log in would be devOtp, which is off in production.
+      if (!devOtp) {
+        return res.status(503).json({ error: 'Could not send OTP SMS right now. Please try again in a minute.' });
+      }
+    }
 
     // Check if user exists
     const existingUser = await withRetry(() => prisma.user.findUnique({
@@ -95,8 +135,8 @@ exports.sendOtp = async (req, res) => {
       message: 'OTP sent successfully',
       isNewUser: !existingUser,
       expiresIn: OTP_EXPIRY_MINUTES * 60, // in seconds
-      // Show OTP in response for testing (remove when SMS is integrated)
-      devOtp: otp
+      // Dev/staging only (see smsService.exposeDevOtp). Never in production by default.
+      ...(devOtp ? { devOtp: otp } : {}),
     });
 
   } catch (error) {
@@ -115,6 +155,10 @@ exports.verifyOtp = async (req, res) => {
     // Validate inputs
     if (!phone || !otp) {
       return res.status(400).json({ error: 'Phone number and OTP are required' });
+    }
+
+    if (!hit(`otp-verify:${phone}`, 10, 15 * 60 * 1000)) {
+      return res.status(429).json({ error: 'Too many attempts. Please try again after 15 minutes.' });
     }
 
     // Find the OTP record
@@ -145,7 +189,7 @@ exports.verifyOtp = async (req, res) => {
     }
 
     // Verify OTP
-    if (otpRecord.otp !== otp) {
+    if (!safeEqual(otpRecord.otp, String(otp))) {
       // Increment attempts
       await withRetry(() => prisma.otp.update({
         where: { id: otpRecord.id },
@@ -203,14 +247,8 @@ exports.verifyOtp = async (req, res) => {
     res.json({
       success: true,
       message: isNewUser ? 'Account created successfully!' : 'Login successful!',
-      user: {
-        id: user.id,
-        phone: user.phone,
-        name: user.name,
-        shopName: user.shopName,
-        email: user.email,
-        createdAt: user.createdAt
-      },
+      token: signToken(user),
+      user: publicUser(user),
       isNewUser
     });
 
@@ -262,7 +300,7 @@ exports.resendOtp = async (req, res) => {
  */
 exports.updateProfile = async (req, res) => {
   try {
-    const { userId } = req.params;
+    const userId = req.userId || req.params.userId;
     const { name, email } = req.body;
 
     const user = await withRetry(() => prisma.user.findUnique({
@@ -318,7 +356,7 @@ exports.updateProfile = async (req, res) => {
  */
 exports.getProfile = async (req, res) => {
   try {
-    const { userId } = req.params;
+    const userId = req.userId || req.params.userId;
 
     const user = await withRetry(() => prisma.user.findUnique({
       where: { id: userId },
@@ -349,5 +387,22 @@ exports.getProfile = async (req, res) => {
   } catch (error) {
     console.error('Error fetching profile:', error.message);
     res.status(500).json({ error: 'Failed to fetch profile' });
+  }
+};
+
+/**
+ * Sign out of every device: bumps tokenVersion so all existing tokens stop working.
+ */
+exports.logoutAll = async (req, res) => {
+  try {
+    await withRetry(() => prisma.user.update({
+      where: { id: req.userId },
+      data: { tokenVersion: { increment: 1 } },
+    }));
+    clearUserCache(req.userId);
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error in logout-all:', error.message);
+    res.status(500).json({ error: 'Failed to logout' });
   }
 };

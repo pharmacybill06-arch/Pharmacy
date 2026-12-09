@@ -1,5 +1,7 @@
 const express = require('express');
 const router = express.Router();
+const { protectRouter } = require('../middleware/auth');
+protectRouter(router);
 const ledgerController = require('../controllers/ledgerController');
 const paymentAttachmentUpload = require('../config/paymentAttachmentUpload');
 const paymentScanUpload = require('../config/paymentScanUpload');

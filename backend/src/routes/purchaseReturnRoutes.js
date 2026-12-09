@@ -1,5 +1,7 @@
 const express = require('express');
 const router = express.Router();
+const { protectRouter } = require('../middleware/auth');
+protectRouter(router);
 const c = require('../controllers/purchaseReturnController');
 
 router.get('/reasons', c.getReasons);

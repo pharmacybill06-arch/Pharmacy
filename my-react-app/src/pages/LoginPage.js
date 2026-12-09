@@ -1,11 +1,11 @@
 import React, { useState, useRef } from 'react';
-import { authApi } from '../services/api';
+import { authApi, setAuthToken } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { Pill, ArrowRight, Loader } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, sessionNotice } = useAuth();
   const [step, setStep] = useState('phone'); // phone | otp | signup
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
@@ -63,13 +63,15 @@ export default function LoginPage() {
     try {
       const result = await authApi.verifyOtp(phone, otpStr, name || null, shopName || null);
       if (result.isNewUser && !name) {
-        setVerifiedUser(result.user);
+        // Token first: the profile update below is an authenticated call.
+        setAuthToken(result.token);
+        setVerifiedUser({ ...result.user, token: result.token });
         setStep('signup');
         setLoading(false);
         return;
       }
       toast.success('Login successful!');
-      login(result.user);
+      login(result.user, result.token);
     } catch (err) {
       toast.error(err.message || 'Invalid OTP');
     } finally {
@@ -89,7 +91,7 @@ export default function LoginPage() {
         ? await authApi.updateProfile(verifiedUser.id, { name, shopName })
         : await authApi.verifyOtp(phone, otp.join(''), name, shopName);
       toast.success('Account created successfully!');
-      login(result.user);
+      login(result.user, verifiedUser?.token || result.token);
     } catch (err) {
       toast.error(err.message || 'Signup failed');
     } finally {
@@ -116,6 +118,11 @@ export default function LoginPage() {
 
         {step === 'phone' && (
           <form onSubmit={handleSendOtp}>
+            {sessionNotice && (
+              <div style={{ background: '#E7F5F0', color: '#0F6E56', padding: '10px 12px', borderRadius: 8, fontSize: 13, marginBottom: 12 }}>
+                {sessionNotice}
+              </div>
+            )}
             <div className="form-group">
               <label className="form-label">Phone Number</label>
               <div style={{ display: 'flex', gap: 8 }}>

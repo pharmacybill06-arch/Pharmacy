@@ -10,6 +10,20 @@ if (!/localhost|127\.0\.0\.1|host=\//.test(process.env.DATABASE_URL || '')) {
 }
 
 const prisma = require('../src/models/prisma');
+const { signToken } = require('../src/middleware/auth');
+
+// userId -> JWT for every user made by createUser(). api() sends the token of the user
+// whose id appears in the path (else the last created user), like the real app would.
+const tokens = new Map();
+let defaultUser = null;
+
+function tokenFor(path, as) {
+  if (as === null) return null;
+  if (as) return tokens.get(as) || signToken({ id: as, tokenVersion: 0 });
+  const segs = path.split(/[/?&=]/);
+  for (const [id, token] of tokens) if (segs.includes(id)) return token;
+  return defaultUser ? tokens.get(defaultUser) : null;
+}
 const clock = require('../src/utils/clock');
 
 let server;
@@ -41,10 +55,12 @@ async function resetDb() {
   }
 }
 
-async function api(method, path, body) {
+/** opts.as: send this user's token; opts.as = null: send no token; opts.token: raw token. */
+async function api(method, path, body, opts = {}) {
+  const token = 'token' in opts ? opts.token : tokenFor(path, opts.as);
   const res = await fetch(`${baseUrl}${path}`, {
     method,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(opts.headers || {}) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await res.text();
@@ -59,11 +75,21 @@ async function api(method, path, body) {
 
 /** Raw fetch (binary bodies, custom headers). */
 function apiRaw(method, path, headers = {}) {
-  return fetch(`${baseUrl}${path}`, { method, headers });
+  const token = tokenFor(path);
+  return fetch(`${baseUrl}${path}`, { method, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers } });
 }
 
-async function createUser(id = 'user_test') {
-  return prisma.user.create({ data: { id, email: `${id}@test.local`, name: 'Test', phone: `+91${Date.now()}` } });
+let phoneSeq = 0;
+async function createUser(id = 'user_test', data = {}) {
+  const phone = data.phone || `9${String(Date.now()).slice(-6)}${String(phoneSeq++ % 1000).padStart(3, '0')}`;
+  const user = await prisma.user.create({ data: { id, email: `${id}@test.local`, name: 'Test', ...data, phone } });
+  tokens.set(id, signToken(user));
+  if (!defaultUser) defaultUser = id;
+  return user;
+}
+
+function baseUrlOf() {
+  return baseUrl;
 }
 
 /** Save a bill the way the app's scan review screen does. */
@@ -79,4 +105,8 @@ function istInstant(isoLocal) {
   return new Date(new Date(`${isoLocal}Z`).getTime() - (5 * 60 + 30) * 60 * 1000);
 }
 
-module.exports = { prisma, clock, startServer, stopServer, resetDb, api, apiRaw, createUser, saveBill, istInstant };
+function tokenOf(id) {
+  return tokens.get(id);
+}
+
+module.exports = { prisma, clock, startServer, stopServer, resetDb, api, apiRaw, createUser, saveBill, istInstant, tokenOf, baseUrlOf };

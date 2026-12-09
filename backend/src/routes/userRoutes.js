@@ -1,12 +1,11 @@
 const express = require('express');
 const router = express.Router();
+const { protectRouter } = require('../middleware/auth');
+protectRouter(router);
 const userController = require('../controllers/userController');
 
-// Create a new user
-router.post('/', userController.createUser);
+// Users are created only by OTP login (/api/auth/verify-otp). Listing every user is gone.
 
-// Get all users
-router.get('/', userController.getAllUsers);
 
 // Get user by ID
 router.get('/:userId', userController.getUserById);
