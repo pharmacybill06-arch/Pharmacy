@@ -36,6 +36,7 @@ model User {
   emailProcessingLogs EmailProcessingLog[]
   patients            Patient[]
   purchaseReturns     PurchaseReturn[]
+  creditNotes         CreditNote[]
 
   @@index([email])
   @@index([phone])
@@ -106,6 +107,7 @@ model Distributor {
   bills           Bill[]
   payments        Payment[]
   purchaseReturns PurchaseReturn[]
+  creditNotes     CreditNote[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -463,12 +465,12 @@ model Payment {
   // ========== NOTES ==========
   notes String? // User notes about the payment
 
-  // ========== PURCHASE RETURN CREDIT ==========
-  // Set when this row is the ledger credit line of a CREDITED purchase return. It is
-  // allocated by the same FIFO engine as a real payment, but it is owned by the return:
-  // edit/archive it only through the return (Mark as Credited / delete return).
-  purchaseReturnId String?         @unique
-  purchaseReturn   PurchaseReturn? @relation(fields: [purchaseReturnId], references: [id], onDelete: SetNull)
+  // ========== PURCHASE RETURN CREDIT NOTE ==========
+  // Set when this row is the ledger credit line of a credit note (one or more purchase
+  // returns credited together). Allocated by the same FIFO engine as a real payment, but
+  // owned by the credit note: edit/delete it only from the return screens.
+  creditNoteId String?     @unique
+  creditNote   CreditNote? @relation(fields: [creditNoteId], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -507,10 +509,9 @@ model PaymentAllocation {
 }
 
 // PurchaseReturn: goods sent back to a distributor (near expiry, damaged, wrong item...).
-// Saving it takes the qty out of ProductBatch stock in the same transaction. When the
-// distributor gives credit, "Mark as Credited" creates a Payment row (paymentMethod
-// credit_note, purchaseReturnId set) so the ledger and FIFO allocation treat it exactly
-// like a payment. Soft delete only.
+// No amount at creation: distributor, items/batches, qty, reason only, status PENDING.
+// Saving it takes the qty out of ProductBatch stock in the same transaction.
+// The money comes later on a CreditNote. Soft delete only.
 model PurchaseReturn {
   id     String @id @default(cuid())
   userId String
@@ -524,18 +525,18 @@ model PurchaseReturn {
   // NEAR_EXPIRY | EXPIRED | NON_MOVING | DAMAGED | WRONG_ITEM | EXCESS | RATE_DIFF | RECALL | OTHER
   reason       String
 
-  expectedAmount Float     @default(0) // What the shop expects back (sum of item values)
-  creditedAmount Float? // What the distributor actually credited (set on Mark as Credited)
-  status         String    @default("PENDING") // PENDING | CREDITED | REJECTED
-  creditedAt     DateTime?
-  rejectedAt     DateTime?
-  note           String?
+  status     String    @default("PENDING") // PENDING | CREDITED | REJECTED
+  rejectedAt DateTime?
+  note       String?
+
+  // Set when CREDITED. One credit note can cover several returns of the same distributor.
+  creditNoteId String?
+  creditNote   CreditNote? @relation(fields: [creditNoteId], references: [id], onDelete: SetNull)
 
   isDeleted Boolean   @default(false) // Soft delete only
   deletedAt DateTime?
 
-  items         PurchaseReturnItem[]
-  creditPayment Payment?
+  items PurchaseReturnItem[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -543,6 +544,37 @@ model PurchaseReturn {
   @@unique([userId, returnNumber])
   @@index([userId, returnDate])
   @@index([userId, status])
+  @@index([distributorId])
+  @@index([creditNoteId])
+}
+
+// CreditNote: what the distributor actually credited, entered by the user on
+// "Mark as Credited". Covers one or more PENDING returns of one distributor with ONE
+// total (creditedAmount). Its Payment row (paymentMethod credit_note, creditNoteId set)
+// is the ledger credit line, allocated by FIFO like any payment. Soft delete only.
+model CreditNote {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  distributorId String
+  distributor   Distributor @relation(fields: [distributorId], references: [id], onDelete: Restrict)
+
+  creditNoteNumber String? // The distributor's credit note no. (optional)
+  creditDate       DateTime
+  creditedAmount   Float // Required, > 0
+  note             String?
+
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
+
+  returns PurchaseReturn[]
+  payment Payment?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, creditDate])
   @@index([distributorId])
 }
 
@@ -557,9 +589,7 @@ model PurchaseReturnItem {
   batchId String
   batch   ProductBatch @relation(fields: [batchId], references: [id], onDelete: Restrict)
 
-  qtyBase       Float // Quantity returned, in BASE units (tablets/ml), like all stock math
-  rate          Float? // Purchase rate per pack at the time of return
-  expectedValue Float  @default(0)
+  qtyBase Float // Quantity returned, in BASE units (tablets/ml), like all stock math
 
   // Set when the return was started from the expiry panel (that row gets archived as returned)
   sourceBillItemId String?

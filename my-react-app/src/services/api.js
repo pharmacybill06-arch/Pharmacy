@@ -1096,15 +1096,30 @@ export const purchaseReturnApi = {
 
   /**
    * Save a return. Stock leaves the batches in the same transaction.
-   * @param {Object} data - { distributorId, returnDate, reason, note, expectedAmount,
-   *   items: [{ batchId, qtyBase, expectedValue?, sourceBillItemId? }] }
+   * No amount here: money is entered only on Mark as Credited.
+   * @param {Object} data - { distributorId, returnDate, reason, note,
+   *   items: [{ batchId, qtyBase, sourceBillItemId? }] }
    */
   create: async (userId, data) =>
     apiFetch(`/purchase-returns/user/${userId}`, { method: 'POST', body: JSON.stringify(data) }),
 
-  /** @param {Object} data - { creditedAmount, creditDate, referenceNumber? } */
+  /**
+   * Mark one return as credited (a credit note for just this return).
+   * @param {Object} data - { creditedAmount (required), creditDate, creditNoteNumber? }
+   */
   markCredited: async (userId, returnId, data) =>
     apiFetch(`/purchase-returns/user/${userId}/${returnId}/credit`, { method: 'POST', body: JSON.stringify(data) }),
+
+  /**
+   * One credit note for several PENDING returns of the same distributor, one total.
+   * @param {Object} data - { returnIds: [..], creditedAmount, creditDate, creditNoteNumber? }
+   */
+  createCreditNote: async (userId, data) =>
+    apiFetch(`/purchase-returns/user/${userId}/credit-notes`, { method: 'POST', body: JSON.stringify(data) }),
+
+  /** Undo a credit note: ledger credit archived, its returns back to PENDING. */
+  deleteCreditNote: async (userId, creditNoteId) =>
+    apiFetch(`/purchase-returns/user/${userId}/credit-notes/${creditNoteId}`, { method: 'DELETE' }),
 
   /** @param {Object} data - { restock?: boolean, note? } */
   markRejected: async (userId, returnId, data = {}) =>

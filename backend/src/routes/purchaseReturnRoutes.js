@@ -6,6 +6,10 @@ router.get('/reasons', c.getReasons);
 router.get('/user/:userId', c.list);
 router.get('/user/:userId/returnable-batches', c.returnableBatches);
 router.post('/user/:userId', c.create);
+// Credit notes (declared before /:returnId so "credit-notes" isn't read as a return id)
+router.post('/user/:userId/credit-notes', c.createCreditNote);
+router.get('/user/:userId/credit-notes/:creditNoteId', c.getCreditNote);
+router.delete('/user/:userId/credit-notes/:creditNoteId', c.deleteCreditNote);
 router.get('/user/:userId/:returnId', c.get);
 router.post('/user/:userId/:returnId/credit', c.markCredited);
 router.post('/user/:userId/:returnId/reject', c.markRejected);

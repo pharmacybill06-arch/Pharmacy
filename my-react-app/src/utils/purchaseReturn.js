@@ -40,12 +40,6 @@ export function toBaseQty(packs, loose, packSize = 1) {
   return round3(p * (packSize || 1) + l);
 }
 
-/** Expected credit for a line: packs-equivalent x purchase rate per pack. */
-export function lineValue(qtyBase, packSize, purchaseRate) {
-  if (!purchaseRate) return 0;
-  return round2((qtyBase / (packSize || 1)) * purchaseRate);
-}
-
 export function formatQty(qtyBase, { packSize = 1, packLabel = 'pack', baseUnit = 'unit' } = {}) {
   const q = round3(qtyBase || 0);
   const plural = (n, w) => `${n} ${w}${Math.abs(n) === 1 ? '' : 's'}`;

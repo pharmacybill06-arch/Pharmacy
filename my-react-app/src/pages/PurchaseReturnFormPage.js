@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../contexts/AuthContext';
 import { purchaseReturnApi, distributorApi } from '../services/api';
 import { formatDDMMYYYY, formatDDMMYYYYOr, ddmmyyyyToIso } from '../utils/dateFormat';
-import { RETURN_REASONS, toBaseQty, lineValue, round2, rupees } from '../utils/purchaseReturn';
+import { RETURN_REASONS, toBaseQty } from '../utils/purchaseReturn';
 
 /**
  * New Purchase Return — web counterpart of mobile app/purchase-returns.js (view=new).
@@ -30,7 +30,6 @@ export default function PurchaseReturnFormPage() {
   const [returnDate, setReturnDate] = useState(formatDDMMYYYY(new Date()));
   const [note, setNote] = useState('');
   const [lines, setLines] = useState([]);
-  const [expectedOverride, setExpectedOverride] = useState(null);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -56,20 +55,8 @@ export default function PurchaseReturnFormPage() {
       .catch((e) => toast.error(e.message));
   }, [userId, pBatchId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const itemsTotal = round2(lines.reduce((s, l) => s + (Number(l.value) || 0), 0));
-  const expected = expectedOverride != null ? expectedOverride : String(itemsTotal);
 
-  const updateLine = (idx, patch) =>
-    setLines((prev) =>
-      prev.map((l, i) => {
-        if (i !== idx) return l;
-        const next = { ...l, ...patch };
-        if (!next.valueEdited && ('packs' in patch || 'loose' in patch)) {
-          next.value = String(lineValue(toBaseQty(next.packs, next.loose, next.batch.packSize), next.batch.packSize, next.batch.purchaseRate));
-        }
-        return next;
-      })
-    );
+  const updateLine = (idx, patch) => setLines((prev) => prev.map((l, i) => (i === idx ? { ...l, ...patch } : l)));
 
   const save = async (e) => {
     e.preventDefault();
@@ -93,11 +80,9 @@ export default function PurchaseReturnFormPage() {
         reason,
         returnDate: ddmmyyyyToIso(returnDate),
         note: note.trim() || null,
-        expectedAmount: expected === '' ? undefined : Number(expected),
         items: lines.map((l) => ({
           batchId: l.batch.batchId,
           qtyBase: toBaseQty(l.packs, l.loose, l.batch.packSize),
-          expectedValue: l.value === '' ? undefined : Number(l.value),
           sourceBillItemId: l.sourceBillItemId || undefined,
         })),
       });
@@ -160,7 +145,7 @@ export default function PurchaseReturnFormPage() {
             <div className="table-container" style={{ marginBottom: 16 }}>
               <table>
                 <thead>
-                  <tr><th>Medicine / batch</th><th>Stock</th><th>Packs</th><th>Loose</th><th>Value ₹</th><th /></tr>
+                  <tr><th>Medicine / batch</th><th>Stock</th><th>Packs</th><th>Loose</th><th /></tr>
                 </thead>
                 <tbody>
                   {lines.map((l, idx) => (
@@ -181,9 +166,6 @@ export default function PurchaseReturnFormPage() {
                           : '—'}
                       </td>
                       <td>
-                        <input className="form-input" type="number" min="0" step="0.01" style={{ width: 100 }} value={l.value} onChange={(e) => updateLine(idx, { value: e.target.value, valueEdited: true })} />
-                      </td>
-                      <td>
                         <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => setLines((p) => p.filter((_, i) => i !== idx))}><X size={14} /></button>
                       </td>
                     </tr>
@@ -193,19 +175,13 @@ export default function PurchaseReturnFormPage() {
             </div>
           )}
 
-          <div className="form-row">
-            <div className="form-group">
-              <label className="form-label">Expected amount ₹</label>
-              <input className="form-input" type="number" min="0" step="0.01" value={expected} onChange={(e) => setExpectedOverride(e.target.value)} />
-            </div>
-            <div className="form-group">
-              <label className="form-label">Note</label>
-              <input className="form-input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional" />
-            </div>
+          <div className="form-group">
+            <label className="form-label">Note</label>
+            <input className="form-input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional" />
           </div>
 
           <p style={{ fontSize: 13, color: '#6b7280', marginBottom: 12 }}>
-            Save karte hi ye qty stock se nikal jaayegi aur sale me nahi bikegi. Credit milne par "Mark as Credited" karein. Total: {rupees(itemsTotal)}
+            Save karte hi ye qty stock se nikal jaayegi aur sale me nahi bikegi. Amount abhi nahi lagta: credit milne par "Mark as Credited" me daalein.
           </p>
           <button type="submit" className="btn btn-primary" disabled={saving}>
             {saving ? <Loader2 size={14} className="spin" /> : null} Save return
@@ -243,8 +219,7 @@ function newLine(batch, qtyBase, sourceBillItemId) {
       packs = String(qtyBase);
     }
   }
-  const q = toBaseQty(packs, loose, packSize);
-  return { batch, packs, loose, value: q > 0 ? String(lineValue(q, packSize, batch.purchaseRate)) : '', valueEdited: false, sourceBillItemId };
+  return { batch, packs, loose, sourceBillItemId };
 }
 
 function BatchPickerModal({ userId, distributorId, excludeIds, onClose, onPick }) {
