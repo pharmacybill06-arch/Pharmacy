@@ -1,0 +1,196 @@
+/**
+ * Purchase Return: stock leaves in the same transaction, never more than stock,
+ * CREDITED return is a ledger credit the FIFO engine allocates like a payment,
+ * every call scoped by userId.
+ */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const h = require('./helpers');
+
+const USER = 'user_returns';
+const OTHER = 'user_intruder';
+let distributorId;
+let product;
+let batchA;
+let batchB;
+
+async function makeProduct(userId, name, packSize = 10) {
+  return h.prisma.product.create({
+    data: { userId, name, nameNormalized: name.toLowerCase().replace(/\s+/g, ''), packSize, packLabel: 'strip', baseUnit: 'tablet' },
+  });
+}
+async function makeBatch(productId, batchNumber, quantityBase, purchaseRate = 50) {
+  return h.prisma.productBatch.create({
+    data: { productId, batchNumber, batchNumberNormalized: batchNumber.toLowerCase(), quantityBase, purchaseRate },
+  });
+}
+const qtyOf = async (id) => (await h.prisma.productBatch.findUnique({ where: { id } })).quantityBase;
+const ledger = async () => (await h.api('GET', `/ledger/distributor/${distributorId}`)).body;
+
+test.before(async () => {
+  await h.startServer();
+  await h.resetDb();
+  await h.createUser(USER);
+  await h.createUser(OTHER);
+  h.clock.setNow(h.istInstant('2026-12-09T11:00:00'));
+
+  const r = await h.saveBill(USER, { distributor: 'Return Pharma', invoiceNumber: 'RB-100', invoiceDate: '01-12-2026', grandTotal: 100 });
+  assert.equal(r.status, 201, JSON.stringify(r.body));
+  distributorId = (await h.prisma.distributor.findFirst({ where: { userId: USER, name: 'Return Pharma' } })).id;
+
+  product = await makeProduct(USER, 'Dolo 650');
+  batchA = await makeBatch(product.id, 'DA01', 100); // 10 strips
+  batchB = await makeBatch(product.id, 'DB02', 20);
+});
+test.after(h.stopServer);
+
+test('ledger: bill 100, return 10 credited, payment 90 -> bill settled', async () => {
+  let r = await h.api('POST', `/purchase-returns/user/${USER}`, {
+    distributorId, reason: 'NEAR_EXPIRY', returnDate: '2026-12-05',
+    items: [{ batchId: batchA.id, qtyBase: 2 }], expectedAmount: 10,
+  });
+  assert.equal(r.status, 201, JSON.stringify(r.body));
+  const ret = r.body.purchaseReturn;
+  assert.equal(ret.status, 'PENDING');
+  assert.equal(ret.returnNumber, 'PR-0001');
+  assert.equal(ret.expectedAmount, 10);
+
+  r = await h.api('POST', `/purchase-returns/user/${USER}/${ret.id}/credit`, { creditedAmount: 10, creditDate: '2026-12-06' });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.purchaseReturn.status, 'CREDITED');
+  assert.equal(r.body.purchaseReturn.creditedAmount, 10);
+  assert.deepEqual(
+    r.body.purchaseReturn.creditPayment.allocations.map((a) => [a.allocationType, a.bill?.invoiceNumber, a.allocatedAmount]),
+    [['bill', 'RB-100', 10]]
+  );
+
+  r = await h.api('POST', `/ledger/user/${USER}/distributor/${distributorId}/payments`, { amount: 90, paymentDate: '2026-12-07', mode: 'upi' });
+  assert.equal(r.status, 201, JSON.stringify(r.body));
+
+  const l = await ledger();
+  const bill = l.bills.find((b) => b.invoiceNumber === 'RB-100');
+  assert.equal(bill.paidAmount, 100);
+  assert.equal(bill.status, 'paid');
+  assert.equal(l.distributor.outstanding, 0);
+  assert.equal(l.distributor.onAccountAvailable, 0);
+  const creditRow = l.ledgerRows.find((x) => x.purchaseReturnId === ret.id);
+  assert.equal(creditRow.particulars, 'Purchase return PR-0001 credit');
+  assert.equal(creditRow.credit, 10);
+});
+
+test('save takes qty out of ProductBatch (partial ok) and Product.stock follows', async () => {
+  // batchA started at 100, 2 went in the previous test
+  assert.equal(await qtyOf(batchA.id), 98);
+  const r = await h.api('POST', `/purchase-returns/user/${USER}`, {
+    distributorId, reason: 'DAMAGED', items: [{ batchId: batchA.id, qtyBase: 30 }],
+  });
+  assert.equal(r.status, 201, JSON.stringify(r.body));
+  assert.equal(await qtyOf(batchA.id), 68);
+  // expected value defaults to qty/packSize * purchaseRate = 3 strips * 50
+  assert.equal(r.body.purchaseReturn.expectedAmount, 150);
+  const p = await h.prisma.product.findUnique({ where: { id: product.id } });
+  assert.equal(p.stock, 68 + 20);
+});
+
+test('more than stock is refused and nothing moves (one transaction)', async () => {
+  const before = [await qtyOf(batchA.id), await qtyOf(batchB.id)];
+  const r = await h.api('POST', `/purchase-returns/user/${USER}`, {
+    distributorId, reason: 'EXCESS',
+    items: [{ batchId: batchA.id, qtyBase: 5 }, { batchId: batchB.id, qtyBase: 21 }],
+  });
+  assert.equal(r.status, 409);
+  assert.equal(r.body.code, 'INSUFFICIENT_STOCK');
+  assert.equal(r.body.available, 20);
+  assert.deepEqual([await qtyOf(batchA.id), await qtyOf(batchB.id)], before, 'first line must roll back too');
+  const count = await h.prisma.purchaseReturn.count({ where: { userId: USER } });
+  assert.equal(count, 2);
+});
+
+test('every call is scoped by userId', async () => {
+  const mine = await h.prisma.purchaseReturn.findFirst({ where: { userId: USER, status: 'PENDING' } });
+  const otherDist = await h.prisma.distributor.create({ data: { userId: OTHER, name: 'Other Dist' } });
+
+  assert.equal((await h.api('GET', `/purchase-returns/user/${OTHER}/${mine.id}`)).status, 404);
+  assert.equal((await h.api('POST', `/purchase-returns/user/${OTHER}/${mine.id}/credit`, { creditedAmount: 5 })).status, 404);
+  assert.equal((await h.api('POST', `/purchase-returns/user/${OTHER}/${mine.id}/reject`, {})).status, 404);
+  assert.equal((await h.api('DELETE', `/purchase-returns/user/${OTHER}/${mine.id}`)).status, 404);
+  assert.equal((await h.api('GET', `/purchase-returns/user/${OTHER}`)).body.returns.length, 0);
+  assert.equal((await h.api('GET', `/purchase-returns/user/${OTHER}/returnable-batches`)).body.batches.length, 0);
+
+  // Someone else's batch, or my batch against someone else's distributor
+  let r = await h.api('POST', `/purchase-returns/user/${OTHER}`, {
+    distributorId: otherDist.id, reason: 'OTHER', items: [{ batchId: batchA.id, qtyBase: 1 }],
+  });
+  assert.equal(r.status, 404);
+  r = await h.api('POST', `/purchase-returns/user/${USER}`, {
+    distributorId: otherDist.id, reason: 'OTHER', items: [{ batchId: batchA.id, qtyBase: 1 }],
+  });
+  assert.equal(r.status, 404);
+  assert.equal(await qtyOf(batchA.id), 68);
+});
+
+test('credit line is locked on the payment screens', async () => {
+  const pay = await h.prisma.payment.findFirst({ where: { purchaseReturnId: { not: null } } });
+  let r = await h.api('PUT', `/ledger/payments/${pay.id}`, { amount: 50 });
+  assert.equal(r.status, 409);
+  assert.equal(r.body.code, 'RETURN_CREDIT_LOCKED');
+  r = await h.api('POST', `/ledger/payments/${pay.id}/archive`, {});
+  assert.equal(r.status, 409);
+});
+
+test('reject: only PENDING; restock puts goods back', async () => {
+  const r0 = await h.api('POST', `/purchase-returns/user/${USER}`, {
+    distributorId, reason: 'WRONG_ITEM', items: [{ batchId: batchB.id, qtyBase: 10 }],
+  });
+  assert.equal(await qtyOf(batchB.id), 10);
+  const r = await h.api('POST', `/purchase-returns/user/${USER}/${r0.body.purchaseReturn.id}/reject`, { restock: true });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.purchaseReturn.status, 'REJECTED');
+  assert.equal(await qtyOf(batchB.id), 20);
+  const again = await h.api('POST', `/purchase-returns/user/${USER}/${r0.body.purchaseReturn.id}/credit`, { creditedAmount: 5 });
+  assert.equal(again.status, 409);
+});
+
+test('soft delete of a credited return: stock back, credit archived, bill open again', async () => {
+  const credited = await h.prisma.purchaseReturn.findFirst({ where: { userId: USER, status: 'CREDITED' } });
+  const before = await qtyOf(batchA.id);
+  const r = await h.api('DELETE', `/purchase-returns/user/${USER}/${credited.id}`);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(await qtyOf(batchA.id), before + 2);
+  const row = await h.prisma.purchaseReturn.findUnique({ where: { id: credited.id } });
+  assert.equal(row.isDeleted, true, 'soft delete only');
+  const pay = await h.prisma.payment.findFirst({ where: { purchaseReturnId: credited.id } });
+  assert.equal(pay.isArchived, true);
+  const l = await ledger();
+  assert.equal(l.bills.find((b) => b.invoiceNumber === 'RB-100').balance, 10);
+  assert.equal(l.distributor.outstanding, 10);
+  const list = (await h.api('GET', `/purchase-returns/user/${USER}`)).body.returns;
+  assert.ok(!list.some((x) => x.id === credited.id));
+});
+
+test('expiry panel: no return window, old Return action retired, batch link for prefill', async () => {
+  const r = await h.saveBill(USER, {
+    distributor: 'Return Pharma', invoiceNumber: 'EXP-1', invoiceDate: '01-12-2026', grandTotal: 500,
+    items: [{ name: 'Azee 500', batchNumber: 'AZ1', expiryDate: '01/27', quantity: 2, rate: 100, humanVerified: true }],
+  });
+  assert.equal(r.status, 201, JSON.stringify(r.body));
+  const w = (await h.api('GET', `/expiry/user/${USER}/window?windowDays=120`)).body;
+  const item = w.items.find((i) => i.batchNumber === 'AZ1');
+  assert.ok(item, JSON.stringify(w));
+  assert.equal(item.returnEligible, true);
+  assert.equal(item.distributorId, distributorId);
+  assert.equal(item.suggestedReturnReason, 'NEAR_EXPIRY');
+
+  const old = await h.api('PATCH', `/expiry/items/${item.id}/action`, { action: 'returned' });
+  assert.equal(old.status, 410);
+
+  assert.ok(item.batchId, 'expiry row must carry its ProductBatch id');
+  {
+    const ret = await h.api('POST', `/purchase-returns/user/${USER}`, {
+      distributorId, reason: 'NEAR_EXPIRY', items: [{ batchId: item.batchId, qtyBase: item.batchQtyBase, sourceBillItemId: item.id }],
+    });
+    assert.equal(ret.status, 201, JSON.stringify(ret.body));
+    const w2 = (await h.api('GET', `/expiry/user/${USER}/window?windowDays=120`)).body;
+    assert.ok(!w2.items.some((i) => i.id === item.id), 'fully returned line leaves the panel');
+  }
+});

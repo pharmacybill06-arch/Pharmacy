@@ -181,6 +181,7 @@ async function getDistributorLedger(distributorId) {
         allocations: {
           include: { bill: { select: { id: true, invoiceNumber: true, invoiceDate: true } } },
         },
+        purchaseReturn: { select: { id: true, returnNumber: true, reason: true } },
       },
       orderBy: { paymentDate: 'asc' },
     }),
@@ -236,9 +237,15 @@ async function getDistributorLedger(distributorId) {
     running = round2(running - payment.amount);
     const mode = payment.paymentMethod || 'payment';
     const refSuffix = payment.referenceNumber ? ` — ref ${payment.referenceNumber}` : '';
+    const particulars = payment.purchaseReturn
+      ? `Purchase return ${payment.purchaseReturn.returnNumber} credit${
+          payment.referenceNumber && payment.referenceNumber !== payment.purchaseReturn.returnNumber ? refSuffix : ''
+        }`
+      : `${mode.toUpperCase()} payment${refSuffix}`;
     ledgerRows.push({
       date: payment.paymentDate || payment.createdAt,
-      particulars: `${mode.toUpperCase()} payment${refSuffix}`,
+      particulars,
+      purchaseReturnId: payment.purchaseReturnId || null,
       debit: 0,
       credit: payment.amount,
       runningBalance: running,
@@ -279,6 +286,21 @@ function fail(status, code, message, extra = {}) {
 }
 
 const BILL_ALLOCATION_TYPES = ['bill', 'opening_balance'];
+
+/**
+ * A CREDITED purchase return's credit line is owned by the return. Editing/archiving it
+ * from the payments screens would leave the return saying CREDITED with no ledger effect.
+ */
+function assertNotReturnCredit(payment) {
+  if (payment?.purchaseReturnId) {
+    throw fail(
+      409,
+      'RETURN_CREDIT_LOCKED',
+      'Ye purchase return ka credit hai. Isko Purchase Return screen se badlein.',
+      { purchaseReturnId: payment.purchaseReturnId }
+    );
+  }
+}
 
 /**
  * Flow C, step 5 — the allocation list: opening balance (if any remains) first,
@@ -606,6 +628,7 @@ async function updatePayment(paymentId, data) {
     include: { allocations: true },
   });
   if (!existing) throw new Error('Payment not found');
+  assertNotReturnCredit(existing);
 
   const { amount, paymentDate, mode, referenceNumber, attachmentPath, attachmentSource, notes, allocations } = data;
 
@@ -695,6 +718,9 @@ async function updatePayment(paymentId, data) {
  * Allocations are cleared so the freed amount goes back to bill balances immediately.
  */
 async function archivePayment(paymentId) {
+  const existing = await prisma.payment.findUnique({ where: { id: paymentId }, select: { purchaseReturnId: true } });
+  if (!existing) throw new Error('Payment not found');
+  assertNotReturnCredit(existing);
   return prisma.$transaction(async (tx) => {
     await tx.paymentAllocation.deleteMany({ where: { paymentId } });
     return tx.payment.update({
@@ -712,6 +738,7 @@ async function archivePayment(paymentId) {
 async function unarchivePayment(paymentId) {
   const existing = await prisma.payment.findUnique({ where: { id: paymentId } });
   if (!existing) throw new Error('Payment not found');
+  assertNotReturnCredit(existing);
   if (!existing.isArchived) return decoratePayment(existing);
 
   const targets = existing.distributorId

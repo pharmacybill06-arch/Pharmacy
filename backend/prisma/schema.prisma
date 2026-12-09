@@ -35,6 +35,7 @@ model User {
   emailConnections    EmailInboxConnection[]
   emailProcessingLogs EmailProcessingLog[]
   patients            Patient[]
+  purchaseReturns     PurchaseReturn[]
 
   @@index([email])
   @@index([phone])
@@ -102,8 +103,9 @@ model Distributor {
   openingBalanceUpdatedAt DateTime? // When openingBalance was last edited
 
   // ========== RELATIONSHIPS ==========
-  bills    Bill[]
-  payments Payment[]
+  bills           Bill[]
+  payments        Payment[]
+  purchaseReturns PurchaseReturn[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -171,17 +173,18 @@ model Product {
   // never delete: the row stays queryable/traceable, isActive flips to false, and every
   // batch/bill/sale reference is remapped to mergedInto at merge time.
   mergedIntoProductId String?
-  mergedInto           Product?  @relation("ProductMergeHistory", fields: [mergedIntoProductId], references: [id], onDelete: SetNull)
-  mergedFrom           Product[] @relation("ProductMergeHistory")
-  mergedAt             DateTime?
+  mergedInto          Product?  @relation("ProductMergeHistory", fields: [mergedIntoProductId], references: [id], onDelete: SetNull)
+  mergedFrom          Product[] @relation("ProductMergeHistory")
+  mergedAt            DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   // ========== RELATIONSHIPS ==========
-  billItems BillItem[]
-  batches   ProductBatch[]
-  saleItems SaleItem[]
+  billItems           BillItem[]
+  batches             ProductBatch[]
+  saleItems           SaleItem[]
+  purchaseReturnItems PurchaseReturnItem[]
 
   @@unique([userId, nameNormalized])
   @@index([userId])
@@ -231,7 +234,8 @@ model ProductBatch {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  saleItems SaleItem[]
+  saleItems           SaleItem[]
+  purchaseReturnItems PurchaseReturnItem[]
 
   @@unique([productId, batchNumberNormalized])
   @@index([productId, expiryDate])
@@ -459,6 +463,13 @@ model Payment {
   // ========== NOTES ==========
   notes String? // User notes about the payment
 
+  // ========== PURCHASE RETURN CREDIT ==========
+  // Set when this row is the ledger credit line of a CREDITED purchase return. It is
+  // allocated by the same FIFO engine as a real payment, but it is owned by the return:
+  // edit/archive it only through the return (Mark as Credited / delete return).
+  purchaseReturnId String?         @unique
+  purchaseReturn   PurchaseReturn? @relation(fields: [purchaseReturnId], references: [id], onDelete: SetNull)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -493,6 +504,71 @@ model PaymentAllocation {
 
   @@index([paymentId])
   @@index([billId])
+}
+
+// PurchaseReturn: goods sent back to a distributor (near expiry, damaged, wrong item...).
+// Saving it takes the qty out of ProductBatch stock in the same transaction. When the
+// distributor gives credit, "Mark as Credited" creates a Payment row (paymentMethod
+// credit_note, purchaseReturnId set) so the ledger and FIFO allocation treat it exactly
+// like a payment. Soft delete only.
+model PurchaseReturn {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  distributorId String
+  distributor   Distributor @relation(fields: [distributorId], references: [id], onDelete: Restrict)
+
+  returnNumber String // PR-0001, per user
+  returnDate   DateTime
+  // NEAR_EXPIRY | EXPIRED | NON_MOVING | DAMAGED | WRONG_ITEM | EXCESS | RATE_DIFF | RECALL | OTHER
+  reason       String
+
+  expectedAmount Float     @default(0) // What the shop expects back (sum of item values)
+  creditedAmount Float? // What the distributor actually credited (set on Mark as Credited)
+  status         String    @default("PENDING") // PENDING | CREDITED | REJECTED
+  creditedAt     DateTime?
+  rejectedAt     DateTime?
+  note           String?
+
+  isDeleted Boolean   @default(false) // Soft delete only
+  deletedAt DateTime?
+
+  items         PurchaseReturnItem[]
+  creditPayment Payment?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, returnNumber])
+  @@index([userId, returnDate])
+  @@index([userId, status])
+  @@index([distributorId])
+}
+
+model PurchaseReturnItem {
+  id               String         @id @default(cuid())
+  purchaseReturnId String
+  purchaseReturn   PurchaseReturn @relation(fields: [purchaseReturnId], references: [id], onDelete: Cascade)
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  batchId String
+  batch   ProductBatch @relation(fields: [batchId], references: [id], onDelete: Restrict)
+
+  qtyBase       Float // Quantity returned, in BASE units (tablets/ml), like all stock math
+  rate          Float? // Purchase rate per pack at the time of return
+  expectedValue Float  @default(0)
+
+  // Set when the return was started from the expiry panel (that row gets archived as returned)
+  sourceBillItemId String?
+
+  createdAt DateTime @default(now())
+
+  @@index([purchaseReturnId])
+  @@index([productId])
+  @@index([batchId])
 }
 
 // BillItem model: Individual line items from invoice (medicines, products)
@@ -658,9 +734,9 @@ model ExportLog {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   exportType String // purchases | expiry | sales | ledger
-  format     String @default("xlsx") // xlsx | csv
+  format     String  @default("xlsx") // xlsx | csv
   filters    Json? // The filter set used, for support/debugging
-  rowCount   Int    @default(0)
+  rowCount   Int     @default(0)
   fileName   String?
 
   createdAt DateTime @default(now())

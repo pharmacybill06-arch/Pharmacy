@@ -64,12 +64,26 @@ exports.getExpiryWindow = async (req, res) => {
         bi."remainingQty",
         bi."expiryStatus",
         bi."firstEnteredWindowAt",
+        bi."productId",
         b."pharmacyName",
         b."invoiceDate",
-        d.name AS "distributorName"
+        b."distributorId",
+        d.name AS "distributorName",
+        pb.id AS "batchId",
+        pb."quantityBase" AS "batchQtyBase"
       FROM "BillItem" bi
       JOIN "Bill" b ON b.id = bi."billId"
       LEFT JOIN "Distributor" d ON d.id = b."distributorId"
+      LEFT JOIN LATERAL (
+        SELECT x.id, x."quantityBase"
+        FROM "ProductBatch" x
+        JOIN "Product" p ON p.id = x."productId" AND p."userId" = $1
+        WHERE x."sourceBillItemId" = bi.id
+           OR (x."productId" = bi."productId"
+               AND x."batchNumberNormalized" = lower(trim(coalesce(bi."batchNumber", ''))))
+        ORDER BY (x."sourceBillItemId" = bi.id) DESC NULLS LAST
+        LIMIT 1
+      ) pb ON true
       WHERE b."userId" = $1
         AND bi."expiryDate" IS NOT NULL
         AND (bi."expiryStatus" = 'active' OR bi."expiryStatus" IS NULL)
@@ -109,10 +123,11 @@ exports.getExpiryWindow = async (req, res) => {
       // Skip if outside action window
       if (expiry > windowCutoff) continue;
 
-      // Return window: opens when (expiry - today) <= returnDays
+      // Any batch can be returned at any time (Purchase Return). returnOpenDate is kept
+      // only as information for older app builds.
       const returnOpenDate = new Date(expiry);
       returnOpenDate.setDate(returnOpenDate.getDate() - returnDays);
-      const returnEligible = today >= returnOpenDate;
+      const returnEligible = true;
 
       // Mark firstEnteredWindowAt if not set
       if (!row.firstEnteredWindowAt) {
@@ -152,6 +167,12 @@ exports.getExpiryWindow = async (req, res) => {
         returnOpenDate: returnOpenDate.toISOString(),
         returnValue: Math.round(returnValue * 100) / 100,
         distributor: row.distributorName || row.pharmacyName || null,
+        distributorId: row.distributorId || null,
+        productId: row.productId || null,
+        batchId: row.batchId || null,
+        batchQtyBase: row.batchQtyBase != null ? Number(row.batchQtyBase) : null,
+        // The Return button opens the Purchase Return screen with these prefilled
+        suggestedReturnReason: days <= 0 ? 'EXPIRED' : 'NEAR_EXPIRY',
         firstEnteredWindowAt: row.firstEnteredWindowAt,
       });
     }
@@ -224,7 +245,15 @@ exports.applyExpiryAction = async (req, res) => {
           WHERE id = $1
         `, itemId, qty);
       }
-    } else if (['sold', 'returned', 'writeoff'].includes(action)) {
+    } else if (action === 'returned') {
+      // The old Return only archived this bill line; stock and ledger never moved.
+      // Returns now go through the Purchase Return feature.
+      return res.status(410).json({
+        success: false,
+        code: 'USE_PURCHASE_RETURN',
+        error: 'Return ab Purchase Return screen se hota hai (stock aur ledger dono update hote hain).',
+      });
+    } else if (['sold', 'writeoff'].includes(action)) {
       const rqty = remainingQty !== undefined ? parseFloat(remainingQty) : null;
       if (rqty !== null && !isNaN(rqty)) {
         await prisma.$executeRawUnsafe(`

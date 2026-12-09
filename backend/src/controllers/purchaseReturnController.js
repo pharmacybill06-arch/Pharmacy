@@ -1,0 +1,92 @@
+const purchaseReturnService = require('../services/purchaseReturnService');
+
+/**
+ * Purchase Return HTTP handlers. Every route carries :userId and every service call is
+ * scoped by it (a return/batch/distributor of another user is a 404).
+ */
+
+function handle(res, error, fallback) {
+  if (error.status) {
+    return res.status(error.status).json({
+      error: error.message,
+      message: error.message,
+      code: error.code,
+      field: error.field,
+      ...(error.available !== undefined && { available: error.available, batchId: error.batchId }),
+    });
+  }
+  console.error(fallback, error.message);
+  return res.status(500).json({ error: fallback });
+}
+
+exports.getReasons = (req, res) => {
+  res.json({ reasons: purchaseReturnService.REASONS, statuses: purchaseReturnService.STATUSES });
+};
+
+exports.list = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const { distributorId, status } = req.query;
+    res.json(await purchaseReturnService.listReturns(userId, { distributorId, status }));
+  } catch (error) {
+    handle(res, error, 'Failed to fetch purchase returns');
+  }
+};
+
+exports.returnableBatches = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const { distributorId, productId, q } = req.query;
+    res.json({ batches: await purchaseReturnService.getReturnableBatches(userId, { distributorId, productId, q }) });
+  } catch (error) {
+    handle(res, error, 'Failed to fetch batches');
+  }
+};
+
+exports.get = async (req, res) => {
+  try {
+    const { userId, returnId } = req.params;
+    res.json({ purchaseReturn: await purchaseReturnService.getReturn(userId, returnId) });
+  } catch (error) {
+    handle(res, error, 'Failed to fetch purchase return');
+  }
+};
+
+exports.create = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const purchaseReturn = await purchaseReturnService.createReturn(userId, req.body || {});
+    res.status(201).json({ message: 'Return saved, stock kam ho gaya', purchaseReturn });
+  } catch (error) {
+    handle(res, error, 'Failed to save purchase return');
+  }
+};
+
+exports.markCredited = async (req, res) => {
+  try {
+    const { userId, returnId } = req.params;
+    const purchaseReturn = await purchaseReturnService.markCredited(userId, returnId, req.body || {});
+    res.json({ message: 'Credited. Ledger me credit line ban gayi.', purchaseReturn });
+  } catch (error) {
+    handle(res, error, 'Failed to mark return as credited');
+  }
+};
+
+exports.markRejected = async (req, res) => {
+  try {
+    const { userId, returnId } = req.params;
+    const purchaseReturn = await purchaseReturnService.markRejected(userId, returnId, req.body || {});
+    res.json({ message: 'Return rejected', purchaseReturn });
+  } catch (error) {
+    handle(res, error, 'Failed to reject return');
+  }
+};
+
+exports.remove = async (req, res) => {
+  try {
+    const { userId, returnId } = req.params;
+    res.json(await purchaseReturnService.deleteReturn(userId, returnId));
+  } catch (error) {
+    handle(res, error, 'Failed to delete return');
+  }
+};
