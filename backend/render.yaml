@@ -17,7 +17,10 @@ services:
       # DATABASE_URL  → your Neon PostgreSQL connection string
       # OPENAI_API_KEY
       # GROQ_API_KEY
-      # JWT_SECRET    → any random 64-char string
+      # JWT_SECRET    → REQUIRED, random 64+ chars (server won't start without it)
+      # SMS_PROVIDER  → msg91 (+ MSG91_AUTH_KEY, MSG91_OTP_TEMPLATE_ID) or twilio (+ TWILIO_*)
+      # CORS_ORIGINS  → web app URL(s), comma-separated
+      # AUTH_MODE     → leave unset (enforce); 'transition' only while old APKs are in use
       # CRON_SECRET   → random string; an external scheduler sends it as x-cron-secret to POST /api/reports/run-due
       - key: PORT
         value: 5000

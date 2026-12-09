@@ -1,5 +1,7 @@
 const express = require('express');
 const router = express.Router();
+const { protectRouter } = require('../middleware/auth');
+protectRouter(router);
 const distributorController = require('../controllers/distributorController');
 
 // Get all distributors for a user

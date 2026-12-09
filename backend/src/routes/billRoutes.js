@@ -1,5 +1,7 @@
 const express = require('express');
 const router = express.Router();
+const { protectRouter } = require('../middleware/auth');
+protectRouter(router);
 const billController = require('../controllers/billController');
 
 // Save parsed bill data from frontend (frontend does OCR + parsing)

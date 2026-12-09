@@ -1,5 +1,7 @@
 const express = require('express');
 const router = express.Router();
+const { protectRouter } = require('../middleware/auth');
+protectRouter(router);
 const expiryController = require('../controllers/expiryController');
 
 // Get items inside the action window

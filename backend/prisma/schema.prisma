@@ -22,6 +22,7 @@ model User {
   phone         String  @unique
   shopName      String? // User's shop/pharmacy name (used to filter from OCR)
   expoPushToken String? // Expo push token for this device, used for refill-reminder alerts
+  tokenVersion  Int     @default(0) // bump to sign the shop out of every device (JWT "v" claim)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

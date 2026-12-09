@@ -18,6 +18,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { authApi } from '../../services/api';
+import { useAuth } from '../../contexts/AuthContext';
 
 const { width, height } = Dimensions.get('window');
 
@@ -26,6 +27,7 @@ export default function LoginScreen() {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const { sessionNotice } = useAuth();
   const shakeAnimation = useRef(new Animated.Value(0)).current;
   const inputRef = useRef(null);
 
@@ -194,6 +196,13 @@ export default function LoginScreen() {
                     </TouchableOpacity>
                   )}
                 </Animated.View>
+
+                {!error && sessionNotice ? (
+                  <View style={styles.errorContainer}>
+                    <Ionicons name="shield-checkmark" size={16} color="#0F6E56" />
+                    <Text style={[styles.errorText, { color: '#0F6E56' }]}>{sessionNotice}</Text>
+                  </View>
+                ) : null}
 
                 {error ? (
                   <View style={styles.errorContainer}>
