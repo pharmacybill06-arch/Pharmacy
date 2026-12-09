@@ -21,6 +21,7 @@ import SecondaryButton from '@/components/ui/SecondaryButton';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { formatDDMMYYYY, billDisplayDateShort } from '@/utils/dateFormat';
 import PressableScale from '@/components/ui/PressableScale';
+import { useRouter } from 'expo-router';
 
 /**
  * Info Row Component
@@ -118,6 +119,7 @@ export default function DistributorDetailScreen({
   recentPayments = [],
   onViewPayments,
 }) {
+  const router = useRouter();
   // Hooks must run on every render, so they sit above the early return below. They used
   // to sit after it: if `distributor` flipped between null and set while mounted (e.g.
   // clearSelectedDistributor() after a delete), React threw "Rendered fewer hooks than
@@ -268,6 +270,26 @@ export default function DistributorDetailScreen({
           borderColor="#DC2626"
           textColor="#DC2626"
           onPress={handleDelete}
+          style={styles.actionButton}
+        />
+      </View>
+
+      {/* Purchase Return: send goods back to this distributor */}
+      <View style={styles.actionButtons}>
+        <SecondaryButton
+          title="Return goods"
+          icon="arrow-undo-outline"
+          borderColor="#BFDBFE"
+          textColor="#1D4ED8"
+          onPress={() =>
+            router.push({ pathname: '/purchase-returns', params: { view: 'new', distributorId: distributor.id } })
+          }
+          style={styles.actionButton}
+        />
+        <SecondaryButton
+          title="Returns"
+          icon="list-outline"
+          onPress={() => router.push({ pathname: '/purchase-returns', params: { distributorId: distributor.id } })}
           style={styles.actionButton}
         />
       </View>

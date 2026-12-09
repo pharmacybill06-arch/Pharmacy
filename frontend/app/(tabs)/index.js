@@ -573,6 +573,20 @@ export default function BillsHomeScreen() {
                   styles.quickActionCard,
                   pressed && styles.quickActionCardPressed,
                 ]}
+                onPress={() => router.push('/purchase-returns')}
+              >
+                <View style={[styles.quickActionIcon, { backgroundColor: '#EFF6FF' }]}>
+                  <MaterialIcons name="assignment-return" size={22} color="#1D4ED8" />
+                </View>
+                <ThemedText style={styles.quickActionTitle} numberOfLines={1}>Purchase Returns</ThemedText>
+                <ThemedText style={styles.quickActionSubtitle} numberOfLines={1}>Credit tracking</ThemedText>
+              </Pressable>
+
+              <Pressable
+                style={({ pressed }) => [
+                  styles.quickActionCard,
+                  pressed && styles.quickActionCardPressed,
+                ]}
                 onPress={() => router.push('/payments')}
               >
                 <View style={[styles.quickActionIcon, { backgroundColor: '#F0FDF4' }]}>

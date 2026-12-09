@@ -18,18 +18,14 @@ import {
 } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { expiryApi } from '@/services/api';
-import { formatDDMMYYYYOr } from '@/utils/dateFormat';
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
 function fmt(n) {
   if (n == null || isNaN(n)) return '—';
   return `₹${Number(n).toFixed(0)}`;
-}
-
-function fmtDate(iso) {
-  return formatDDMMYYYYOr(iso, '—');
 }
 
 function urgencyColor(days) {
@@ -111,10 +107,7 @@ function QtyModal({ item, onConfirm, onClose }) {
 
 // ─── Action buttons row ───────────────────────────────────────────────────────
 
-function ActionRow({ item, onAction, loading }) {
-  const returnOpen = item.returnEligible;
-  const returnTill = fmtDate(item.returnOpenDate);
-
+function ActionRow({ item, onAction, onReturn, loading }) {
   return (
     <View style={styles.actionRow}>
       {/* Sold / Finished */}
@@ -127,25 +120,15 @@ function ActionRow({ item, onAction, loading }) {
         <ThemedText style={styles.actionBtnTextSold}>Sold</ThemedText>
       </Pressable>
 
-      {/* Return to distributor */}
+      {/* Return to distributor — opens Purchase Return (stock + ledger both move).
+          No return-window condition: any batch can go back. */}
       <Pressable
-        style={[
-          styles.actionBtn,
-          returnOpen ? styles.actionBtnReturn : styles.actionBtnReturnDisabled,
-        ]}
-        onPress={() => returnOpen && onAction(item.id, 'returned')}
-        disabled={!returnOpen || loading}
+        style={[styles.actionBtn, styles.actionBtnReturn]}
+        onPress={() => onReturn(item)}
+        disabled={loading}
       >
-        <Ionicons
-          name="arrow-undo-circle-outline"
-          size={14}
-          color={returnOpen ? '#1D4ED8' : '#94A3B8'}
-        />
-        <ThemedText
-          style={returnOpen ? styles.actionBtnTextReturn : styles.actionBtnTextDisabled}
-        >
-          Return{returnOpen ? '' : ' (closed)'}
-        </ThemedText>
+        <Ionicons name="arrow-undo-circle-outline" size={14} color="#1D4ED8" />
+        <ThemedText style={styles.actionBtnTextReturn}>Return</ThemedText>
       </Pressable>
 
       {/* Write off */}
@@ -163,7 +146,7 @@ function ActionRow({ item, onAction, loading }) {
 
 // ─── Single batch card ────────────────────────────────────────────────────────
 
-const BatchCard = React.memo(({ item, onQtyTap, onAction, actionLoading }) => {
+const BatchCard = React.memo(({ item, onQtyTap, onAction, onReturn, actionLoading }) => {
   const color = urgencyColor(item.daysUntilExpiry);
   const bg = urgencyBg(item.daysUntilExpiry);
   const hasQty = item.remainingQty != null;
@@ -177,14 +160,6 @@ const BatchCard = React.memo(({ item, onQtyTap, onAction, actionLoading }) => {
             {daysLabel(item.daysUntilExpiry)}
           </ThemedText>
         </View>
-        {item.returnEligible && (
-          <View style={styles.returnTag}>
-            <Ionicons name="arrow-undo" size={11} color="#1D4ED8" />
-            <ThemedText style={styles.returnTagText}>
-              Return open till {fmtDate(item.returnOpenDate)}
-            </ThemedText>
-          </View>
-        )}
       </View>
 
       {/* Name + batch */}
@@ -214,7 +189,7 @@ const BatchCard = React.memo(({ item, onQtyTap, onAction, actionLoading }) => {
 
       {/* Action buttons — only shown after qty is known */}
       {hasQty && item.remainingQty > 0 && (
-        <ActionRow item={item} onAction={onAction} loading={actionLoading} />
+        <ActionRow item={item} onAction={onAction} onReturn={onReturn} loading={actionLoading} />
       )}
     </View>
   );
@@ -225,6 +200,7 @@ BatchCard.displayName = 'BatchCard';
 // ─── Main panel ──────────────────────────────────────────────────────────────
 
 export default function ExpiryActionPanel({ userId, onScanPress }) {
+  const router = useRouter();
   const [items, setItems] = useState([]);
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -303,6 +279,23 @@ export default function ExpiryActionPanel({ userId, onScanPress }) {
     }
   };
 
+  // Return opens the Purchase Return screen with distributor, batch, qty and reason filled in.
+  const handleReturn = (item) => {
+    const q = {
+      view: 'new',
+      reason: item.suggestedReturnReason || 'NEAR_EXPIRY',
+      billItemId: item.id,
+    };
+    if (item.distributorId) q.distributorId = item.distributorId;
+    if (item.productId) q.productId = item.productId;
+    if (item.batchId) q.batchId = item.batchId;
+    if (item.remainingQty != null && item.batchQtyBase != null) {
+      // remainingQty is in packs on the bill line; the return screen caps it at stock
+      q.qtyBase = String(item.remainingQty * (item.packSize || 1));
+    }
+    router.push({ pathname: '/purchase-returns', params: q });
+  };
+
   // ── render ──────────────────────────────────────────────────────────────────
 
   return (
@@ -331,7 +324,7 @@ export default function ExpiryActionPanel({ userId, onScanPress }) {
           </View>
           <View style={styles.summaryDivider} />
           <View style={styles.summaryTile}>
-            <ThemedText style={styles.summaryLabel}>Returnable now</ThemedText>
+            <ThemedText style={styles.summaryLabel}>Returnable</ThemedText>
             <ThemedText style={[styles.summaryValue, { color: '#1D4ED8' }]}>
               {fmt(summary.totalReturnable)}
             </ThemedText>
@@ -382,6 +375,7 @@ export default function ExpiryActionPanel({ userId, onScanPress }) {
                   item={item}
                   onQtyTap={setQtyItem}
                   onAction={handleAction}
+                  onReturn={handleReturn}
                   actionLoading={actionLoading}
                 />
               ))}

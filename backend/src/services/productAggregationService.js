@@ -178,6 +178,8 @@ async function getEnrichedProducts(userId, options = {}) {
       const liveDaysLeft = live?.expiryDate ? daysUntil(new Date(live.expiryDate)) : null;
 
       return {
+        batchId: live?.id || null, // ProductBatch id — used by "Return this batch"
+        distributorId: latest.distributorId || null,
         batchNumber: live?.batchNumber || latest.batchNumber,
         expiryDate: liveExpiry ?? latest.expiryDate,
         daysLeft: live?.expiryDate ? liveDaysLeft : latest.daysLeft,

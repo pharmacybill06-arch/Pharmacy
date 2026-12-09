@@ -70,12 +70,13 @@ exports.getExpiryWindow = async (req, res) => {
         b."distributorId",
         d.name AS "distributorName",
         pb.id AS "batchId",
-        pb."quantityBase" AS "batchQtyBase"
+        pb."quantityBase" AS "batchQtyBase",
+        pb."packSize"
       FROM "BillItem" bi
       JOIN "Bill" b ON b.id = bi."billId"
       LEFT JOIN "Distributor" d ON d.id = b."distributorId"
       LEFT JOIN LATERAL (
-        SELECT x.id, x."quantityBase"
+        SELECT x.id, x."quantityBase", p."packSize"
         FROM "ProductBatch" x
         JOIN "Product" p ON p.id = x."productId" AND p."userId" = $1
         WHERE x."sourceBillItemId" = bi.id
@@ -171,6 +172,7 @@ exports.getExpiryWindow = async (req, res) => {
         productId: row.productId || null,
         batchId: row.batchId || null,
         batchQtyBase: row.batchQtyBase != null ? Number(row.batchQtyBase) : null,
+        packSize: row.packSize != null ? Number(row.packSize) : 1,
         // The Return button opens the Purchase Return screen with these prefilled
         suggestedReturnReason: days <= 0 ? 'EXPIRED' : 'NEAR_EXPIRY',
         firstEnteredWindowAt: row.firstEnteredWindowAt,

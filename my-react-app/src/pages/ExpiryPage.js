@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { expiryApi, billApi } from '../services/api';
 import { CalendarClock, CheckCircle2, Undo2, Trash2, AlertTriangle, Search, ShieldCheck, Pencil } from 'lucide-react';
@@ -31,6 +31,7 @@ function daysLabel(days) {
  */
 export default function ExpiryPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [windowData, setWindowData] = useState({ items: [], summary: null });
   const [bills, setBills] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -60,7 +61,7 @@ export default function ExpiryPage() {
   useEffect(() => { load(); }, [load]);
 
   const act = async (item, action) => {
-    const verb = { sold: 'Mark as sold / finished', returned: 'Return to distributor', writeoff: 'Write off' }[action];
+    const verb = { sold: 'Mark as sold / finished', writeoff: 'Write off' }[action];
     // Each of these removes the batch from the action list; write-off loses its value.
     if (action === 'writeoff' && !window.confirm(`Write off ${item.name} (batch ${item.batchNumber || '—'})? Its ${formatINR(item.valueAtRisk)} value is counted as lost.`)) return;
     setBusyId(item.id);
@@ -73,6 +74,16 @@ export default function ExpiryPage() {
     } finally {
       setBusyId(null);
     }
+  };
+
+  // Return opens the Purchase Return screen, prefilled (stock + ledger both move there).
+  const openReturn = (item) => {
+    const q = new URLSearchParams({ reason: item.suggestedReturnReason || 'NEAR_EXPIRY', billItemId: item.id });
+    if (item.distributorId) q.set('distributorId', item.distributorId);
+    if (item.productId) q.set('productId', item.productId);
+    if (item.batchId) q.set('batchId', item.batchId);
+    if (item.remainingQty != null) q.set('qtyBase', String(item.remainingQty * (item.packSize || 1)));
+    navigate(`/purchase-returns/new?${q.toString()}`);
   };
 
   const saveQty = async (item) => {
@@ -152,7 +163,7 @@ export default function ExpiryPage() {
         </div>
         <div className="stat-card">
           <div className="stat-card-icon" style={{ background: '#eff6ff', color: '#1d4ed8' }}><Undo2 size={20} /></div>
-          <div><div className="stat-card-label">Still Returnable</div><div className="stat-card-value">{formatINRShort(s?.totalReturnable || 0)}</div></div>
+          <div><div className="stat-card-label">Returnable</div><div className="stat-card-value">{formatINRShort(s?.totalReturnable || 0)}</div></div>
         </div>
         <div className="stat-card">
           <div className="stat-card-icon" style={{ background: '#fef2f2', color: '#b91c1c' }}><Trash2 size={20} /></div>
@@ -189,7 +200,7 @@ export default function ExpiryPage() {
           <div className="table-container">
             <table>
               <thead>
-                <tr><th>Medicine</th><th>Batch</th><th>Expiry</th><th style={{ textAlign: 'right' }}>Qty</th><th style={{ textAlign: 'right' }}>At Risk</th><th>Return</th><th></th></tr>
+                <tr><th>Medicine</th><th>Batch</th><th>Expiry</th><th style={{ textAlign: 'right' }}>Qty</th><th style={{ textAlign: 'right' }}>At Risk</th><th></th></tr>
               </thead>
               <tbody>
                 {displayed.map((item) => {
@@ -222,17 +233,12 @@ export default function ExpiryPage() {
                         )}
                       </td>
                       <td style={{ textAlign: 'right', fontWeight: 600 }}>{formatINR(item.valueAtRisk)}</td>
-                      <td>
-                        {item.returnEligible
-                          ? <span className="badge badge-success">Open</span>
-                          : <span className="badge badge-warning" title={`Opens ${formatDDMMYYYY(item.returnOpenDate)}`}>Opens {formatDDMMYYYY(item.returnOpenDate)}</span>}
-                      </td>
                       <td style={{ whiteSpace: 'nowrap', textAlign: 'right' }}>
                         {/* Actions need a known quantity first, as on mobile */}
                         {qty == null || qty <= 0 ? <span style={{ fontSize: 12, color: '#9ca3af' }}>Enter qty first</span> : (<>
                         <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => act(item, 'sold')} title="Sold / finished"><CheckCircle2 size={14} style={{ color: '#047857' }} /> Sold</button>
-                        <button className="btn btn-ghost btn-sm" disabled={busy || !item.returnEligible} onClick={() => act(item, 'returned')}
-                          title={item.returnEligible ? 'Return to distributor' : 'Return window not open yet'}><Undo2 size={14} style={{ color: item.returnEligible ? '#1d4ed8' : '#9ca3af' }} /> Return</button>
+                        <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => openReturn(item)}
+                          title="Return to distributor (Purchase Return)"><Undo2 size={14} style={{ color: '#1d4ed8' }} /> Return</button>
                         <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => act(item, 'writeoff')} title="Write off"><Trash2 size={14} style={{ color: '#b45309' }} /> Write off</button>
                         </>)}
                       </td>

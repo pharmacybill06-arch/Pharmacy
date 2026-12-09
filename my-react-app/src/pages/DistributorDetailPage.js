@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { distributorApi, billApi, paymentApi } from '../services/api';
-import { ArrowLeft, Edit, FileText, Phone, MapPin, Trash2, Loader2, CreditCard, Wallet, Search, X } from 'lucide-react';
+import { ArrowLeft, Edit, FileText, Phone, MapPin, Trash2, Loader2, CreditCard, Wallet, Search, X, Undo2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { formatDDMMYYYYOr } from '../utils/dateFormat';
 import { formatINR } from '../utils/money';
@@ -155,6 +155,8 @@ export default function DistributorDetailPage() {
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <Link to={`/purchase-returns/new?distributorId=${distributorId}`} className="btn btn-secondary"><Undo2 size={14} /> Return goods</Link>
+          <Link to={`/purchase-returns?distributorId=${distributorId}`} className="btn btn-ghost">Returns</Link>
           <Link to={`/ledger/${distributorId}`} className="btn btn-secondary"><Wallet size={14} /> Ledger</Link>
           <Link to={`/distributors/${distributorId}/edit`} className="btn btn-secondary"><Edit size={14} /> Edit</Link>
           <button className="btn btn-ghost" style={{ color: '#dc2626' }} onClick={handleDeleteDistributor}><Trash2 size={14} /> Delete</button>
