@@ -9,16 +9,17 @@ const ledgerService = require('./ledgerService');
  * Purchase Return — goods sent back to a distributor.
  *
  * Rules:
- *   - Every read and write is scoped by userId (distributor, product, batch, bill item).
+ *   - Every read and write is scoped by userId (distributor, product, batch, bill item,
+ *     credit note).
+ *   - A return carries NO amount: distributor, items/batches, qty, reason. Status PENDING.
  *   - Saving a return takes the qty out of ProductBatch stock in the SAME transaction.
- *     Partial qty is fine; more than the batch holds is refused (a return can never push
- *     stock negative, unlike a counter sale).
+ *     Partial qty is fine; more than the batch holds is refused.
  *   - Any batch can be returned, at any time. No expiry-window condition.
- *   - "Mark as Credited" creates a ledger credit line: a Payment row with
- *     paymentMethod 'credit_note' and purchaseReturnId set, allocated by the same FIFO
- *     engine (planFifo) as a real payment. So bill 100, return credit 10, payment 90
- *     settles the bill.
- *   - Soft delete only. Deleting puts the stock back and archives the credit line.
+ *   - Money arrives on a CreditNote ("Mark as Credited"): the user types the amount
+ *     (required) and the credit note no. (optional). One credit note can cover several
+ *     PENDING returns of one distributor with one total. Its Payment row (credit_note,
+ *     creditNoteId) is the ledger credit line, allocated by planFifo like any payment.
+ *   - Soft delete only.
  */
 
 const REASONS = ['NEAR_EXPIRY', 'EXPIRED', 'NON_MOVING', 'DAMAGED', 'WRONG_ITEM', 'EXCESS', 'RATE_DIFF', 'RECALL', 'OTHER'];
@@ -27,6 +28,7 @@ const STATUSES = ['PENDING', 'CREDITED', 'REJECTED'];
 const MESSAGES = {
   FUTURE_DATE: 'Return ki date future me nahi ho sakti',
   FUTURE_CREDIT_DATE: 'Credit ki date future me nahi ho sakti',
+  AMOUNT_REQUIRED: 'Credited amount daalein (0 se zyada). Credit nahi mila to Reject karein.',
   INSUFFICIENT_STOCK: (name, batch, available) =>
     `${name} (batch ${batch}) me sirf ${available} bacha hai. Isse zyada return nahi ho sakta.`,
 };
@@ -76,9 +78,16 @@ function returnInclude() {
       },
       orderBy: { createdAt: 'asc' },
     },
-    creditPayment: {
+    creditNote: { include: creditNoteInclude() },
+  };
+}
+
+function creditNoteInclude() {
+  return {
+    returns: { where: { isDeleted: false }, select: { id: true, returnNumber: true } },
+    payment: {
       select: {
-        id: true, amount: true, paymentDate: true, referenceNumber: true, isArchived: true,
+        id: true, amount: true, paymentDate: true, isArchived: true,
         allocations: { select: { allocationType: true, billId: true, allocatedAmount: true, bill: { select: { invoiceNumber: true } } } },
       },
     },
@@ -87,8 +96,14 @@ function returnInclude() {
 
 function decorate(ret) {
   if (!ret) return ret;
+  const note = ret.creditNote && !ret.creditNote.isDeleted ? ret.creditNote : null;
   return {
     ...ret,
+    creditNote: note,
+    // The credit note's total. When one note covers several returns this is the shared
+    // total, not a per-return split (creditNote.returns lists the others).
+    creditedAmount: note ? note.creditedAmount : null,
+    creditedAt: note ? note.creditDate : null,
     items: ret.items.map((it) => ({
       ...it,
       qtyLabel: formatQuantity(it.qtyBase, it.product || {}),
@@ -103,8 +118,9 @@ async function nextReturnNumber(tx, userId) {
 
 /**
  * Create a return and take its qty out of stock, atomically.
- * data: { distributorId, returnDate?, reason, note?, expectedAmount?,
- *         items: [{ batchId, qtyBase, rate?, expectedValue?, sourceBillItemId? }] }
+ * data: { distributorId, returnDate?, reason, note?,
+ *         items: [{ batchId, qtyBase, sourceBillItemId? }] }
+ * No amount here — money is entered only on Mark as Credited.
  */
 async function createReturn(userId, data = {}) {
   const { distributorId, reason, note } = data;
@@ -126,15 +142,8 @@ async function createReturn(userId, data = {}) {
     const prev = byBatch.get(raw.batchId);
     if (prev) {
       prev.qtyBase = round3(prev.qtyBase + qty);
-      if (raw.expectedValue != null) prev.expectedValue = round2((prev.expectedValue || 0) + Number(raw.expectedValue));
     } else {
-      byBatch.set(raw.batchId, {
-        batchId: raw.batchId,
-        qtyBase: qty,
-        rate: raw.rate != null && raw.rate !== '' ? Number(raw.rate) : undefined,
-        expectedValue: raw.expectedValue != null && raw.expectedValue !== '' ? Number(raw.expectedValue) : undefined,
-        sourceBillItemId: raw.sourceBillItemId || null,
-      });
+      byBatch.set(raw.batchId, { batchId: raw.batchId, qtyBase: qty, sourceBillItemId: raw.sourceBillItemId || null });
     }
   }
 
@@ -166,11 +175,6 @@ async function createReturn(userId, data = {}) {
         }
 
         const packSize = batch.product.packSize || 1;
-        const rate = line.rate !== undefined && !isNaN(line.rate) ? line.rate : batch.purchaseRate ?? null;
-        const expectedValue =
-          line.expectedValue !== undefined && !isNaN(line.expectedValue)
-            ? round2(line.expectedValue)
-            : round2(rate ? (line.qtyBase / packSize) * rate : 0);
 
         // Started from the expiry panel: that bill line's remaining qty drops too, and it
         // leaves the panel once nothing is left.
@@ -198,18 +202,9 @@ async function createReturn(userId, data = {}) {
           productId: batch.product.id,
           batchId: batch.id,
           qtyBase: line.qtyBase,
-          rate,
-          expectedValue,
           sourceBillItemId,
         });
       }
-
-      const itemsTotal = round2(lines.reduce((s, l) => s + l.expectedValue, 0));
-      const expectedAmount =
-        data.expectedAmount != null && data.expectedAmount !== '' && !isNaN(Number(data.expectedAmount))
-          ? round2(Number(data.expectedAmount))
-          : itemsTotal;
-      if (expectedAmount < 0) throw fail(400, 'INVALID_AMOUNT', 'Expected amount negative nahi ho sakta');
 
       const created = await tx.purchaseReturn.create({
         data: {
@@ -219,7 +214,6 @@ async function createReturn(userId, data = {}) {
           returnDate,
           reason,
           note: note?.trim() || null,
-          expectedAmount,
           status: 'PENDING',
           items: { create: lines },
         },
@@ -253,14 +247,15 @@ async function listReturns(userId, { distributorId, status, includeDeleted } = {
     orderBy: [{ returnDate: 'desc' }, { createdAt: 'desc' }],
   });
 
-  const totals = rows.reduce(
-    (acc, r) => {
-      if (r.status === 'PENDING') acc.pendingExpected = round2(acc.pendingExpected + r.expectedAmount);
-      if (r.status === 'CREDITED') acc.credited = round2(acc.credited + (r.creditedAmount || 0));
-      return acc;
-    },
-    { pendingExpected: 0, credited: 0 }
-  );
+  // Credited total counts each credit note once, even when it covers several returns.
+  const seenNotes = new Map();
+  for (const r of rows) {
+    if (r.status === 'CREDITED' && r.creditNote && !r.creditNote.isDeleted) seenNotes.set(r.creditNote.id, r.creditNote.creditedAmount);
+  }
+  const totals = {
+    pendingCount: rows.filter((r) => r.status === 'PENDING').length,
+    credited: round2([...seenNotes.values()].reduce((a, b) => a + b, 0)),
+  };
 
   return { returns: rows.map(decorate), totals };
 }
@@ -270,50 +265,70 @@ async function getReturn(userId, returnId) {
 }
 
 /**
- * Distributor gave credit. Creates the ledger credit line (Payment, credit_note) and
- * allocates it with planFifo, exactly like a payment recorded on the same date.
- * data: { creditedAmount, creditDate?, referenceNumber?, note? }
+ * Distributor gave credit for one or more PENDING returns (same distributor) with ONE
+ * credit note. The user enters the amount (required) and credit note no. (optional).
+ * Creates CreditNote + its Payment (credit_note) allocated with planFifo, exactly like a
+ * payment recorded on the same date, and flips every return to CREDITED. Atomic.
+ * data: { returnIds: [..], creditedAmount, creditNoteNumber?, creditDate?, note? }
  */
-async function markCredited(userId, returnId, data = {}) {
-  const ret = await findOwnedReturn(prisma, userId, returnId);
-  if (ret.status !== 'PENDING') throw fail(409, 'NOT_PENDING', `Ye return ${ret.status.toLowerCase()} hai, sirf pending return credit ho sakta hai`);
+async function createCreditNote(userId, data = {}) {
+  const returnIds = [...new Set((Array.isArray(data.returnIds) ? data.returnIds : []).filter(Boolean))];
+  if (returnIds.length === 0) throw fail(400, 'RETURNS_REQUIRED', 'Kam se kam ek pending return chuniye', { field: 'returnIds' });
 
   const amount = round2(parseFloat(data.creditedAmount));
-  if (!(amount > 0)) {
-    throw fail(400, 'INVALID_AMOUNT', 'Credited amount 0 se zyada hona chahiye. Credit nahi mila to Reject karein.', {
-      field: 'creditedAmount',
-    });
-  }
+  if (!(amount > 0)) throw fail(400, 'INVALID_AMOUNT', MESSAGES.AMOUNT_REQUIRED, { field: 'creditedAmount' });
   const creditDate = parseDate(data.creditDate, 'creditDate');
   if (isFutureIst(creditDate)) throw fail(400, 'FUTURE_CREDIT_DATE', MESSAGES.FUTURE_CREDIT_DATE, { field: 'creditDate' });
+  const creditNoteNumber = (data.creditNoteNumber ?? data.referenceNumber)?.toString().trim() || null;
 
-  const targets = await ledgerService.getAllocationTargets(ret.distributorId, { paymentDate: creditDate });
+  const returns = await prisma.purchaseReturn.findMany({
+    where: { id: { in: returnIds }, userId, isDeleted: false },
+    select: { id: true, returnNumber: true, distributorId: true, status: true },
+  });
+  if (returns.length !== returnIds.length) throw fail(404, 'NOT_FOUND', 'Purchase return not found');
+  const notPending = returns.filter((r) => r.status !== 'PENDING');
+  if (notPending.length) {
+    throw fail(409, 'NOT_PENDING', `${notPending.map((r) => r.returnNumber).join(', ')} pending nahi hai. Sirf pending return credit ho sakta hai.`);
+  }
+  const distributorIds = new Set(returns.map((r) => r.distributorId));
+  if (distributorIds.size !== 1) throw fail(400, 'MIXED_DISTRIBUTORS', 'Ek credit note me sirf ek distributor ke returns ho sakte hain');
+  const [distributorId] = distributorIds;
+  await assertDistributor(prisma, userId, distributorId);
+
+  const targets = await ledgerService.getAllocationTargets(distributorId, { paymentDate: creditDate });
   const plan = planFifo(amount, creditDate, targets).allocations;
+  const numbers = returns.map((r) => r.returnNumber).sort().join(', ');
 
-  const updated = await prisma.$transaction(async (tx) => {
-    // Status guard inside the transaction: a double tap cannot credit twice.
-    const flip = await tx.purchaseReturn.updateMany({
-      where: { id: ret.id, userId, isDeleted: false, status: 'PENDING' },
+  const note = await prisma.$transaction(async (tx) => {
+    const created = await tx.creditNote.create({
       data: {
-        status: 'CREDITED',
+        userId,
+        distributorId,
+        creditNoteNumber,
+        creditDate,
         creditedAmount: amount,
-        creditedAt: creditDate,
-        ...(data.note !== undefined && { note: data.note?.trim() || ret.note }),
+        note: data.note?.trim() || null,
       },
     });
-    if (flip.count !== 1) throw fail(409, 'ALREADY_CREDITED', 'Ye return pehle se credited hai');
+
+    // Status guard inside the transaction: a double tap cannot credit twice.
+    const flip = await tx.purchaseReturn.updateMany({
+      where: { id: { in: returnIds }, userId, isDeleted: false, status: 'PENDING' },
+      data: { status: 'CREDITED', creditNoteId: created.id },
+    });
+    if (flip.count !== returnIds.length) throw fail(409, 'NOT_PENDING', 'Koi return abhi abhi credit/reject ho gaya. Refresh karein.');
 
     const payment = await tx.payment.create({
       data: {
         userId,
-        distributorId: ret.distributorId,
+        distributorId,
         amount,
         paymentMethod: 'credit_note',
         paymentDate: creditDate,
         paymentStatus: 'success',
-        referenceNumber: data.referenceNumber?.trim() || ret.returnNumber,
-        notes: `Purchase return ${ret.returnNumber}`,
-        purchaseReturnId: ret.id,
+        referenceNumber: creditNoteNumber,
+        notes: `Purchase return ${numbers}`,
+        creditNoteId: created.id,
       },
     });
     if (plan.length > 0) {
@@ -326,10 +341,53 @@ async function markCredited(userId, returnId, data = {}) {
         })),
       });
     }
-    return tx.purchaseReturn.findUnique({ where: { id: ret.id }, include: returnInclude() });
+    return tx.creditNote.findUnique({ where: { id: created.id }, include: creditNoteInclude() });
   });
 
-  return decorate(updated);
+  return note;
+}
+
+/** Mark as Credited for one return: a credit note covering just that return. */
+async function markCredited(userId, returnId, data = {}) {
+  await findOwnedReturn(prisma, userId, returnId);
+  await createCreditNote(userId, { ...data, returnIds: [returnId] });
+  return getReturn(userId, returnId);
+}
+
+async function getCreditNote(userId, creditNoteId) {
+  const note = await prisma.creditNote.findFirst({
+    where: { id: creditNoteId, userId, isDeleted: false },
+    include: { ...creditNoteInclude(), distributor: { select: { id: true, name: true } } },
+  });
+  if (!note) throw fail(404, 'NOT_FOUND', 'Credit note not found');
+  return note;
+}
+
+/**
+ * Undo a credit note (entered wrong). Soft delete; its ledger line is archived and the
+ * returns go back to PENDING so they can be credited again. Stock does not move.
+ */
+async function deleteCreditNote(userId, creditNoteId) {
+  const note = await getCreditNote(userId, creditNoteId);
+  await prisma.$transaction(async (tx) => {
+    const flip = await tx.creditNote.updateMany({
+      where: { id: note.id, userId, isDeleted: false },
+      data: { isDeleted: true, deletedAt: clock.now() },
+    });
+    if (flip.count !== 1) throw fail(404, 'NOT_FOUND', 'Credit note not found');
+    await tx.purchaseReturn.updateMany({
+      where: { creditNoteId: note.id, userId, isDeleted: false },
+      data: { status: 'PENDING', creditNoteId: null },
+    });
+    await archiveCreditPayment(tx, note.payment);
+  });
+  return { id: note.id, deleted: true };
+}
+
+async function archiveCreditPayment(tx, payment) {
+  if (!payment || payment.isArchived) return;
+  await tx.paymentAllocation.deleteMany({ where: { paymentId: payment.id } });
+  await tx.payment.update({ where: { id: payment.id }, data: { isArchived: true, archivedAt: clock.now() } });
 }
 
 /**
@@ -385,12 +443,22 @@ async function restoreStock(tx, items) {
 
 /**
  * Soft delete (entered by mistake). Undoes the return's effects:
- *   - stock goes back to the batches (unless it was REJECTED and already restocked —
- *     a rejected return keeps whatever the user chose then, so stock is left alone),
- *   - the ledger credit line is archived and its allocations cleared.
+ *   - stock goes back to the batches (not for REJECTED: the user chose then),
+ *   - a credit note that covers only this return is deleted too (its ledger line is
+ *     archived). A credit note shared with other returns must be deleted first, since
+ *     its single total can't be split.
  */
 async function deleteReturn(userId, returnId, { restock = true } = {}) {
   const ret = await findOwnedReturn(prisma, userId, returnId);
+  const note = ret.creditNote && !ret.creditNote.isDeleted ? ret.creditNote : null;
+  if (note && note.returns.some((r) => r.id !== ret.id)) {
+    throw fail(
+      409,
+      'CREDIT_NOTE_SHARED',
+      `Is return ka credit note ${note.returns.map((r) => r.returnNumber).join(', ')} ke saath hai. Pehle credit note delete karein.`,
+      { creditNoteId: note.id }
+    );
+  }
 
   await prisma.$transaction(async (tx) => {
     const flip = await tx.purchaseReturn.updateMany({
@@ -401,12 +469,9 @@ async function deleteReturn(userId, returnId, { restock = true } = {}) {
 
     if (ret.status !== 'REJECTED' && restock) await restoreStock(tx, ret.items);
 
-    if (ret.creditPayment && !ret.creditPayment.isArchived) {
-      await tx.paymentAllocation.deleteMany({ where: { paymentId: ret.creditPayment.id } });
-      await tx.payment.update({
-        where: { id: ret.creditPayment.id },
-        data: { isArchived: true, archivedAt: clock.now() },
-      });
+    if (note) {
+      await tx.creditNote.update({ where: { id: note.id }, data: { isDeleted: true, deletedAt: clock.now() } });
+      await archiveCreditPayment(tx, note.payment);
     }
   });
 
@@ -469,6 +534,9 @@ module.exports = {
   listReturns,
   getReturn,
   markCredited,
+  createCreditNote,
+  getCreditNote,
+  deleteCreditNote,
   markRejected,
   deleteReturn,
   getReturnableBatches,

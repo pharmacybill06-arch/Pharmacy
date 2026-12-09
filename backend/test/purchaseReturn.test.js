@@ -47,20 +47,28 @@ test.after(h.stopServer);
 test('ledger: bill 100, return 10 credited, payment 90 -> bill settled', async () => {
   let r = await h.api('POST', `/purchase-returns/user/${USER}`, {
     distributorId, reason: 'NEAR_EXPIRY', returnDate: '2026-12-05',
-    items: [{ batchId: batchA.id, qtyBase: 2 }], expectedAmount: 10,
+    items: [{ batchId: batchA.id, qtyBase: 2 }],
   });
   assert.equal(r.status, 201, JSON.stringify(r.body));
   const ret = r.body.purchaseReturn;
   assert.equal(ret.status, 'PENDING');
   assert.equal(ret.returnNumber, 'PR-0001');
-  assert.equal(ret.expectedAmount, 10);
+  assert.equal(ret.creditedAmount, null, 'no amount at return time');
+  assert.ok(!('expectedAmount' in ret));
 
-  r = await h.api('POST', `/purchase-returns/user/${USER}/${ret.id}/credit`, { creditedAmount: 10, creditDate: '2026-12-06' });
+  // amount is required on Mark as Credited
+  r = await h.api('POST', `/purchase-returns/user/${USER}/${ret.id}/credit`, { creditDate: '2026-12-06' });
+  assert.equal(r.status, 400);
+  assert.equal(r.body.field, 'creditedAmount');
+
+  r = await h.api('POST', `/purchase-returns/user/${USER}/${ret.id}/credit`, { creditedAmount: 10, creditDate: '2026-12-06', creditNoteNumber: 'CN-55' });
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(r.body.purchaseReturn.status, 'CREDITED');
   assert.equal(r.body.purchaseReturn.creditedAmount, 10);
+  assert.equal(r.body.purchaseReturn.creditNote.creditNoteNumber, 'CN-55');
+  const creditNoteId = r.body.purchaseReturn.creditNote.id;
   assert.deepEqual(
-    r.body.purchaseReturn.creditPayment.allocations.map((a) => [a.allocationType, a.bill?.invoiceNumber, a.allocatedAmount]),
+    r.body.purchaseReturn.creditNote.payment.allocations.map((a) => [a.allocationType, a.bill?.invoiceNumber, a.allocatedAmount]),
     [['bill', 'RB-100', 10]]
   );
 
@@ -73,8 +81,8 @@ test('ledger: bill 100, return 10 credited, payment 90 -> bill settled', async (
   assert.equal(bill.status, 'paid');
   assert.equal(l.distributor.outstanding, 0);
   assert.equal(l.distributor.onAccountAvailable, 0);
-  const creditRow = l.ledgerRows.find((x) => x.purchaseReturnId === ret.id);
-  assert.equal(creditRow.particulars, 'Purchase return PR-0001 credit');
+  const creditRow = l.ledgerRows.find((x) => x.creditNoteId === creditNoteId);
+  assert.equal(creditRow.particulars, 'Credit note CN-55 — purchase return PR-0001');
   assert.equal(creditRow.credit, 10);
 });
 
@@ -86,8 +94,6 @@ test('save takes qty out of ProductBatch (partial ok) and Product.stock follows'
   });
   assert.equal(r.status, 201, JSON.stringify(r.body));
   assert.equal(await qtyOf(batchA.id), 68);
-  // expected value defaults to qty/packSize * purchaseRate = 3 strips * 50
-  assert.equal(r.body.purchaseReturn.expectedAmount, 150);
   const p = await h.prisma.product.findUnique({ where: { id: product.id } });
   assert.equal(p.stock, 68 + 20);
 });
@@ -130,7 +136,7 @@ test('every call is scoped by userId', async () => {
 });
 
 test('credit line is locked on the payment screens', async () => {
-  const pay = await h.prisma.payment.findFirst({ where: { purchaseReturnId: { not: null } } });
+  const pay = await h.prisma.payment.findFirst({ where: { creditNoteId: { not: null } } });
   let r = await h.api('PUT', `/ledger/payments/${pay.id}`, { amount: 50 });
   assert.equal(r.status, 409);
   assert.equal(r.body.code, 'RETURN_CREDIT_LOCKED');
@@ -159,14 +165,67 @@ test('soft delete of a credited return: stock back, credit archived, bill open a
   assert.equal(await qtyOf(batchA.id), before + 2);
   const row = await h.prisma.purchaseReturn.findUnique({ where: { id: credited.id } });
   assert.equal(row.isDeleted, true, 'soft delete only');
-  const pay = await h.prisma.payment.findFirst({ where: { purchaseReturnId: credited.id } });
+  const pay = await h.prisma.payment.findFirst({ where: { creditNoteId: credited.creditNoteId } });
   assert.equal(pay.isArchived, true);
+  assert.equal((await h.prisma.creditNote.findUnique({ where: { id: credited.creditNoteId } })).isDeleted, true);
   const l = await ledger();
   assert.equal(l.bills.find((b) => b.invoiceNumber === 'RB-100').balance, 10);
   assert.equal(l.distributor.outstanding, 10);
   const list = (await h.api('GET', `/purchase-returns/user/${USER}`)).body.returns;
   assert.ok(!list.some((x) => x.id === credited.id));
 });
+
+test('one credit note for several pending returns: one total, one ledger line, shared rules', async () => {
+  const mk = async (qty) => (await h.api('POST', `/purchase-returns/user/${USER}`, {
+    distributorId, reason: 'EXPIRED', items: [{ batchId: batchA.id, qtyBase: qty }],
+  })).body.purchaseReturn;
+  const a = await mk(1);
+  const b = await mk(1);
+  const l0 = await ledger();
+
+  // mixed distributors refused
+  const otherDist = await h.prisma.distributor.create({ data: { userId: USER, name: 'Second Dist' } });
+  const c = (await h.api('POST', `/purchase-returns/user/${USER}`, {
+    distributorId: otherDist.id, reason: 'EXPIRED', items: [{ batchId: batchA.id, qtyBase: 1 }],
+  })).body.purchaseReturn;
+  let r = await h.api('POST', `/purchase-returns/user/${USER}/credit-notes`, { returnIds: [a.id, c.id], creditedAmount: 7 });
+  assert.equal(r.status, 400);
+  assert.equal(r.body.code, 'MIXED_DISTRIBUTORS');
+  // other user can't credit my returns
+  r = await h.api('POST', `/purchase-returns/user/${OTHER}/credit-notes`, { returnIds: [a.id], creditedAmount: 7 });
+  assert.equal(r.status, 404);
+
+  r = await h.api('POST', `/purchase-returns/user/${USER}/credit-notes`, {
+    returnIds: [a.id, b.id], creditedAmount: 7, creditNoteNumber: 'CN-MULTI', creditDate: '2026-12-08',
+  });
+  assert.equal(r.status, 201, JSON.stringify(r.body));
+  assert.equal(r.body.creditNote.creditedAmount, 7);
+  assert.deepEqual(r.body.creditNote.returns.map((x) => x.returnNumber).sort(), [a.returnNumber, b.returnNumber].sort());
+  const noteId = r.body.creditNote.id;
+
+  const l1 = await ledger();
+  assert.equal(l1.distributor.outstanding, round2(l0.distributor.outstanding - 7));
+  const rows = l1.ledgerRows.filter((x) => x.creditNoteId === noteId);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].credit, 7);
+
+  // list total counts the note once
+  const list = (await h.api('GET', `/purchase-returns/user/${USER}?status=CREDITED`)).body;
+  assert.equal(list.totals.credited, 7);
+  assert.equal(list.returns.filter((x) => x.creditNote?.id === noteId).length, 2);
+
+  // can't delete one return of a shared note; deleting the note puts both back to PENDING
+  r = await h.api('DELETE', `/purchase-returns/user/${USER}/${a.id}`);
+  assert.equal(r.status, 409);
+  assert.equal(r.body.code, 'CREDIT_NOTE_SHARED');
+  r = await h.api('DELETE', `/purchase-returns/user/${USER}/credit-notes/${noteId}`);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const back = await h.prisma.purchaseReturn.findMany({ where: { id: { in: [a.id, b.id] } } });
+  assert.deepEqual(back.map((x) => [x.status, x.creditNoteId]), [['PENDING', null], ['PENDING', null]]);
+  assert.equal((await ledger()).distributor.outstanding, l0.distributor.outstanding);
+});
+
+const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 
 test('expiry panel: no return window, old Return action retired, batch link for prefill', async () => {
   const r = await h.saveBill(USER, {

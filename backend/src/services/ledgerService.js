@@ -181,7 +181,9 @@ async function getDistributorLedger(distributorId) {
         allocations: {
           include: { bill: { select: { id: true, invoiceNumber: true, invoiceDate: true } } },
         },
-        purchaseReturn: { select: { id: true, returnNumber: true, reason: true } },
+        creditNote: {
+          select: { id: true, creditNoteNumber: true, returns: { where: { isDeleted: false }, select: { returnNumber: true } } },
+        },
       },
       orderBy: { paymentDate: 'asc' },
     }),
@@ -237,15 +239,14 @@ async function getDistributorLedger(distributorId) {
     running = round2(running - payment.amount);
     const mode = payment.paymentMethod || 'payment';
     const refSuffix = payment.referenceNumber ? ` — ref ${payment.referenceNumber}` : '';
-    const particulars = payment.purchaseReturn
-      ? `Purchase return ${payment.purchaseReturn.returnNumber} credit${
-          payment.referenceNumber && payment.referenceNumber !== payment.purchaseReturn.returnNumber ? refSuffix : ''
-        }`
+    const returnNos = payment.creditNote ? payment.creditNote.returns.map((r) => r.returnNumber).sort().join(', ') : '';
+    const particulars = payment.creditNote
+      ? `Credit note${payment.creditNote.creditNoteNumber ? ` ${payment.creditNote.creditNoteNumber}` : ''} — purchase return ${returnNos}`
       : `${mode.toUpperCase()} payment${refSuffix}`;
     ledgerRows.push({
       date: payment.paymentDate || payment.createdAt,
       particulars,
-      purchaseReturnId: payment.purchaseReturnId || null,
+      creditNoteId: payment.creditNoteId || null,
       debit: 0,
       credit: payment.amount,
       runningBalance: running,
@@ -288,16 +289,16 @@ function fail(status, code, message, extra = {}) {
 const BILL_ALLOCATION_TYPES = ['bill', 'opening_balance'];
 
 /**
- * A CREDITED purchase return's credit line is owned by the return. Editing/archiving it
+ * A credit note's ledger line is owned by the credit note. Editing/archiving it
  * from the payments screens would leave the return saying CREDITED with no ledger effect.
  */
 function assertNotReturnCredit(payment) {
-  if (payment?.purchaseReturnId) {
+  if (payment?.creditNoteId) {
     throw fail(
       409,
       'RETURN_CREDIT_LOCKED',
-      'Ye purchase return ka credit hai. Isko Purchase Return screen se badlein.',
-      { purchaseReturnId: payment.purchaseReturnId }
+      'Ye purchase return ka credit note hai. Isko Purchase Return screen se badlein.',
+      { creditNoteId: payment.creditNoteId }
     );
   }
 }
@@ -718,7 +719,7 @@ async function updatePayment(paymentId, data) {
  * Allocations are cleared so the freed amount goes back to bill balances immediately.
  */
 async function archivePayment(paymentId) {
-  const existing = await prisma.payment.findUnique({ where: { id: paymentId }, select: { purchaseReturnId: true } });
+  const existing = await prisma.payment.findUnique({ where: { id: paymentId }, select: { creditNoteId: true } });
   if (!existing) throw new Error('Payment not found');
   assertNotReturnCredit(existing);
   return prisma.$transaction(async (tx) => {

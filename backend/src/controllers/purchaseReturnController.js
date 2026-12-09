@@ -13,6 +13,7 @@ function handle(res, error, fallback) {
       code: error.code,
       field: error.field,
       ...(error.available !== undefined && { available: error.available, batchId: error.batchId }),
+      ...(error.creditNoteId && { creditNoteId: error.creditNoteId }),
     });
   }
   console.error(fallback, error.message);
@@ -69,6 +70,35 @@ exports.markCredited = async (req, res) => {
     res.json({ message: 'Credited. Ledger me credit line ban gayi.', purchaseReturn });
   } catch (error) {
     handle(res, error, 'Failed to mark return as credited');
+  }
+};
+
+// One credit note for one or more PENDING returns of the same distributor
+exports.createCreditNote = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const creditNote = await purchaseReturnService.createCreditNote(userId, req.body || {});
+    res.status(201).json({ message: 'Credited. Ledger me credit line ban gayi.', creditNote });
+  } catch (error) {
+    handle(res, error, 'Failed to save credit note');
+  }
+};
+
+exports.getCreditNote = async (req, res) => {
+  try {
+    const { userId, creditNoteId } = req.params;
+    res.json({ creditNote: await purchaseReturnService.getCreditNote(userId, creditNoteId) });
+  } catch (error) {
+    handle(res, error, 'Failed to fetch credit note');
+  }
+};
+
+exports.deleteCreditNote = async (req, res) => {
+  try {
+    const { userId, creditNoteId } = req.params;
+    res.json(await purchaseReturnService.deleteCreditNote(userId, creditNoteId));
+  } catch (error) {
+    handle(res, error, 'Failed to delete credit note');
   }
 };
 
