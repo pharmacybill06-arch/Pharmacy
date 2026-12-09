@@ -51,7 +51,7 @@ function ReturnList() {
 
       {data?.totals && (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
-          <div className="card"><div className="card-body"><div className="stat-card-label">Credit aana baaki</div><div className="stat-card-value" style={{ color: '#b45309' }}>{rupees(data.totals.pendingExpected)}</div></div></div>
+          <div className="card"><div className="card-body"><div className="stat-card-label">Credit pending</div><div className="stat-card-value" style={{ color: '#b45309' }}>{data.totals.pendingCount} return{data.totals.pendingCount === 1 ? '' : 's'}</div></div></div>
           <div className="card"><div className="card-body"><div className="stat-card-label">Credit mil gaya</div><div className="stat-card-value" style={{ color: '#047857' }}>{rupees(data.totals.credited)}</div></div></div>
         </div>
       )}
@@ -71,7 +71,7 @@ function ReturnList() {
         ) : (
           <div className="table-container">
             <table>
-              <thead><tr><th>Return</th><th>Distributor</th><th>Date</th><th>Reason</th><th style={{ textAlign: 'right' }}>Expected</th><th style={{ textAlign: 'right' }}>Credited</th><th>Status</th></tr></thead>
+              <thead><tr><th>Return</th><th>Distributor</th><th>Date</th><th>Reason</th><th style={{ textAlign: 'right' }}>Credited</th><th>Status</th></tr></thead>
               <tbody>
                 {returns.map((r) => (
                   <tr key={r.id}>
@@ -79,8 +79,7 @@ function ReturnList() {
                     <td>{r.distributor?.name}</td>
                     <td>{formatDDMMYYYYOr(r.returnDate)}</td>
                     <td>{reasonLabel(r.reason)}</td>
-                    <td style={{ textAlign: 'right' }}>{rupees(r.expectedAmount)}</td>
-                    <td style={{ textAlign: 'right' }}>{r.status === 'CREDITED' ? rupees(r.creditedAmount) : '—'}</td>
+                    <td style={{ textAlign: 'right' }}>{r.status === 'CREDITED' ? `${rupees(r.creditedAmount)}${r.creditNote?.returns?.length > 1 ? ` (${r.creditNote.returns.length} returns)` : ''}` : '—'}</td>
                     <td><span className={`badge ${BADGE[RETURN_STATUS[r.status]?.variant] || ''}`}>{RETURN_STATUS[r.status]?.label || r.status}</span></td>
                   </tr>
                 ))}
@@ -127,6 +126,13 @@ function ReturnDetail({ returnId }) {
     }
   };
 
+  const undoCredit = async () => {
+    const who = ret.creditNote.returns?.length > 1 ? `${ret.creditNote.returns.map((r) => r.returnNumber).join(', ')} sab` : 'ye return';
+    if (!window.confirm(`Ledger se ${rupees(ret.creditNote.creditedAmount)} ka credit hat jaayega aur ${who} wapas Pending ho jaayega. Stock nahi badlega.`)) return;
+    const ok = await act(() => purchaseReturnApi.deleteCreditNote(user.id, ret.creditNote.id), 'Credit note hata diya. Return wapas Pending hai.');
+    if (ok) load();
+  };
+
   const remove = async () => {
     const msg =
       ret.status === 'CREDITED' ? 'Return delete karein? Stock wapas aa jaayega aur ledger se credit hat jaayega.'
@@ -151,6 +157,7 @@ function ReturnDetail({ returnId }) {
         <div style={{ display: 'flex', gap: 8 }}>
           {ret.status === 'PENDING' && <button className="btn btn-primary" disabled={busy} onClick={() => setCreditOpen(true)}>Mark as Credited</button>}
           {ret.status === 'PENDING' && <button className="btn btn-secondary" disabled={busy} onClick={() => setRejectOpen(true)}>Reject</button>}
+          {ret.status === 'CREDITED' && ret.creditNote && <button className="btn btn-secondary" disabled={busy} onClick={undoCredit}>Credit note hatao</button>}
           <button className="btn btn-ghost" style={{ color: '#dc2626' }} disabled={busy} onClick={remove}>Delete</button>
         </div>
       </div>
@@ -159,8 +166,15 @@ function ReturnDetail({ returnId }) {
         <div className="card-body">
           <div style={{ fontWeight: 600 }}><Link to={`/distributors/${ret.distributorId}`}>{ret.distributor?.name}</Link></div>
           <div style={{ fontSize: 13, color: '#6b7280' }}>{formatDDMMYYYYOr(ret.returnDate)} · {reasonLabel(ret.reason)}</div>
-          <div style={{ marginTop: 8 }}>Expected <b>{rupees(ret.expectedAmount)}</b></div>
-          {ret.status === 'CREDITED' && <div style={{ color: '#047857' }}>Credited <b>{rupees(ret.creditedAmount)}</b> on {formatDDMMYYYYOr(ret.creditedAt)}</div>}
+          {ret.status === 'CREDITED' && ret.creditNote && (
+            <div style={{ marginTop: 8 }}>
+              <div style={{ color: '#047857' }}>Credited <b>{rupees(ret.creditNote.creditedAmount)}</b> on {formatDDMMYYYYOr(ret.creditNote.creditDate)}</div>
+              <div style={{ fontSize: 13, color: '#6b7280' }}>
+                Credit note {ret.creditNote.creditNoteNumber || '(no number)'}
+                {ret.creditNote.returns?.length > 1 ? ` · covers ${ret.creditNote.returns.map((r) => r.returnNumber).join(', ')}` : ''}
+              </div>
+            </div>
+          )}
           {ret.note && <div style={{ fontSize: 13, color: '#6b7280', marginTop: 4 }}>Note: {ret.note}</div>}
         </div>
       </div>
@@ -169,7 +183,7 @@ function ReturnDetail({ returnId }) {
         <div className="card-header"><h3>Items</h3></div>
         <div className="table-container">
           <table>
-            <thead><tr><th>Medicine</th><th>Batch</th><th>Expiry</th><th>Qty</th><th style={{ textAlign: 'right' }}>Value</th></tr></thead>
+            <thead><tr><th>Medicine</th><th>Batch</th><th>Expiry</th><th>Qty</th></tr></thead>
             <tbody>
               {ret.items.map((it) => (
                 <tr key={it.id}>
@@ -177,7 +191,6 @@ function ReturnDetail({ returnId }) {
                   <td style={{ fontFamily: 'monospace' }}>{it.batch?.batchNumber}</td>
                   <td>{formatDDMMYYYYOr(it.batch?.expiryDate)}</td>
                   <td>{it.qtyLabel || formatQty(it.qtyBase, it.product)}</td>
-                  <td style={{ textAlign: 'right' }}>{rupees(it.expectedValue)}</td>
                 </tr>
               ))}
             </tbody>
@@ -185,11 +198,11 @@ function ReturnDetail({ returnId }) {
         </div>
       </div>
 
-      {ret.creditPayment && (
+      {ret.creditNote?.payment && (
         <div className="card">
           <div className="card-header"><h3>Ledger me adjust hua</h3></div>
           <div className="card-body">
-            {(ret.creditPayment.allocations || []).map((a, i) => (
+            {(ret.creditNote.payment.allocations || []).map((a, i) => (
               <div key={i}>
                 {a.allocationType === 'bill' ? `Bill ${a.bill?.invoiceNumber || ''}` : a.allocationType === 'opening_balance' ? 'Opening balance' : 'On account (advance)'}: {rupees(a.allocatedAmount)}
               </div>
@@ -201,7 +214,6 @@ function ReturnDetail({ returnId }) {
 
       {creditOpen && (
         <CreditModal
-          ret={ret}
           busy={busy}
           onClose={() => setCreditOpen(false)}
           onSubmit={async (data) => {
@@ -224,8 +236,8 @@ function ReturnDetail({ returnId }) {
   );
 }
 
-function CreditModal({ ret, busy, onClose, onSubmit }) {
-  const [amount, setAmount] = useState(ret.expectedAmount ? String(ret.expectedAmount) : '');
+function CreditModal({ busy, onClose, onSubmit }) {
+  const [amount, setAmount] = useState('');
   const [date, setDate] = useState(formatDDMMYYYY(new Date()));
   const [ref, setRef] = useState('');
   const [err, setErr] = useState(null);
@@ -236,7 +248,7 @@ function CreditModal({ ret, busy, onClose, onSubmit }) {
     if (!(n > 0)) return setErr('Actual credit amount daalein');
     const iso = ddmmyyyyToIso(date);
     if (!iso) return setErr('Date DD-MM-YYYY me daalein');
-    return onSubmit({ creditedAmount: n, creditDate: iso, referenceNumber: ref.trim() || undefined });
+    return onSubmit({ creditedAmount: n, creditDate: iso, creditNoteNumber: ref.trim() || undefined });
   };
 
   return (

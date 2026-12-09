@@ -35,9 +35,7 @@ import {
   RETURN_STATUS,
   reasonLabel,
   toBaseQty,
-  lineValue,
   formatQty,
-  round2,
   rupees,
 } from '@/utils/purchaseReturn';
 
@@ -141,8 +139,8 @@ function ReturnListView({ userId, distributorId, onBack, onNew, onOpen }) {
         {data?.totals && (
           <View style={styles.totalsRow}>
             <View style={styles.totalTile}>
-              <ThemedText style={styles.totalLabel}>Credit aana baaki</ThemedText>
-              <ThemedText style={[styles.totalValue, { color: '#B45309' }]}>{rupees(data.totals.pendingExpected)}</ThemedText>
+              <ThemedText style={styles.totalLabel}>Credit pending</ThemedText>
+              <ThemedText style={[styles.totalValue, { color: '#B45309' }]}>{data.totals.pendingCount} return{data.totals.pendingCount === 1 ? '' : 's'}</ThemedText>
             </View>
             <View style={styles.totalTile}>
               <ThemedText style={styles.totalLabel}>Credit mil gaya</ThemedText>
@@ -182,10 +180,12 @@ function ReturnListView({ userId, distributorId, onBack, onNew, onOpen }) {
                 <ThemedText style={styles.meta}>
                   {formatDDMMYYYYOr(r.returnDate)} · {reasonLabel(r.reason)} · {r.items.length} item{r.items.length === 1 ? '' : 's'}
                 </ThemedText>
-                <ThemedText style={styles.amountLine}>
-                  Expected {rupees(r.expectedAmount)}
-                  {r.status === 'CREDITED' ? `  ·  Credited ${rupees(r.creditedAmount)}` : ''}
-                </ThemedText>
+                {r.status === 'CREDITED' && (
+                  <ThemedText style={styles.amountLine}>
+                    Credited {rupees(r.creditedAmount)}
+                    {r.creditNote?.returns?.length > 1 ? ` (credit note, ${r.creditNote.returns.length} returns)` : ''}
+                  </ThemedText>
+                )}
               </Card>
             </Pressable>
           ))
@@ -203,8 +203,7 @@ function NewReturnView({ userId, params, onBack, onSaved, showToast }) {
   const [reason, setReason] = useState(RETURN_REASONS.some((r) => r.value === params.reason) ? params.reason : null);
   const [returnDate, setReturnDate] = useState(formatDDMMYYYY(new Date()));
   const [note, setNote] = useState('');
-  const [lines, setLines] = useState([]); // { batch, packs, loose, value, valueEdited, sourceBillItemId }
-  const [expectedOverride, setExpectedOverride] = useState(null);
+  const [lines, setLines] = useState([]); // { batch, packs, loose, sourceBillItemId }
   const [pickerOpen, setPickerOpen] = useState(false);
   const [distPickerOpen, setDistPickerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -236,20 +235,8 @@ function NewReturnView({ userId, params, onBack, onSaved, showToast }) {
   }, [userId, params.batchId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const distributor = distributors.find((d) => d.id === distributorId);
-  const itemsTotal = round2(lines.reduce((s, l) => s + (Number(l.value) || 0), 0));
-  const expected = expectedOverride != null ? expectedOverride : String(itemsTotal);
 
-  const updateLine = (idx, patch) =>
-    setLines((prev) =>
-      prev.map((l, i) => {
-        if (i !== idx) return l;
-        const next = { ...l, ...patch };
-        if (!next.valueEdited && ('packs' in patch || 'loose' in patch)) {
-          next.value = String(lineValue(toBaseQty(next.packs, next.loose, next.batch.packSize), next.batch.packSize, next.batch.purchaseRate));
-        }
-        return next;
-      })
-    );
+  const updateLine = (idx, patch) => setLines((prev) => prev.map((l, i) => (i === idx ? { ...l, ...patch } : l)));
 
   const save = async () => {
     const e = {};
@@ -272,11 +259,9 @@ function NewReturnView({ userId, params, onBack, onSaved, showToast }) {
         reason,
         returnDate: ddmmyyyyToIso(returnDate),
         note: note.trim() || null,
-        expectedAmount: expected === '' ? undefined : Number(expected),
         items: lines.map((l) => ({
           batchId: l.batch.batchId,
           qtyBase: toBaseQty(l.packs, l.loose, l.batch.packSize),
-          expectedValue: l.value === '' ? undefined : Number(l.value),
           sourceBillItemId: l.sourceBillItemId || undefined,
         })),
       });
@@ -359,25 +344,11 @@ function NewReturnView({ userId, params, onBack, onSaved, showToast }) {
                   />
                 </View>
               )}
-              <View style={{ flex: 1 }}>
-                <FormInput
-                  label="Value ₹"
-                  value={l.value}
-                  onChangeText={(t) => updateLine(idx, { value: t, valueEdited: true })}
-                  keyboardType="decimal-pad"
-                />
-              </View>
             </View>
             {errors[`line${idx}`] ? <ThemedText style={styles.fieldError}>{errors[`line${idx}`]}</ThemedText> : null}
           </Card>
         ))}
 
-        <FormInput
-          label="Expected amount ₹"
-          value={expected}
-          onChangeText={(t) => setExpectedOverride(t)}
-          keyboardType="decimal-pad"
-        />
         <FormInput label="Note" value={note} onChangeText={setNote} placeholder="Optional" multiline numberOfLines={2} />
 
         <ThemedText style={styles.hint}>
@@ -424,15 +395,7 @@ function newLine(batch, qtyBase, sourceBillItemId) {
       packs = String(qtyBase);
     }
   }
-  const q = toBaseQty(packs, loose, packSize);
-  return {
-    batch,
-    packs,
-    loose,
-    value: q > 0 ? String(lineValue(q, packSize, batch.purchaseRate)) : '',
-    valueEdited: false,
-    sourceBillItemId,
-  };
+  return { batch, packs, loose, sourceBillItemId };
 }
 
 // ─── Batch picker ────────────────────────────────────────────────────────────
@@ -529,6 +492,7 @@ function ReturnDetailView({ userId, returnId, onBack, showToast }) {
   const [creditOpen, setCreditOpen] = useState(false);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [undoCreditOpen, setUndoCreditOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -590,11 +554,16 @@ function ReturnDetailView({ userId, returnId, onBack, showToast }) {
           <ThemedText style={styles.meta}>
             {formatDDMMYYYYOr(ret.returnDate)} · {reasonLabel(ret.reason)}
           </ThemedText>
-          <ThemedText style={styles.amountLine}>Expected {rupees(ret.expectedAmount)}</ThemedText>
-          {ret.status === 'CREDITED' && (
-            <ThemedText style={[styles.amountLine, { color: '#047857' }]}>
-              Credited {rupees(ret.creditedAmount)} on {formatDDMMYYYYOr(ret.creditedAt)}
-            </ThemedText>
+          {ret.status === 'CREDITED' && ret.creditNote && (
+            <>
+              <ThemedText style={[styles.amountLine, { color: '#047857' }]}>
+                Credited {rupees(ret.creditNote.creditedAmount)} on {formatDDMMYYYYOr(ret.creditNote.creditDate)}
+              </ThemedText>
+              <ThemedText style={styles.meta}>
+                Credit note {ret.creditNote.creditNoteNumber || '(no number)'}
+                {ret.creditNote.returns?.length > 1 ? ` · covers ${ret.creditNote.returns.map((r) => r.returnNumber).join(', ')}` : ''}
+              </ThemedText>
+            </>
           )}
           {ret.note ? <ThemedText style={styles.meta}>Note: {ret.note}</ThemedText> : null}
         </Card>
@@ -606,15 +575,14 @@ function ReturnDetailView({ userId, returnId, onBack, showToast }) {
             <ThemedText style={styles.meta}>
               Batch {it.batch?.batchNumber} · Exp {formatDDMMYYYYOr(it.batch?.expiryDate)} · {it.qtyLabel || formatQty(it.qtyBase, it.product)}
             </ThemedText>
-            <ThemedText style={styles.meta}>Value {rupees(it.expectedValue)}</ThemedText>
           </Card>
         ))}
 
-        {ret.creditPayment && (
+        {ret.creditNote?.payment && (
           <>
             <ThemedText style={styles.sectionLabel}>Ledger me adjust hua</ThemedText>
             <Card style={styles.lineCard}>
-              {(ret.creditPayment.allocations || []).map((a, i) => (
+              {(ret.creditNote.payment.allocations || []).map((a, i) => (
                 <ThemedText key={i} style={styles.meta}>
                   {a.allocationType === 'bill'
                     ? `Bill ${a.bill?.invoiceNumber || ''}`
@@ -632,6 +600,11 @@ function ReturnDetailView({ userId, returnId, onBack, showToast }) {
           <View style={{ gap: 10, marginTop: 12 }}>
             <PrimaryButton title="Mark as Credited" icon="checkmark-done" onPress={() => setCreditOpen(true)} disabled={busy} />
             <SecondaryButton title="Reject" icon="close" onPress={() => setRejectOpen(true)} disabled={busy} textColor="#B91C1C" />
+          </View>
+        )}
+        {ret.status === 'CREDITED' && ret.creditNote && (
+          <View style={{ marginTop: 12 }}>
+            <SecondaryButton title="Credit note hatao" icon="arrow-undo-outline" onPress={() => setUndoCreditOpen(true)} disabled={busy} textColor="#B45309" />
           </View>
         )}
         <View style={{ marginTop: 10 }}>
@@ -656,6 +629,22 @@ function ReturnDetailView({ userId, returnId, onBack, showToast }) {
         onSubmit={async (restock) => {
           const ok = await act(() => purchaseReturnApi.markRejected(userId, ret.id, { restock }), restock ? 'Rejected. Stock wapas aa gaya.' : 'Rejected.');
           if (ok) setRejectOpen(false);
+        }}
+      />
+      <ConfirmDialog
+        visible={undoCreditOpen}
+        title="Credit note hatayein?"
+        message={`Ledger se ${rupees(ret.creditNote?.creditedAmount)} ka credit hat jaayega aur ${
+          ret.creditNote?.returns?.length > 1 ? `${ret.creditNote.returns.map((r) => r.returnNumber).join(', ')} sab` : 'ye return'
+        } wapas Pending ho jaayega. Stock nahi badlega.`}
+        type="warning"
+        confirmText="Haan, hatao"
+        cancelText="Rehne dein"
+        onCancel={() => setUndoCreditOpen(false)}
+        onConfirm={async () => {
+          setUndoCreditOpen(false);
+          const ok = await act(() => purchaseReturnApi.deleteCreditNote(userId, ret.creditNote.id), 'Credit note hata diya. Return wapas Pending hai.');
+          if (ok) load();
         }}
       />
       <ConfirmDialog
@@ -690,7 +679,7 @@ function CreditSheet({ visible, ret, busy, onClose, onSubmit }) {
 
   useEffect(() => {
     if (visible) {
-      setAmount(ret?.expectedAmount ? String(ret.expectedAmount) : '');
+      setAmount('');
       setDate(formatDDMMYYYY(new Date()));
       setRef('');
       setErr(null);
@@ -702,7 +691,7 @@ function CreditSheet({ visible, ret, busy, onClose, onSubmit }) {
     if (!(n > 0)) return setErr('Actual credit amount daalein');
     const iso = ddmmyyyyToIso(date);
     if (!iso) return setErr('Date DD-MM-YYYY me daalein');
-    onSubmit({ creditedAmount: n, creditDate: iso, referenceNumber: ref.trim() || undefined });
+    onSubmit({ creditedAmount: n, creditDate: iso, creditNoteNumber: ref.trim() || undefined });
   };
 
   return (
