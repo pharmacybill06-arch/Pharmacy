@@ -37,6 +37,7 @@ model User {
   patients            Patient[]
   purchaseReturns     PurchaseReturn[]
   creditNotes         CreditNote[]
+  monthlyReports      MonthlyReport[]
 
   @@index([email])
   @@index([phone])
@@ -794,4 +795,33 @@ model BillDetectionCache {
   @@index([cacheKey])
   @@index([expiresAt])
   @@index([lastHitAt])
+}
+
+// MonthlyReport: the expiry report generated on the 1st of every month (08:00 IST) for
+// the PREVIOUS calendar month. One row per user per month (unique), so the cron and the
+// startup missed-report check can both run without ever creating a second report.
+// `data` is a frozen snapshot: what was true on the morning it was generated.
+model MonthlyReport {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  month String // 'YYYY-MM' of the month the report covers (the previous month)
+  type  String @default("expiry")
+
+  data Json
+
+  // Copied out of `data` for the list screen and the push notification
+  expiredCount      Int @default(0)
+  expiringIn30Count Int @default(0)
+
+  pushStatus String? // sent | no_token | failed | skipped_late
+  pushError  String?
+
+  generatedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, month])
+  @@index([userId, generatedAt])
 }

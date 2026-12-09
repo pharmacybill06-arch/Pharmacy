@@ -26,6 +26,7 @@ import LedgerDetailPage from './pages/LedgerDetailPage';
 import PaymentFormPage from './pages/PaymentFormPage';
 import PaymentsPage from './pages/PaymentsPage';
 import ExpiryPage from './pages/ExpiryPage';
+import ExpiryReportPage from './pages/ExpiryReportPage';
 import SalesPage from './pages/SalesPage';
 import QuickSellPage from './pages/QuickSellPage';
 import PatientsPage from './pages/PatientsPage';
@@ -85,6 +86,7 @@ function AppRoutes() {
         <Route path="ledger/scan" element={<ScanPaymentPage />} />
         <Route path="payments" element={<PaymentsPage />} />
         <Route path="expiry" element={<ExpiryPage />} />
+        <Route path="expiry-report" element={<ExpiryReportPage />} />
         <Route path="purchase-returns" element={<PurchaseReturnsPage />} />
         <Route path="purchase-returns/new" element={<PurchaseReturnFormPage />} />
         <Route path="purchase-returns/:returnId" element={<PurchaseReturnsPage />} />

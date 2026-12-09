@@ -37,6 +37,7 @@ const MORE_TILES = [
   { key: 'export', title: 'Export', icon: 'file-download', to: '/exports' },
   { key: 'sales', title: 'Daily Sales', icon: 'receipt-long', to: '/sales' },
   { key: 'returns', title: 'Returns', icon: 'assignment-return', to: '/purchase-returns' },
+  { key: 'expiry-report', title: 'Expiry Report', icon: 'event-note', to: '/expiry-report' },
 ];
 
 function rupees(n) {
@@ -62,9 +63,6 @@ const AttentionRow = React.memo(({ item, onPress, onReturn }) => {
         <ThemedText style={styles.attnMeta} numberOfLines={1}>
           Exp {item.expiryDate} · Qty {qty ?? '—'}{item.distributor ? ` · ${item.distributor}` : ''}
         </ThemedText>
-        {item.valueAtRisk > 0 && (
-          <ThemedText style={styles.attnValue}>{rupees(item.valueAtRisk)}</ThemedText>
-        )}
       </View>
       <View style={styles.attnRight}>
         <View style={[styles.attnPill, { backgroundColor: u.bg }]}>
@@ -115,7 +113,8 @@ export default function HomeScreen() {
   );
 
   const expiryItems = expiryQuery.data?.items || [];
-  const expiryValue = expiryQuery.data?.summary?.totalValueAtRisk || 0;
+  // Counts only: no ₹ for expiry. Bill rate data is not reliable enough to show an amount.
+  const expiringIn30 = expiryItems.filter((i) => i.daysUntilExpiry <= 30).length;
   const topItems = expiryItems.slice(0, NEEDS_ATTENTION_LIMIT);
   const overdue = overdueQuery.data || {};
   const needsDetailsCount = Array.isArray(needsDetailsQuery.data) ? needsDetailsQuery.data.length : 0;
@@ -156,7 +155,7 @@ export default function HomeScreen() {
             contentContainerStyle={[styles.scrollContent, { paddingBottom: 24 + insets.bottom }]}
             showsVerticalScrollIndicator={false}
           >
-            {/* Alert card: money stuck in expiring stock + money owed past due */}
+            {/* Alert card: batches expiring in 90 days (count) + money owed past due (from the ledger) */}
             <View style={styles.alertCard}>
               <Pressable style={({ pressed }) => [styles.alertRow, pressed && styles.pressed]} onPress={openExpiry}>
                 <View style={[styles.alertIcon, { backgroundColor: AMBER_TINT }]}>
@@ -164,12 +163,12 @@ export default function HomeScreen() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <ThemedText style={styles.alertAmount}>
-                    {expiryLoading ? '—' : rupees(expiryValue)}
+                    {expiryLoading ? '—' : `${expiryItems.length} batch`}
                   </ThemedText>
                   <ThemedText style={styles.alertLabel}>
                     {expiryLoading
                       ? 'Expiry check ho raha hai…'
-                      : `ka maal 90 din mein expire · ${expiryItems.length} batch`}
+                      : `90 din mein expire · ${expiringIn30} agle 30 din mein`}
                   </ThemedText>
                 </View>
                 <MaterialIcons name="chevron-right" size={20} color="#94A3B8" />

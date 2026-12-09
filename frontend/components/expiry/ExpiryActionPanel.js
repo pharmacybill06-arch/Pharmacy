@@ -23,11 +23,6 @@ import { expiryApi } from '@/services/api';
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
-function fmt(n) {
-  if (n == null || isNaN(n)) return '—';
-  return `₹${Number(n).toFixed(0)}`;
-}
-
 function urgencyColor(days) {
   if (days == null) return '#64748B';
   if (days < 0) return '#DC2626';
@@ -202,9 +197,6 @@ const BatchCard = React.memo(({ item, onQtyTap, onAction, onReturn, actionLoadin
             <Ionicons name="pencil" size={11} color="#818CF8" />
           </View>
         </Pressable>
-        {item.valueAtRisk > 0 && (
-          <ThemedText style={styles.valueText}>{fmt(item.valueAtRisk)} at risk</ThemedText>
-        )}
       </View>
 
       {/* Action buttons — only shown after qty is known */}
@@ -277,7 +269,7 @@ export default function ExpiryActionPanel({ userId, onScanPress, initialShowAll 
         setItems((prev) => prev.filter((i) => i.id !== item.id));
       } else {
         setItems((prev) =>
-          prev.map((i) => (i.id === item.id ? { ...i, remainingQty: qty, valueAtRisk: qty * (i.unitCost || 0) } : i))
+          prev.map((i) => (i.id === item.id ? { ...i, remainingQty: qty } : i))
         );
       }
     } catch (e) {
@@ -323,20 +315,22 @@ export default function ExpiryActionPanel({ userId, onScanPress, initialShowAll 
         </Pressable>
       </View>
 
-      {/* Money summary */}
+      {/* Count summary. No rupee figures: bill rate data is not reliable enough to show an amount. */}
       {summary && summary.totalItems > 0 && (
         <View style={styles.summaryRow}>
-          <View style={styles.summaryTile}>
-            <ThemedText style={styles.summaryLabel}>Value at risk</ThemedText>
-            <ThemedText style={styles.summaryValue}>{fmt(summary.totalValueAtRisk)}</ThemedText>
-          </View>
-          <View style={styles.summaryDivider} />
-          <View style={styles.summaryTile}>
-            <ThemedText style={styles.summaryLabel}>Returnable</ThemedText>
-            <ThemedText style={[styles.summaryValue, { color: '#1D4ED8' }]}>
-              {fmt(summary.totalReturnable)}
-            </ThemedText>
-          </View>
+          {[
+            { label: '0-30 din', n: items.filter((i) => i.daysUntilExpiry <= 30).length, color: '#DC2626' },
+            { label: '31-60 din', n: items.filter((i) => i.daysUntilExpiry > 30 && i.daysUntilExpiry <= 60).length, color: '#D97706' },
+            { label: 'Qty nahi daali', n: items.filter((i) => i.remainingQty == null).length, color: '#0F172A' },
+          ].map((t, idx) => (
+            <React.Fragment key={t.label}>
+              {idx > 0 && <View style={styles.summaryDivider} />}
+              <View style={styles.summaryTile}>
+                <ThemedText style={styles.summaryLabel}>{t.label}</ThemedText>
+                <ThemedText style={[styles.summaryValue, { color: t.color }]}>{t.n}</ThemedText>
+              </View>
+            </React.Fragment>
+          ))}
         </View>
       )}
 

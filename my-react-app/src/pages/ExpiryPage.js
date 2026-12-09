@@ -5,7 +5,6 @@ import { expiryApi, billApi } from '../services/api';
 import { CalendarClock, CheckCircle2, Undo2, Trash2, AlertTriangle, Search, ShieldCheck, Pencil } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { formatDDMMYYYY } from '../utils/dateFormat';
-import { formatINR, formatINRShort } from '../utils/money';
 import { parseExpiryDate } from '../utils/expiry';
 
 const STOCK_PAGE = 50;
@@ -62,8 +61,8 @@ export default function ExpiryPage() {
 
   const act = async (item, action) => {
     const verb = { sold: 'Mark as sold / finished', writeoff: 'Write off' }[action];
-    // Each of these removes the batch from the action list; write-off loses its value.
-    if (action === 'writeoff' && !window.confirm(`Write off ${item.name} (batch ${item.batchNumber || '—'})? Its ${formatINR(item.valueAtRisk)} value is counted as lost.`)) return;
+    // Each of these removes the batch from the action list. No ₹ here: rate data is not reliable.
+    if (action === 'writeoff' && !window.confirm(`Write off ${item.name} (batch ${item.batchNumber || '—'})? It leaves the action list as lost stock.`)) return;
     setBusyId(item.id);
     try {
       await expiryApi.applyAction(item.id, action);
@@ -97,7 +96,7 @@ export default function ExpiryPage() {
         // Qty 0 clears the batch as Sold/Finished on the server, so it leaves the list
         items: qty === 0
           ? w.items.filter((i) => i.id !== item.id)
-          : w.items.map((i) => (i.id === item.id ? { ...i, remainingQty: qty, valueAtRisk: qty * (i.unitCost || 0) } : i)),
+          : w.items.map((i) => (i.id === item.id ? { ...i, remainingQty: qty } : i)),
       }));
       setQtyEdit(null);
       toast.success(qty === 0 ? `${item.name} cleared as finished` : 'Quantity updated');
@@ -150,7 +149,10 @@ export default function ExpiryPage() {
 
   return (
     <div>
-      <h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 24 }}>Expiry</h2>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+        <h2 style={{ fontSize: 24, fontWeight: 700, margin: 0 }}>Expiry</h2>
+        <Link to="/expiry-report" className="btn btn-secondary btn-sm">Monthly report</Link>
+      </div>
 
       <div className="stats-grid" style={{ marginBottom: 24 }}>
         <div className="stat-card">
@@ -159,11 +161,11 @@ export default function ExpiryPage() {
         </div>
         <div className="stat-card">
           <div className="stat-card-icon" style={{ background: '#fff7ed', color: '#c2410c' }}><CalendarClock size={20} /></div>
-          <div><div className="stat-card-label">Value at Risk</div><div className="stat-card-value">{formatINRShort(s?.totalValueAtRisk || 0)}</div></div>
+          <div><div className="stat-card-label">Expiring in 30 days</div><div className="stat-card-value">{windowData.items.filter((i) => i.daysUntilExpiry <= 30).length}</div></div>
         </div>
         <div className="stat-card">
-          <div className="stat-card-icon" style={{ background: '#eff6ff', color: '#1d4ed8' }}><Undo2 size={20} /></div>
-          <div><div className="stat-card-label">Returnable</div><div className="stat-card-value">{formatINRShort(s?.totalReturnable || 0)}</div></div>
+          <div className="stat-card-icon" style={{ background: '#eff6ff', color: '#1d4ed8' }}><Pencil size={20} /></div>
+          <div><div className="stat-card-label">Qty not entered</div><div className="stat-card-value">{windowData.items.filter((i) => i.remainingQty == null).length}</div></div>
         </div>
         <div className="stat-card">
           <div className="stat-card-icon" style={{ background: '#fef2f2', color: '#b91c1c' }}><Trash2 size={20} /></div>
@@ -200,7 +202,7 @@ export default function ExpiryPage() {
           <div className="table-container">
             <table>
               <thead>
-                <tr><th>Medicine</th><th>Batch</th><th>Expiry</th><th style={{ textAlign: 'right' }}>Qty</th><th style={{ textAlign: 'right' }}>At Risk</th><th></th></tr>
+                <tr><th>Medicine</th><th>Batch</th><th>Expiry</th><th style={{ textAlign: 'right' }}>Qty</th><th></th></tr>
               </thead>
               <tbody>
                 {displayed.map((item) => {
@@ -232,7 +234,6 @@ export default function ExpiryPage() {
                           </button>
                         )}
                       </td>
-                      <td style={{ textAlign: 'right', fontWeight: 600 }}>{formatINR(item.valueAtRisk)}</td>
                       <td style={{ whiteSpace: 'nowrap', textAlign: 'right' }}>
                         {/* Actions need a known quantity first, as on mobile */}
                         {qty == null || qty <= 0 ? <span style={{ fontSize: 12, color: '#9ca3af' }}>Enter qty first</span> : (<>

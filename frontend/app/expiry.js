@@ -18,7 +18,12 @@ export default function ExpiryScreen() {
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
-        <AppBar title="Needs Attention" onBack={() => router.back()} />
+        <AppBar
+          title="Needs Attention"
+          onBack={() => router.back()}
+          rightIcon="document-text-outline"
+          onRightPress={() => router.push('/expiry-report')}
+        />
         <ScrollView contentContainerStyle={styles.content}>
           <ExpiryActionPanel
             userId={user?.id}

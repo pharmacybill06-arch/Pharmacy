@@ -1130,6 +1130,37 @@ export const purchaseReturnApi = {
     apiFetch(`/purchase-returns/user/${userId}/${returnId}`, { method: 'DELETE' }),
 };
 
+/** Monthly expiry report (1st of the month, 08:00 IST, for the previous month). No ₹ figures. */
+export const monthlyReportApi = {
+  list: async (userId) => apiFetch(`/reports/user/${userId}/monthly`),
+  get: async (userId, month) => apiFetch(`/reports/user/${userId}/monthly/${month}`),
+
+  /** Optional Excel copy: browser download. */
+  downloadExcel: async (userId, month) => {
+    const response = await fetch(`${API_BASE_URL}/reports/user/${userId}/monthly/${month}/excel`);
+    if (!response.ok) {
+      let message = `Download failed: ${response.status}`;
+      try {
+        message = (await response.json()).error || message;
+      } catch {
+        // keep status message
+      }
+      throw new Error(message);
+    }
+    const fileName = response.headers.get('X-Export-File-Name') || `Setu_Expiry_Report_${month}.xlsx`;
+    const blob = await response.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
+    return { fileName };
+  },
+};
+
 export const exportApi = {
   /**
    * Row count before generating, e.g. "142 items from 9 bills"

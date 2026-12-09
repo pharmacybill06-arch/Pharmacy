@@ -54,7 +54,7 @@ files that must stay in step. When you touch one, check the other.
 Shared today:
 
 - **All 17 API modules.** `batchApi`, `expiryApi`, `ledgerApi`, `salesApi`,
-  `patientApi`, `userApi`, `exportApi` and `purchaseReturnApi` were ported from mobile to web; they
+  `patientApi`, `userApi`, `exportApi`, `purchaseReturnApi` and `monthlyReportApi` were ported from mobile to web; they
   are byte-identical apart from the two exceptions below.
 - **`apiFetch` error shape.** Both attach `status`, `code` and `details` to the
   thrown Error, and prefer the server's `message` over `error`. Callers rely on
@@ -70,12 +70,13 @@ Shared today:
 
 ### Deliberate differences
 
-Two methods cannot be identical, and are commented as such in both files:
+These methods cannot be identical, and are commented as such in both files:
 
 | Method | Mobile | Web |
 |---|---|---|
 | `ledgerApi.uploadAttachment` | RN `{ uri, name, type }` FormData descriptor | real `File`/`Blob` from `<input type="file">` |
 | `exportApi.generate` | returns base64 for `expo-file-system` + native share sheet | returns a Blob and drives an `<a download>` click |
+| `monthlyReportApi.downloadExcel` | same as `exportApi.generate` (base64 + share sheet) | same as `exportApi.generate` (Blob + `<a download>`) |
 
 `userApi.savePushToken` is mobile-only (Expo push has no web equivalent).
 
@@ -85,3 +86,12 @@ Two methods cannot be identical, and are commented as such in both files:
 2. If it returns dates, render them through `formatDDMMYYYY`.
 3. If it can conflict, return `{ error, message, ...context }` with a 4xx so
    both clients can show the `message` directly.
+
+## Expiry: no ₹ figures (2026-12)
+
+Expiry screens on both clients show counts, batches and qty only. `valueAtRisk`,
+`returnValue`, `totalValueAtRisk` and `totalReturnable` are still in the
+`/expiry/.../window` response for older app builds, but no screen may show them
+until bill rate data is reliable. The Monthly Expiry Report (`/expiry-report` on
+both) follows the same rule. The home alert card keeps the distributor overdue ₹
+because that comes from the ledger, not from rates.
