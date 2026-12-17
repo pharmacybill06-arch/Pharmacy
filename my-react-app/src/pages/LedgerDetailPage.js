@@ -5,6 +5,8 @@ import { ArrowLeft, Plus, Pencil, FileText, Wallet, ScrollText } from 'lucide-re
 import toast from 'react-hot-toast';
 import { formatDDMMYYYYOr, billDisplayDateShort } from '../utils/dateFormat';
 import { formatINR, BILL_STATUS, PAYMENT_MODE_LABEL } from '../utils/money';
+import { useAuth } from '../contexts/AuthContext';
+import NonGstBillModal from '../components/NonGstBillModal';
 
 /**
  * One distributor's account: bills with payment status, payments, and a running
@@ -18,6 +20,9 @@ export default function LedgerDetailPage() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('bills');
   const [openingModal, setOpeningModal] = useState(false);
+  const { user } = useAuth();
+  // Bina GST bill modal: undefined = closed, null = new, bill = edit
+  const [nonGstBill, setNonGstBill] = useState(undefined);
 
   const load = useCallback(async () => {
     try {
@@ -83,7 +88,10 @@ export default function LedgerDetailPage() {
             </p>
           </div>
         </div>
-        <Link to={`/ledger/${distributorId}/pay`} className="btn btn-primary"><Plus size={16} /> Record Payment</Link>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button type="button" className="btn btn-secondary" onClick={() => setNonGstBill(null)}><FileText size={16} /> Bina GST ka bill jodo</button>
+          <Link to={`/ledger/${distributorId}/pay`} className="btn btn-primary"><Plus size={16} /> Record Payment</Link>
+        </div>
       </div>
 
       <div className="stats-grid" style={{ marginBottom: 24 }}>
@@ -136,9 +144,33 @@ export default function LedgerDetailPage() {
         ))}
       </div>
 
-      {tab === 'bills' && <BillsTab bills={bills} />}
+      {tab === 'bills' && <BillsTab bills={bills} onNonGstPress={setNonGstBill} />}
       {tab === 'payments' && <PaymentsTab payments={payments} distributorId={distributorId} />}
-      {tab === 'statement' && <StatementTab rows={ledgerRows} />}
+      {tab === 'statement' && <StatementTab rows={ledgerRows} bills={bills} onNonGstPress={setNonGstBill} />}
+
+      {nonGstBill !== undefined && (
+        <NonGstBillModal
+          userId={user?.id}
+          distributor={distributor}
+          bill={nonGstBill}
+          onClose={() => setNonGstBill(undefined)}
+          onSaved={async (res) => {
+            setNonGstBill(undefined);
+            await load();
+            // Advance pada hai? Ask, never adjust on its own.
+            const prompt = res?.onAccountPrompt;
+            if (prompt && window.confirm(`${prompt.message}\n\nOK = Haan · Cancel = Na`)) {
+              try {
+                const r = await ledgerApi.applyOnAccount(prompt.billId);
+                toast.success(`${formatINR(r.applied)} advance adjust ho gaya`);
+                load();
+              } catch (err) {
+                toast.error(err.message || 'Advance adjust nahi ho paya');
+              }
+            }
+          }}
+        />
+      )}
 
       {openingModal && (
         <OpeningBalanceModal
@@ -151,7 +183,7 @@ export default function LedgerDetailPage() {
   );
 }
 
-function BillsTab({ bills }) {
+function BillsTab({ bills, onNonGstPress }) {
   if (bills.length === 0) {
     return <div className="card"><div className="empty-state"><FileText size={40} /><h3>No bills from this distributor</h3></div></div>;
   }
@@ -176,7 +208,12 @@ function BillsTab({ bills }) {
               return (
                 <tr key={b.id}>
                   <td>
-                    <Link to={`/bills/${b.id}`} style={{ fontWeight: 500 }}>{b.invoiceNumber || 'N/A'}</Link>
+                    {b.isNonGst ? (
+                      <button type="button" className="btn btn-ghost btn-sm" style={{ fontWeight: 500, padding: 0 }} onClick={() => onNonGstPress(b)}>{b.invoiceNumber || 'N/A'}</button>
+                    ) : (
+                      <Link to={`/bills/${b.id}`} style={{ fontWeight: 500 }}>{b.invoiceNumber || 'N/A'}</Link>
+                    )}
+                    {b.isNonGst && <span className="badge badge-warning" style={{ marginLeft: 6 }}>Bina GST</span>}
                     {b.needsDetails && <div style={{ fontSize: 11, color: '#b45309', fontWeight: 600 }}>Details baaki · auto-allocation me nahi</div>}
                   </td>
                   <td>{billDisplayDateShort(b)}</td>
@@ -243,7 +280,7 @@ function PaymentsTab({ payments, distributorId }) {
   );
 }
 
-function StatementTab({ rows }) {
+function StatementTab({ rows, bills = [], onNonGstPress }) {
   if (rows.length === 0) {
     return <div className="card"><div className="empty-state"><ScrollText size={40} /><h3>No transactions yet</h3></div></div>;
   }
@@ -264,7 +301,12 @@ function StatementTab({ rows }) {
             {rows.map((r, i) => (
               <tr key={`${r.billId || r.paymentId || 'row'}-${i}`}>
                 <td>{formatDDMMYYYYOr(r.date, '—')}</td>
-                <td>{r.billId ? <Link to={`/bills/${r.billId}`}>{r.particulars}</Link> : r.particulars}</td>
+                <td>
+                  {r.isNonGst ? (
+                    <button type="button" className="btn btn-ghost btn-sm" style={{ padding: 0 }} onClick={() => onNonGstPress(bills.find((b) => b.id === r.billId))}>{r.particulars}</button>
+                  ) : r.billId ? <Link to={`/bills/${r.billId}`}>{r.particulars}</Link> : r.particulars}
+                  {r.isNonGst && <span className="badge badge-warning" style={{ marginLeft: 6 }}>Bina GST</span>}
+                </td>
                 <td style={{ textAlign: 'right' }}>{r.debit ? formatINR(r.debit) : ''}</td>
                 <td style={{ textAlign: 'right', color: '#16a34a' }}>{r.credit ? formatINR(r.credit) : ''}</td>
                 <td style={{ textAlign: 'right', fontWeight: 600 }}>{formatINR(r.runningBalance)}</td>

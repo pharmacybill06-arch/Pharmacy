@@ -60,6 +60,9 @@ async function listBillsNeedingDetails(userId) {
       userId,
       billType: 'purchase',
       status: { not: 'draft' },
+      // Bina GST bills always carry a number (auto KB-xxx) and never count as "details baaki"
+      isNonGst: false,
+      isArchived: false,
       OR: [{ status: 'needs_details' }, { invoiceNumber: null }, { invoiceNumber: '' }, { invoiceDate: null }],
     },
     select: {

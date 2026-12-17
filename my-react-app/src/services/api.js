@@ -242,6 +242,22 @@ export const billApi = {
   getBillEditHistory: async (billId) => {
     return apiFetch(`/bills/${billId}/edit-history`);
   },
+
+  // ========== BINA GST BILL (amount only, no items/stock) — same API as mobile ==========
+  createNonGstBill: async (userId, data) => {
+    return apiFetch(`/bills/user/${userId}/non-gst`, { method: 'POST', body: JSON.stringify(data) });
+  },
+  updateNonGstBill: async (billId, data) => {
+    return apiFetch(`/bills/non-gst/${billId}`, { method: 'PATCH', body: JSON.stringify(data) });
+  },
+  archiveNonGstBill: async (billId, reason) => {
+    return apiFetch(`/bills/non-gst/${billId}/archive`, { method: 'POST', body: JSON.stringify({ reason }) });
+  },
+  uploadNonGstPhoto: async (userId, billId, file) => {
+    const formData = new FormData();
+    formData.append('photo', file);
+    return apiUpload(`/bills/user/${userId}/non-gst/${billId}/photo`, formData);
+  },
   updateBillHeader: async (billId, changes) => {
     return apiFetch(`/bills/${billId}/header`, {
       method: 'PATCH',
@@ -1381,3 +1397,10 @@ export const paymentApi = {
     });
   },
 };
+
+/** Wajah list for a Bina GST bill (same codes as the backend and mobile) */
+export const NON_GST_REASONS = [
+  { code: 'SUPPLIER_UNREGISTERED', label: 'Supplier GST me registered nahi' },
+  { code: 'GST_FREE_ITEM', label: 'GST-free item' },
+  { code: 'ESTIMATE', label: 'Estimate / cash memo' },
+];

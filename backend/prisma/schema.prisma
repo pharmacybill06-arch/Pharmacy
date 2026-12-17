@@ -376,6 +376,17 @@ model Bill {
   // ========== ADDITIONAL INFO ==========
   remarks String? // Any special notes or remarks
 
+  // ========== BINA GST BILL (kacha bill) ==========
+  // A distributor bill without GST: amount only, no items, no stock. Counts in the khata,
+  // outstanding and FIFO like any purchase bill; left out of the GST summary.
+  isNonGst     Boolean @default(false)
+  nonGstReason String? // SUPPLIER_UNREGISTERED | GST_FREE_ITEM | ESTIMATE
+
+  // Archive, never delete (only Bina GST bills use this so far). Archived bills leave
+  // the khata, outstanding and exports.
+  isArchived Boolean   @default(false)
+  archivedAt DateTime?
+
   // ========== OCR & PROCESSING ==========
   status     String  @default("uploaded") // uploaded, processing, completed, failed
   rawOcrText String? // Raw text extracted from OCR
@@ -403,6 +414,7 @@ model Bill {
   @@index([dueDate])
   @@index([pharmacyName])
   @@index([invoiceNumber])
+  @@index([userId, isNonGst])
 }
 
 // BillEditLog: append-only audit trail for edits to an already-saved Bill/BillItem.

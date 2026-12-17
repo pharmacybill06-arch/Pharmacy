@@ -95,3 +95,15 @@ Expiry screens on both clients show counts, batches and qty only. `valueAtRisk`,
 until bill rate data is reliable. The Monthly Expiry Report (`/expiry-report` on
 both) follows the same rule. The home alert card keeps the distributor overdue ₹
 because that comes from the ledger, not from rates.
+
+## Bina GST ka bill (2026-12)
+
+Distributor khata on both clients has a "Bina GST ka bill jodo" button (mobile
+`NonGstBillScreen` from `DistributorLedgerDetailScreen`, web `NonGstBillModal`
+from `LedgerDetailPage`). Fields: amount*, date* (same rules as every bill),
+number (blank = KB-001…), wajah* (`NON_GST_REASONS`, same codes on both),
+note, photo. Tapping a Bina GST bill in Bills or Ledger opens the same form for
+edit, with Archive (never delete) and the edit history. Bills and ledger rows
+with `isNonGst` show a "Bina GST" tag. API: `/bills/user/:userId/non-gst`,
+`/bills/non-gst/:billId` (PATCH, `/archive`, `/unarchive`),
+`/bills/user/:userId/non-gst/:billId/photo`.

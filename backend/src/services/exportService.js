@@ -2,6 +2,7 @@ const prisma = require('../models/prisma');
 const wb = require('./workbookBuilder');
 const ledgerService = require('./ledgerService');
 const { parseExpiryToUtcDate, daysUntil } = require('../utils/dateUtils');
+const { reasonLabel } = require('./nonGstBillService');
 
 /**
  * Export Service
@@ -89,6 +90,8 @@ const PURCHASE_COLUMNS = [
   { header: 'Invoice Date', key: 'invoiceDate', type: 'date', width: 14 },
   { header: 'Distributor', key: 'distributor', type: 'text', width: 28 },
   { header: 'Distributor GSTIN', key: 'gstin', type: 'text', width: 20 },
+  // "Haan" for normal bills, "Nahi" for Bina GST bills
+  { header: 'GST', key: 'gst', type: 'text', width: 8 },
   { header: 'Product Name', key: 'productName', type: 'text', width: 34 },
   { header: 'Pack', key: 'pack', type: 'text', width: 12 },
   { header: 'MFR', key: 'mfr', type: 'text', width: 18 },
@@ -126,6 +129,7 @@ async function fetchPurchaseBills(userId, filters) {
       userId,
       billType: 'purchase',
       status: { not: 'draft' },
+      ...(filters.includeArchived ? {} : { isArchived: false }),
       ...(filters.billIds?.length ? { id: { in: filters.billIds } } : {}),
       ...(dateRangeFilter(filters.from, filters.to)
         ? { invoiceDate: dateRangeFilter(filters.from, filters.to) }
@@ -147,6 +151,20 @@ function buildPurchaseRows(bills) {
   const rows = [];
   for (const bill of bills) {
     const distributorName = bill.distributor?.name || bill.pharmacyName || null;
+    if (bill.isNonGst) {
+      // Bina GST bill: no items, one row with the bill amount
+      const reason = reasonLabel(bill.nonGstReason);
+      rows.push({
+        invoiceNo: bill.invoiceNumber,
+        invoiceDate: bill.invoiceDate,
+        distributor: distributorName,
+        gstin: bill.distributor?.gstin,
+        gst: 'Nahi',
+        productName: `Bina GST bill${reason ? ` (${reason})` : ''}`,
+        amount: bill.grandTotal,
+      });
+      continue;
+    }
     for (const item of bill.items) {
       // UTC-anchored: ExcelJS serialises Date objects in UTC, so a local-midnight
       // date would land in the cell as the previous day east of Greenwich
@@ -157,6 +175,7 @@ function buildPurchaseRows(bills) {
         invoiceDate: bill.invoiceDate,
         distributor: distributorName,
         gstin: bill.distributor?.gstin,
+        gst: 'Haan',
         productName: item.name,
         // No dedicated pack column exists on BillItem; `unit` is what the parser stores
         pack: item.unit && item.unit !== 'units' ? item.unit : null,
@@ -186,6 +205,8 @@ function buildGstSummary(bills) {
   const rateBuckets = new Map(); // gstPercent -> taxable total
 
   for (const bill of bills) {
+    // Bina GST bills have no GST to claim: never in the GST summary
+    if (bill.isNonGst) continue;
     const itemsTotal = bill.items.reduce((sum, i) => sum + (i.itemTotal || 0), 0);
     // Prefer the totals captured off the printed bill; fall back to the line items
     const taxable = bill.subtotal != null ? bill.subtotal : round2(itemsTotal);
@@ -471,7 +492,8 @@ async function previewExport(userId, type, filters = {}) {
   switch (type) {
     case 'purchases': {
       const bills = await fetchPurchaseBills(userId, filters);
-      const rowCount = bills.reduce((sum, b) => sum + b.items.length, 0);
+      // A Bina GST bill is one row (it has no items)
+      const rowCount = bills.reduce((sum, b) => sum + (b.isNonGst ? 1 : b.items.length), 0);
       return {
         rowCount,
         summary: rowCount === 0
