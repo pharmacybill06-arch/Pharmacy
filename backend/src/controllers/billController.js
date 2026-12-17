@@ -570,13 +570,12 @@ exports.deleteBill = async (req, res) => {
       include: { items: true },
     });
 
+    // Bina GST bills are archive-only (POST /api/bills/non-gst/:billId/archive).
+    if (bill && bill.isNonGst) {
+      return res.status(409).json({ error: 'Bina GST bill delete nahi hota, archive karein', code: 'ARCHIVE_ONLY' });
+    }
     if (!bill) {
       return res.status(404).json({ error: 'Bill not found' });
-    }
-
-    // Bina GST bills are archive-only (POST /api/bills/non-gst/:billId/archive).
-    if (bill.isNonGst) {
-      return res.status(409).json({ error: 'Bina GST bill delete nahi hota, archive karein', code: 'ARCHIVE_ONLY' });
     }
 
     // Reverse stock and remove the bill atomically — a half-done delete would leave
