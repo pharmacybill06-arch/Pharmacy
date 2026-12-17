@@ -159,7 +159,7 @@ async function getDistributors(userId, options = {}) {
   const distributorsWithStats = await Promise.all(
     distributors.map(async (dist) => {
       const billStats = await prisma.bill.aggregate({
-        where: { distributorId: dist.id },
+        where: { distributorId: dist.id, isArchived: false },
         _sum: { grandTotal: true },
         _count: true
       });
@@ -209,7 +209,7 @@ async function getDistributorById(distributorId) {
   
   // Get stats
   const billStats = await prisma.bill.aggregate({
-    where: { distributorId },
+    where: { distributorId, isArchived: false },
     _sum: { grandTotal: true },
     _count: true
   });
@@ -240,7 +240,7 @@ async function getDistributorBills(distributorId, options = {}) {
   // Invoice-number search, same matching as the main bills list: case-insensitive, and
   // separators ignored on both sides so "A017863" finds "A-017863" and vice versa.
   // Matching happens before pagination, so a search reaches bills not yet loaded.
-  let where = { distributorId };
+  let where = { distributorId, isArchived: false };
   const rawSearch = String(search || '').trim();
   if (rawSearch) {
     const normalize = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -253,7 +253,7 @@ async function getDistributorBills(distributorId, options = {}) {
     const ids = candidates
       .filter((b) => b.invoiceNumber.toLowerCase().includes(lower) || (needle && normalize(b.invoiceNumber).includes(needle)))
       .map((b) => b.id);
-    where = { distributorId, id: { in: ids } };
+    where = { distributorId, isArchived: false, id: { in: ids } };
   }
 
   const bills = await prisma.bill.findMany({

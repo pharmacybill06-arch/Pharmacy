@@ -450,7 +450,35 @@ export const billApi = {
   getBillEditHistory: async (billId) => {
     return apiFetch(`/bills/${billId}/edit-history`);
   },
+
+  // ========== BINA GST BILL (amount only, no items/stock) ==========
+  /** data: { distributorId, amount, invoiceDate (DD-MM-YYYY), invoiceNumber?, nonGstReason, note?, confirmOldDate? }
+   *  Errors carry code INVALID_BILL_DETAILS / CONFIRM_OLD_INVOICE_DATE like the pakka bill save. */
+  createNonGstBill: async (userId, data) => {
+    return apiFetch(`/bills/user/${userId}/non-gst`, { method: 'POST', body: JSON.stringify(data) });
+  },
+  updateNonGstBill: async (billId, data) => {
+    return apiFetch(`/bills/non-gst/${billId}`, { method: 'PATCH', body: JSON.stringify(data) });
+  },
+  archiveNonGstBill: async (billId, reason) => {
+    return apiFetch(`/bills/non-gst/${billId}/archive`, { method: 'POST', body: JSON.stringify({ reason }) });
+  },
+  unarchiveNonGstBill: async (billId) => {
+    return apiFetch(`/bills/non-gst/${billId}/unarchive`, { method: 'POST', body: JSON.stringify({}) });
+  },
+  uploadNonGstPhoto: async (userId, billId, imageUri, mimeType = 'image/jpeg') => {
+    const formData = new FormData();
+    formData.append('photo', { uri: imageUri, name: 'bina-gst-bill.jpg', type: mimeType });
+    return apiUpload(`/bills/user/${userId}/non-gst/${billId}/photo`, formData);
+  },
 };
+
+/** Wajah list for a Bina GST bill (same codes as the backend) */
+export const NON_GST_REASONS = [
+  { code: 'SUPPLIER_UNREGISTERED', label: 'Supplier GST me registered nahi' },
+  { code: 'GST_FREE_ITEM', label: 'GST-free item' },
+  { code: 'ESTIMATE', label: 'Estimate / cash memo' },
+];
 
 // ============================================================================
 // HEALTH CHECK

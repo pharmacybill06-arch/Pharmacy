@@ -15,6 +15,7 @@ import DistributorLedgerListScreen from '@/components/screens/DistributorLedgerL
 import DistributorLedgerDetailScreen from '@/components/screens/DistributorLedgerDetailScreen';
 import RecordPaymentScreen from '@/components/screens/RecordPaymentScreen';
 import ScanPaymentScreen from '@/components/screens/ScanPaymentScreen';
+import NonGstBillScreen from '@/components/screens/NonGstBillScreen';
 import Toast from '@/components/ui/Toast';
 import { ddmmyyyyToIso, isoToDdmmyyyy } from '@/utils/dateFormat';
 import ScreenTransition, { useTransitionDirection } from '@/components/ui/ScreenTransition';
@@ -185,7 +186,8 @@ function LedgerScreenContent() {
 
   const { distributors, fetchDistributors } = useDistributors();
 
-  const [view, setView] = useState('list'); // list | detail | pick-distributor | record | edit-payment | scan
+  const [view, setView] = useState('list'); // list | detail | pick-distributor | record | edit-payment | scan | non-gst
+  const [nonGstBill, setNonGstBill] = useState(null); // Bina GST bill being edited (null = new)
   const [scanImage, setScanImage] = useState(null);
   const [scanPrefill, setScanPrefill] = useState(null);
   const [scanCache, setScanCache] = useState(null);
@@ -216,7 +218,23 @@ function LedgerScreenContent() {
   const hideToast = () => setToast((t) => ({ ...t, visible: false }));
 
   const handleBack = useCallback(() => {
-    if (view === 'scan') {
+    if (view === 'non-gst' && distributorLedger?.distributor) {
+    return (
+      <ScreenTransition key={nonGstBill ? `non-gst-${nonGstBill.id}` : 'non-gst-new'} direction={transition}>
+        <NonGstBillScreen
+          distributor={distributorLedger.distributor}
+          userId={userId}
+          existingBill={nonGstBill}
+          onBack={handleBack}
+          onSaved={handleNonGstSaved}
+          onArchived={handleNonGstArchived}
+        />
+        <Toast {...toast} onHide={hideToast} />
+      </ScreenTransition>
+    );
+  }
+
+  if (view === 'scan') {
       setScanImage(null);
       setScanCache(null);
       setView('list');
@@ -228,7 +246,10 @@ function LedgerScreenContent() {
       setView('scan');
       return;
     }
-    if (view === 'edit-payment') {
+    if (view === 'non-gst') {
+      setNonGstBill(null);
+      setView('detail');
+    } else if (view === 'edit-payment') {
       setEditingPayment(null);
       setView('detail');
     } else if (view === 'record') {
@@ -351,7 +372,49 @@ function LedgerScreenContent() {
     }
   }, [updateOpeningBalance, distributorLedger, fetchSummary, userId]);
 
-  const handleBillPress = useCallback((bill) => setBillModal(bill), []);
+  // Bina GST bills open their own add/edit screen (no items); pakka bills keep the modal.
+  const handleBillPress = useCallback((bill) => {
+    if (bill.isNonGst) {
+      setNonGstBill(bill);
+      setView('non-gst');
+      return;
+    }
+    setBillModal(bill);
+  }, []);
+
+  const handleAddNonGstBill = useCallback(() => {
+    setNonGstBill(null);
+    setView('non-gst');
+  }, []);
+
+  const handleNonGstSaved = useCallback(async (res) => {
+    const wasEdit = !!nonGstBill;
+    setNonGstBill(null);
+    setView('detail');
+    showToast(
+      wasEdit
+        ? (res?.released > 0 ? `Saved. ₹${res.released.toLocaleString('en-IN')} advance me gaya.` : 'Bill update ho gaya')
+        : `Bina GST bill ${res?.bill?.invoiceNumber || ''} jud gaya`,
+      'success',
+      'Saved'
+    );
+    // Advance pada hai? Only ask, never adjust on its own.
+    if (res?.onAccountPrompt) setOnAccountPrompt(res.onAccountPrompt);
+    await fetchDistributorLedger(distributorLedger.distributor.id);
+    await fetchSummary(userId);
+  }, [nonGstBill, distributorLedger, fetchDistributorLedger, fetchSummary, userId]);
+
+  const handleNonGstArchived = useCallback(async (res) => {
+    setNonGstBill(null);
+    setView('detail');
+    showToast(
+      res?.released > 0 ? `Archive ho gaya. ₹${res.released.toLocaleString('en-IN')} advance me gaya.` : 'Archive ho gaya',
+      'success',
+      'Archived'
+    );
+    await fetchDistributorLedger(distributorLedger.distributor.id);
+    await fetchSummary(userId);
+  }, [distributorLedger, fetchDistributorLedger, fetchSummary, userId]);
 
   const handleSaveBill = useCallback(async (data) => {
     try {
@@ -442,7 +505,7 @@ function LedgerScreenContent() {
   }, [archivePayment, distributorLedger, fetchSummary, userId]);
 
   // How deep the current in-place view is: list 0, detail 1, edit 2+.
-  const transition = useTransitionDirection((view === 'edit-payment' && editingPayment) || view === 'record' ? 2 : view === 'detail' || view === 'scan' ? 1 : 0);
+  const transition = useTransitionDirection((view === 'edit-payment' && editingPayment) || view === 'record' || view === 'non-gst' ? 2 : view === 'detail' || view === 'scan' ? 1 : 0);
 
   if (view === 'edit-payment' && editingPayment) {
     return (
@@ -509,6 +572,7 @@ function LedgerScreenContent() {
           ledgerRows={distributorLedger?.ledgerRows || []}
           onBack={handleBack}
           onRecordPayment={handleRecordPaymentFromDetail}
+          onAddNonGstBill={handleAddNonGstBill}
           onAdjustAdvance={handleAdjustAdvance}
           onBillPress={handleBillPress}
           onPaymentPress={handlePaymentPress}

@@ -8,6 +8,7 @@ import AppBar from '@/components/ui/AppBar';
 import Card from '@/components/ui/Card';
 import Chip from '@/components/ui/Chip';
 import PrimaryButton from '@/components/ui/PrimaryButton';
+import SecondaryButton from '@/components/ui/SecondaryButton';
 import { getFileUrl } from '@/services/api';
 import { formatDDMMYYYYOr, billDisplayDateShort } from '@/utils/dateFormat';
 import { SkeletonList } from '@/components/ui/Skeleton';
@@ -69,6 +70,7 @@ const BillRow = React.memo(({ bill, onPress }) => (
       <ThemedText style={styles.billInvoice} numberOfLines={1}>
         {bill.invoiceNumber || `Invoice (${bill.id.slice(-6)})`}
       </ThemedText>
+      {bill.isNonGst && <View style={{ marginRight: 6 }}><Chip label="Bina GST" variant="warning" /></View>}
       <Chip label={STATUS_LABEL[bill.status] || bill.status} variant={STATUS_VARIANT[bill.status] || 'default'} />
     </View>
     {bill.needsDetails && (
@@ -139,6 +141,7 @@ const LedgerStatementRow = React.memo(({ row }) => (
     <View style={styles.ledgerRowLeft}>
       <ThemedText style={styles.ledgerDate}>{formatDate(row.date)}</ThemedText>
       <ThemedText style={styles.ledgerParticulars} numberOfLines={2}>{row.particulars}</ThemedText>
+      {row.isNonGst && <ThemedText style={styles.nonGstTag}>Bina GST</ThemedText>}
     </View>
     <View style={styles.ledgerRowRight}>
       <ThemedText style={[styles.ledgerAmount, row.debit > 0 && styles.ledgerDebit]}>
@@ -163,6 +166,7 @@ export default function DistributorLedgerDetailScreen({
   ledgerRows = [],
   onBack,
   onRecordPayment,
+  onAddNonGstBill,
   onAdjustAdvance,
   onBillPress,
   onPaymentPress,
@@ -246,6 +250,11 @@ export default function DistributorLedgerDetailScreen({
             )}
 
             <PrimaryButton title="Record Payment" icon="add-circle-outline" onPress={onRecordPayment} fullWidth />
+            {onAddNonGstBill && (
+              <View style={{ marginTop: 8 }}>
+                <SecondaryButton title="Bina GST ka bill jodo" icon="document-outline" onPress={onAddNonGstBill} />
+              </View>
+            )}
           </Card>
 
           <TabBar active={activeTab} onChange={setActiveTab} />
@@ -328,6 +337,10 @@ const styles = StyleSheet.create({
   },
   overduePillText: { fontSize: 11, fontWeight: '700', color: '#DC2626' },
 
+  nonGstTag: {
+    alignSelf: 'flex-start', fontSize: 10, fontWeight: '700', color: '#B45309', backgroundColor: '#FEF3C7',
+    borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1, marginTop: 3, overflow: 'hidden',
+  },
   needsDetailsTag: { fontSize: 11, color: '#B45309', fontWeight: '600', marginTop: 2 },
   postDatedTag: { fontSize: 11, color: '#6D28D9', fontWeight: '700', marginTop: 2 },
   advanceBanner: {

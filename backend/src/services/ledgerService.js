@@ -92,7 +92,7 @@ async function getLedgerSummary(userId) {
     distributors.map(async (dist) => {
       const [billTotal, paymentTotal, bills, lastPayment] = await Promise.all([
         prisma.bill.aggregate({
-          where: { distributorId: dist.id, billType: 'purchase' },
+          where: { distributorId: dist.id, billType: 'purchase', isArchived: false },
           _sum: { grandTotal: true },
         }),
         prisma.payment.aggregate({
@@ -100,7 +100,7 @@ async function getLedgerSummary(userId) {
           _sum: { amount: true },
         }),
         prisma.bill.findMany({
-          where: { distributorId: dist.id, billType: 'purchase' },
+          where: { distributorId: dist.id, billType: 'purchase', isArchived: false },
           select: {
             id: true,
             grandTotal: true,
@@ -166,7 +166,7 @@ async function getDistributorLedger(distributorId) {
 
   const [bills, payments] = await Promise.all([
     prisma.bill.findMany({
-      where: { distributorId, billType: 'purchase' },
+      where: { distributorId, billType: 'purchase', isArchived: false },
       include: {
         allocations: {
           where: { payment: { isArchived: false } },
@@ -226,7 +226,12 @@ async function getDistributorLedger(distributorId) {
     running = round2(running + (bill.grandTotal || 0));
     ledgerRows.push({
       date: bill.invoiceDate || bill.createdAt,
-      particulars: `Invoice ${bill.invoiceNumber || bill.id.slice(-6)}`,
+      particulars: bill.isNonGst
+        ? `Bina GST bill ${bill.invoiceNumber || bill.id.slice(-6)}`
+        : `Invoice ${bill.invoiceNumber || bill.id.slice(-6)}`,
+      // UI shows a "Bina GST" tag on these rows
+      isNonGst: !!bill.isNonGst,
+      tag: bill.isNonGst ? 'Bina GST' : null,
       debit: bill.grandTotal || 0,
       credit: 0,
       runningBalance: running,
@@ -325,7 +330,7 @@ async function getAllocationTargets(distributorId, opts = {}) {
       select: { paymentId: true, allocatedAmount: true },
     }),
     prisma.bill.findMany({
-      where: { distributorId, billType: 'purchase', status: { not: 'draft' } },
+      where: { distributorId, billType: 'purchase', status: { not: 'draft' }, isArchived: false },
       include: {
         allocations: {
           where: { payment: { isArchived: false } },
@@ -372,6 +377,7 @@ async function getAllocationTargets(distributorId, opts = {}) {
       billId: bill.id,
       label: bill.invoiceNumber || `Invoice (${bill.id.slice(-6)})`,
       invoiceNumber: bill.invoiceNumber,
+      isNonGst: !!bill.isNonGst,
       invoiceDate: bill.invoiceDate,
       dueDate: bill.dueDate,
       createdAt: bill.createdAt,
@@ -809,7 +815,7 @@ async function getBillBalance(billId) {
 async function buildOnAccountPrompt(billId) {
   const bill = await getBillBalance(billId);
   if (!bill || bill.billType !== 'purchase' || !bill.distributorId) return null;
-  if (bill.status === 'needs_details' || bill.status === 'draft') return null;
+  if (bill.status === 'needs_details' || bill.status === 'draft' || bill.isArchived) return null;
   if (bill.balance <= 0.005) return null;
 
   const available = await getOnAccountBalance(bill.distributorId);
@@ -836,6 +842,7 @@ async function buildOnAccountPrompt(billId) {
 async function applyOnAccountToBill(billId, { amount } = {}) {
   const bill = await getBillBalance(billId);
   if (!bill) throw new Error('Bill not found');
+  if (bill.isArchived) throw fail(409, 'BILL_ARCHIVED', 'Bill archive me hai');
   if (!bill.distributorId) throw new Error('Bill has no distributor');
   if (bill.balance <= 0.005) throw fail(400, 'BILL_ALREADY_PAID', 'Bill is already paid');
 

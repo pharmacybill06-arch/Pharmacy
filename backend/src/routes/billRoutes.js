@@ -3,6 +3,21 @@ const router = express.Router();
 const { protectRouter } = require('../middleware/auth');
 protectRouter(router);
 const billController = require('../controllers/billController');
+const nonGstBillController = require('../controllers/nonGstBillController');
+const nonGstPhotoUpload = require('../config/nonGstPhotoUpload');
+
+// ========== BINA GST BILL (amount only, no items/stock) ==========
+// Registered before '/:billId' so "non-gst" is never read as a bill id.
+router.get('/non-gst/reasons', nonGstBillController.reasons);
+router.post('/user/:userId/non-gst', nonGstBillController.create);
+router.patch('/non-gst/:billId', nonGstBillController.update);
+router.post('/non-gst/:billId/archive', nonGstBillController.archive);
+router.post('/non-gst/:billId/unarchive', nonGstBillController.unarchive);
+router.post(
+  '/user/:userId/non-gst/:billId/photo',
+  (req, res, next) => nonGstPhotoUpload.single('photo')(req, res, (err) => (err ? res.status(400).json({ error: err.message }) : next())),
+  nonGstBillController.photo
+);
 
 // Save parsed bill data from frontend (frontend does OCR + parsing)
 router.post('/:userId/save', billController.uploadBill);

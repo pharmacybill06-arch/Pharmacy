@@ -278,7 +278,7 @@ exports.getUserBills = async (req, res) => {
 
     // Get all bills for the user with normalized fields (exclude drafts)
     const bills = await prisma.bill.findMany({
-      where: { userId, status: { not: 'draft' }, ...searchFilter },
+      where: { userId, status: { not: 'draft' }, isArchived: false, ...searchFilter },
       include: {
         distributor: {
           select: {
@@ -319,7 +319,7 @@ exports.getUserBills = async (req, res) => {
     if (rawSearch && normalize(rawSearch)) {
       const needle = normalize(rawSearch);
       const extra = await prisma.bill.findMany({
-        where: { userId, status: { not: 'draft' }, invoiceNumber: { not: null } },
+        where: { userId, status: { not: 'draft' }, isArchived: false, invoiceNumber: { not: null } },
         select: { id: true, invoiceNumber: true },
       });
       const alsoMatching = new Set(
@@ -570,6 +570,10 @@ exports.deleteBill = async (req, res) => {
       include: { items: true },
     });
 
+    // Bina GST bills are archive-only (POST /api/bills/non-gst/:billId/archive).
+    if (bill && bill.isNonGst) {
+      return res.status(409).json({ error: 'Bina GST bill delete nahi hota, archive karein', code: 'ARCHIVE_ONLY' });
+    }
     if (!bill) {
       return res.status(404).json({ error: 'Bill not found' });
     }
