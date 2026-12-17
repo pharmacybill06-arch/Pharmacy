@@ -42,6 +42,9 @@ export default function ExploreScreen() {
   const [rawOcrText, setRawOcrText] = useState('');
   const [ocrEngine, setOcrEngine] = useState('vision-ai');
   const [photoUri, setPhotoUri] = useState('');
+  // Server path of the stored bill photo (/uploads/bills/...), returned by parse-image.
+  // Saved on the bill instead of the phone-only file:// URI so the photo survives.
+  const [storedPhotoPath, setStoredPhotoPath] = useState('');
   const [cameraActive, setCameraActive] = useState(false);
   const [capturedPhotos, setCapturedPhotos] = useState([]); // Multiple camera photos
   const [parsedFileData, setParsedFileData] = useState(null); // For CSV/Excel pre-parsed data
@@ -297,6 +300,7 @@ export default function ExploreScreen() {
       const results = [];
       let combinedOcrText = '';
       let lastEngine = 'vision-ai';
+      setStoredPhotoPath('');
 
       for (let i = 0; i < assets.length; i++) {
         setScanProgress({ current: i + 1, total: assets.length });
@@ -309,6 +313,7 @@ export default function ExploreScreen() {
         try {
           const result = await billApi.parseBillImage(prepared.uri, prepared.mimeType || 'image/jpeg');
           if (result?.success && result?.data) {
+            if (results.length === 0) setStoredPhotoPath(result.photoPath || '');
             results.push(result.data);
             combinedOcrText += (result.ocrText || '') + '\n';
             lastEngine = result.method || 'vision-ai';
@@ -406,12 +411,14 @@ export default function ExploreScreen() {
   const processImage = async (imageUri, mimeType = 'image/jpeg') => {
     setScanning(true);
     setPhotoUri(imageUri);
+    setStoredPhotoPath('');
     
     try {
       console.log('[BillScan] Sending image to backend Vision parser:', imageUri);
       const result = await billApi.parseBillImage(imageUri, mimeType);
 
       if (result?.success && result?.data) {
+        setStoredPhotoPath(result.photoPath || '');
         // ── LOG: raw OCR text ──
         console.log(`\n========== [BillScan] RAW OCR TEXT ==========`);
         console.log(result.ocrText || '(no OCR text returned)');
@@ -464,6 +471,7 @@ export default function ExploreScreen() {
     setCurrentScreen('upload');
     setRawOcrText('');
     setPhotoUri('');
+    setStoredPhotoPath('');
     setOcrEngine('vision-ai');
     setParsedFileData(null);
     setFileOcrText('');
@@ -489,7 +497,7 @@ export default function ExploreScreen() {
         user.id,
         formData,
         rawOcrText,
-        photoUri,
+        storedPhotoPath || photoUri,
         ocrEngine,
         { confirmOldDate }
       );
@@ -536,6 +544,7 @@ export default function ExploreScreen() {
     setCurrentScreen('upload');
     setRawOcrText('');
     setPhotoUri('');
+    setStoredPhotoPath('');
     setOcrEngine('vision-ai');
     setCameraActive(false);
     setParsedFileData(null);
@@ -559,7 +568,7 @@ export default function ExploreScreen() {
         user.id,
         formData,
         rawOcrText,
-        photoUri,
+        storedPhotoPath || photoUri,
         ocrEngine
       );
       
@@ -570,6 +579,7 @@ export default function ExploreScreen() {
         setCurrentScreen('upload');
         setRawOcrText('');
         setPhotoUri('');
+        setStoredPhotoPath('');
         setOcrEngine('vision-ai');
         setParsedFileData(null);
         setFileOcrText('');

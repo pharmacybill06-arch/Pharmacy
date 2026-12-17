@@ -16,13 +16,17 @@ datasource db {
 
 // User model: Stores pharmacy app users (patients, staff)
 model User {
-  id            String  @id @default(cuid())
-  email         String? @unique
+  id            String    @id @default(cuid())
+  email         String?   @unique
   name          String?
-  phone         String  @unique
+  phone         String    @unique
   shopName      String? // User's shop/pharmacy name (used to filter from OCR)
   expoPushToken String? // Expo push token for this device, used for refill-reminder alerts
-  tokenVersion  Int     @default(0) // bump to sign the shop out of every device (JWT "v" claim)
+  tokenVersion  Int       @default(0) // bump to sign the shop out of every device (JWT "v" claim)
+  // Archive, never delete: DELETE /api/users/:userId only flips this. Login and every
+  // API call are refused for an archived shop; all its data stays in the database.
+  isArchived    Boolean   @default(false)
+  archivedAt    DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -825,4 +829,22 @@ model MonthlyReport {
 
   @@unique([userId, month])
   @@index([userId, generatedAt])
+}
+
+// ArchivedRecord: what DELETE on a bill / bill item / sale invoice now does. The full row
+// (with its items, payment allocations and edit history) is copied here as JSON first,
+// then taken out of the live tables, so it can never leak into stock, ledger or exports,
+// yet nothing is ever lost. Insert-only: no route updates or deletes this table.
+// No relation to User on purpose: nothing can cascade-delete an archive.
+model ArchivedRecord {
+  id         String   @id @default(cuid())
+  userId     String
+  entityType String // bill | bill_item | sale_invoice
+  entityId   String // id the row had while it was live
+  data       Json // full snapshot, enough to restore the row
+  reason     String? // e.g. "user_delete"
+  archivedAt DateTime @default(now())
+
+  @@index([userId, entityType])
+  @@index([entityId])
 }

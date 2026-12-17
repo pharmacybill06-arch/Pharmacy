@@ -1,26 +1,9 @@
 const multer = require('multer');
-const path = require('path');
-const fs = require('fs');
 
-// Ensure uploads directory exists
-const uploadsDir = path.join(__dirname, '../../uploads/bills');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-}
-
-// Configure storage
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, uploadsDir);
-  },
-  filename: (req, file, cb) => {
-    // Create unique filename: timestamp-userid-originalname
-    const userId = req.userId || 'anonymous';
-    const timestamp = Date.now();
-    const originalName = file.originalname;
-    cb(null, `${timestamp}-${userId}-${originalName}`);
-  }
-});
+// Bill scans are kept in memory: the AI reader gets the bytes directly, and the photo
+// is then saved to permanent storage (services/storageService) — never to Render's disk,
+// which is wiped on every deploy.
+const storage = multer.memoryStorage();
 
 // File filter for bill uploads (images, PDF, CSV, Excel)
 const fileFilter = (req, file, cb) => {

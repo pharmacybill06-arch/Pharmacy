@@ -1,23 +1,9 @@
 const multer = require('multer');
-const path = require('path');
-const fs = require('fs');
 
-// Ledger payment attachments: UPI screenshots, photographed receipts/cheques/credit notes
-const uploadsDir = path.join(__dirname, '../../uploads/payments');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-}
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, uploadsDir);
-  },
-  filename: (req, file, cb) => {
-    const userId = req.params.userId || 'anonymous';
-    const timestamp = Date.now();
-    cb(null, `${timestamp}-${userId}-${file.originalname}`);
-  },
-});
+// Ledger payment attachments: UPI screenshots, photographed receipts/cheques/credit notes.
+// Held in memory, then saved by storageService.saveUpload('payments', ...) to permanent
+// storage (R2/S3). Nothing is written to Render's disk.
+const storage = multer.memoryStorage();
 
 const fileFilter = (req, file, cb) => {
   const allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];

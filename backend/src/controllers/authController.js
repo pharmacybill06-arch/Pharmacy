@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const prisma = require('../models/prisma');
-const { signToken, clearUserCache } = require('../middleware/auth');
+const { signToken, clearUserCache, ARCHIVED_MESSAGE } = require('../middleware/auth');
 const { sendOtpSms, exposeDevOtp } = require('../services/smsService');
 const { hit } = require('../middleware/rateLimit');
 
@@ -212,6 +212,11 @@ exports.verifyOtp = async (req, res) => {
     let user = await withRetry(() => prisma.user.findUnique({
       where: { phone }
     }));
+
+    // Archived shops keep all their data but cannot log back in (no silent restore).
+    if (user && user.isArchived) {
+      return res.status(403).json({ success: false, error: ARCHIVED_MESSAGE, code: 'ACCOUNT_ARCHIVED' });
+    }
 
     const isNewUser = !user;
 

@@ -1,7 +1,6 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const fs = require('fs');
 const { requireAuth, scopeRequest } = require('./middleware/auth');
 const requireCronSecret = require('./middleware/cronSecret');
 
@@ -33,22 +32,31 @@ app.use(cors({
 
 // Uploaded files (bill photos, payment screenshots) need a login, and a file is only
 // served to the shop whose userId is in its name (`<ts>-<userId>-<name>`). <img>/<a> can't
-// send headers, so ?token= is accepted here (and only here).
-const UPLOADS_DIR = path.join(__dirname, '../uploads');
+// send headers, so ?token= is accepted here (and only here). Files come from object
+// storage (R2/S3) when configured, else (or for not-yet-migrated files) local disk.
+const storageService = require('./services/storageService');
 app.get('/uploads/:folder/:file', (req, res, next) => {
   req.allowQueryToken = true;
   next();
-}, requireAuth, (req, res) => {
+}, requireAuth, async (req, res, next) => {
   const { folder, file } = req.params;
-  if (!['bills', 'payments'].includes(folder) || file.includes('..') || file.includes('/')) {
+  if (!storageService.FOLDERS.includes(folder) || file.includes('..') || file.includes('/')) {
     return res.status(404).json({ error: 'Not found' });
   }
   const owner = file.split('-')[1];
   if (!req.authLegacy && owner !== req.userId) return res.status(404).json({ error: 'Not found' });
-  const full = path.join(UPLOADS_DIR, folder, file);
-  if (!fs.existsSync(full)) return res.status(404).json({ error: 'Not found' });
-  res.set('Cache-Control', 'private, max-age=3600');
-  return res.sendFile(full);
+  try {
+    const found = await storageService.get(`${folder}/${file}`);
+    if (!found) return res.status(404).json({ error: 'Not found' });
+    res.set('Cache-Control', 'private, max-age=3600');
+    if (found.localPath) return res.sendFile(found.localPath);
+    res.type(found.contentType || path.extname(file) || 'application/octet-stream');
+    if (found.contentLength) res.set('Content-Length', String(found.contentLength));
+    found.stream.on('error', next);
+    return found.stream.pipe(res);
+  } catch (err) {
+    return next(err);
+  }
 });
 
 // Health check endpoint

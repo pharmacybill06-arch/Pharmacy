@@ -1,4 +1,5 @@
 const prisma = require('../models/prisma');
+const { clearUserCache } = require('../middleware/auth');
 
 // Create a new user
 exports.createUser = async (req, res) => {
@@ -174,12 +175,13 @@ exports.savePushToken = async (req, res) => {
   }
 };
 
-// Delete user (cascade delete bills and bill items)
+// DELETE /api/users/:userId — archives the shop, never deletes it. Every bill, payment
+// and product stays in the database. The shop is signed out of every device, push alerts
+// stop, and login is refused until someone un-archives it in the database.
 exports.deleteUser = async (req, res) => {
   try {
     const { userId } = req.params;
 
-    // Check if user exists
     const user = await prisma.user.findUnique({
       where: { id: userId }
     });
@@ -188,16 +190,23 @@ exports.deleteUser = async (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    // Delete user (bills and bill items cascade)
-    await prisma.user.delete({
-      where: { id: userId }
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        isArchived: true,
+        archivedAt: new Date(),
+        tokenVersion: { increment: 1 },
+        expoPushToken: null,
+      },
     });
+    clearUserCache(userId);
 
     res.json({
-      message: 'User deleted successfully'
+      message: 'Account archived successfully',
+      archived: true,
     });
   } catch (error) {
-    console.error('Error deleting user:', error.message);
+    console.error('Error archiving user:', error.message);
     res.status(500).json({ error: 'Failed to delete user' });
   }
 };

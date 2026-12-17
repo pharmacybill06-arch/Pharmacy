@@ -1,4 +1,5 @@
 const prisma = require('../models/prisma');
+const archiveService = require('../services/archiveService');
 
 /**
  * Invoice Controller (Customer Invoices)
@@ -489,21 +490,18 @@ exports.deleteInvoice = async (req, res) => {
         }
       }
 
-      // Delete invoice and items (cascade)
-      const deletedInvoice = await tx.bill.delete({
-        where: { id: invoiceId },
-        include: {
-          items: true
-        }
-      });
+      // Archive, never delete: full copy goes to ArchivedRecord, then the live row
+      // (and its items, by cascade) leaves the books.
+      await archiveService.archiveBill(tx, { billId: invoiceId, entityType: 'sale_invoice', reason: 'user_delete' });
 
-      return deletedInvoice;
+      return invoice;
     });
 
     console.log('[INVOICE] ✓ Invoice deleted and stock refunded:', invoiceId);
 
     res.json({
-      message: 'Invoice deleted and stock refunded successfully',
+      message: 'Invoice archived and stock refunded successfully',
+      archived: true,
       invoice: result
     });
 

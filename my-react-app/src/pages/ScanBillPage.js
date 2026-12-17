@@ -72,12 +72,16 @@ export default function ScanBillPage() {
     if (!files.length) return;
     setImporting(`Reading page 1 of ${files.length}…`);
     const results = [];
+    let photoPath = '';
     for (let i = 0; i < files.length; i++) {
       setImporting(`Reading page ${i + 1} of ${files.length}…`);
       try {
         const res = await aiApi.parseImage(await compressImage(files[i]), '');
         const data = res.data || res.parsedData;
-        if (data) results.push(data);
+        if (data) {
+          if (!results.length) photoPath = res.photoPath || '';
+          results.push(data);
+        }
       } catch (err) {
         console.warn(`[ScanBill] Page ${i + 1} failed:`, err.message);
       }
@@ -93,7 +97,7 @@ export default function ScanBillPage() {
       merged.items = results.flatMap((r) => r.items || []).map((item, idx) => ({ ...item, sn: idx + 1 }));
       toast.success(`Scanned ${results.length} pages — ${merged.items.length} items found`);
     }
-    navigate('/bill-form', { state: { parsedData: merged, ocrText: '' } });
+    navigate('/bill-form', { state: { parsedData: merged, ocrText: '', photoPath } });
   };
 
   const importPdf = async (file) => {
@@ -101,7 +105,7 @@ export default function ScanBillPage() {
     setImporting('Reading PDF…');
     try {
       const res = await aiApi.parseImage(file, '');
-      navigate('/bill-form', { state: { parsedData: res.data || res.parsedData || null, ocrText: res.ocrText || '' } });
+      navigate('/bill-form', { state: { parsedData: res.data || res.parsedData || null, ocrText: res.ocrText || '', photoPath: res.photoPath || '' } });
     } catch (err) {
       toast.error(err.message || 'Failed to read the PDF. You can still enter it manually.');
       navigate('/bill-form', { state: { parsedData: null, ocrText: '' } });
@@ -240,6 +244,7 @@ export default function ScanBillPage() {
           parsedData: parsed,
           ocrText: ocrText || '',
           imageFile: selectedFile,
+          photoPath: result.photoPath || '',
         },
       });
     } catch (err) {
@@ -285,6 +290,7 @@ export default function ScanBillPage() {
           parsedData: parsed,
           ocrText,
           imageFile: selectedFile,
+          photoPath: result.photoPath || '',
         },
       });
     } catch (err) {

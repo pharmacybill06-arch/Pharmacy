@@ -13,6 +13,7 @@ const {
   assignTokensToColumns
 } = require('../utils/ocrNormalizer');
 const fs = require('fs');
+const storageService = require('../services/storageService');
 const Groq = require('groq-sdk');
 const MAX_CONTROLLER_LOG_CHARS = Number(process.env.AI_CONTROLLER_LOG_MAX_CHARS || 12000);
 
@@ -208,16 +209,13 @@ exports.parseImage = async (req, res) => {
 
     if (req.file) {
       // Multipart upload
-      const filePath = req.file.path;
-      const fileBuffer = fs.readFileSync(filePath);
+      const fileBuffer = req.file.buffer;
       sourceBuffer = fileBuffer;
       ocrSourceBuffer = fileBuffer;
       base64Image = fileBuffer.toString('base64');
       mimeType = req.file.mimetype;
       ocrTextHint = req.body.ocrText || '';
       if (ocrTextHint) logOcrHint('Client-provided', ocrTextHint);
-      // Clean up uploaded file
-      try { fs.unlinkSync(filePath); } catch (e) { /* ignore */ }
     } else if (req.body.imageBase64) {
       // Base64 in JSON body
       base64Image = req.body.imageBase64;
@@ -338,6 +336,18 @@ exports.parseImage = async (req, res) => {
         itemsNeedingReview: (parsedData.items || []).filter(it => it.needsReview).length,
       },
     };
+    // Keep the bill photo permanently (R2/S3). The app sends this path back as imageUri
+    // when it saves the bill, so the photo is on the bill on every device, forever.
+    // A storage failure must not lose the parse: the bill can still be saved without it.
+    try {
+      const fileForStore = req.file
+        ? req.file
+        : { buffer: originalBuffer, originalname: `bill.${(originalMimeType.split('/')[1] || 'jpg').replace('jpeg', 'jpg')}`, mimetype: originalMimeType };
+      responseBody.photoPath = await storageService.saveUpload('bills', req.userId, fileForStore);
+    } catch (storeErr) {
+      console.warn('[AIController] Could not store bill photo (non-fatal):', storeErr.message);
+      responseBody.photoPath = null;
+    }
     const terminalLabel = methodUsed === 'nanonets' ? 'NANONETS' : methodUsed === 'vision' ? 'VISION OCR + AI' : 'OCR + AI (FALLBACK)';
     logTerminalResponse(terminalLabel, responseBody);
     res.json(responseBody);
@@ -359,10 +369,8 @@ exports.ocrImage = async (req, res) => {
     let imageBuffer, mimeType;
 
     if (req.file) {
-      const filePath = req.file.path;
-      imageBuffer = fs.readFileSync(filePath);
+      imageBuffer = req.file.buffer;
       mimeType = req.file.mimetype;
-      try { fs.unlinkSync(filePath); } catch (e) { /* ignore */ }
     } else if (req.body.imageBase64) {
       imageBuffer = req.body.imageBase64; // already base64
       mimeType = req.body.mimeType || 'image/jpeg';
