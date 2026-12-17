@@ -17,7 +17,8 @@ export default function BillFormPage() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const { parsedData, ocrText, draftId, imageFile } = location.state || {};
+  // photoPath: the bill photo stored on the server by parse-image (/uploads/bills/...)
+  const { parsedData, ocrText, draftId, imageFile, photoPath } = location.state || {};
   // Keep the bill photo next to the invoice fields while the user fills them in
   const [imageUrl, setImageUrl] = useState(null);
   useEffect(() => {
@@ -323,7 +324,7 @@ export default function BillFormPage() {
         items: items.filter((item) => item.name.trim()),
         billType: 'purchase',
       };
-      await billApi.saveDraft(user.id, draftData, ocrText || '', '');
+      await billApi.saveDraft(user.id, draftData, ocrText || '', photoPath || '');
       if (draftId) await billApi.deleteBill(draftId).catch(() => {}); // the new draft replaces it
       toast.success('Saved as draft');
       navigate('/drafts');
@@ -385,7 +386,7 @@ export default function BillFormPage() {
         billType: 'purchase',
       };
 
-      const res = await billApi.saveBill(user.id, saveData, ocrText || '', '', { confirmOldDate });
+      const res = await billApi.saveBill(user.id, saveData, ocrText || '', photoPath || '', { confirmOldDate });
 
       // If editing a draft, delete the draft after successful save
       if (draftId) {

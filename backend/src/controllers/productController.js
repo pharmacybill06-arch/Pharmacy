@@ -364,21 +364,16 @@ exports.updateProduct = async (req, res) => {
 exports.deleteProduct = async (req, res) => {
   try {
     const { userId, productId } = req.params;
-    const { permanent = 'false' } = req.query;
-    
-    console.log(`[PRODUCT] Deleting product: ${productId} (permanent: ${permanent})`);
-    
-    let product;
-    if (permanent === 'true') {
-      product = await productService.hardDeleteProduct(productId, userId);
-    } else {
-      product = await productService.deleteProduct(productId, userId);
-    }
-    
+    // Archive only. The old ?permanent=true hard delete is gone: a product is never
+    // removed from the database, only marked inactive.
+    console.log(`[PRODUCT] Archiving product: ${productId}`);
+    const product = await productService.deleteProduct(productId, userId);
+
     console.log(`[PRODUCT] ✓ Product deleted: ${product.id}`);
     
     res.json({
-      message: permanent === 'true' ? 'Product permanently deleted' : 'Product deleted successfully',
+      message: 'Product archived successfully',
+      archived: true,
       product
     });
     

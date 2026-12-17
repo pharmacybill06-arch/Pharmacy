@@ -321,15 +321,6 @@ async function updatePayment(paymentId, updateData) {
 }
 
 /**
- * Delete a payment
- */
-async function deletePayment(paymentId) {
-  return prisma.payment.delete({
-    where: { id: paymentId },
-  });
-}
-
-/**
  * Try to auto-match a payee name with existing distributor
  */
 async function matchDistributor(userId, payeeName) {
@@ -366,6 +357,5 @@ module.exports = {
   getDistributorPayments,
   getPaymentStats,
   updatePayment,
-  deletePayment,
   matchDistributor,
 };

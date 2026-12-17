@@ -10,7 +10,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: OPENAI_VISION_MODEL
-        value: gpt-4o
+        value: gpt-4.1-mini
       - key: OPENAI_TEXT_MODEL
         value: gpt-4o-mini
       # Set these in Render dashboard → Environment:
@@ -21,6 +21,9 @@ services:
       # SMS_PROVIDER  → msg91 (+ MSG91_AUTH_KEY, MSG91_OTP_TEMPLATE_ID) or twilio (+ TWILIO_*)
       # CORS_ORIGINS  → web app URL(s), comma-separated
       # AUTH_MODE     → leave unset (enforce); 'transition' only while old APKs are in use
+      # STORAGE_BUCKET, STORAGE_ENDPOINT, STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY
+      #               → Cloudflare R2 bucket for bill photos + payment proofs (Render disk is
+      #                 wiped on deploy). STORAGE_REGION defaults to 'auto'.
       # CRON_SECRET   → random string; an external scheduler sends it as x-cron-secret to POST /api/reports/run-due
       - key: PORT
         value: 5000

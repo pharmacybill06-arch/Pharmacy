@@ -8,6 +8,7 @@ const { PACK_LABELS, BASE_UNITS } = require('../utils/unitInference');
 const { parseInvoiceDate } = require('../utils/dateUtils');
 const { findDuplicateBill } = require('../services/billDuplicateService');
 const batchService = require('../services/batchService');
+const archiveService = require('../services/archiveService');
 const billDetailsService = require('../services/billDetailsService');
 const ledgerService = require('../services/ledgerService');
 
@@ -555,11 +556,13 @@ exports.getBillDeleteImpact = async (req, res) => {
 };
 
 /**
- * DELETE /api/bills/:billId
+ * DELETE /api/bills/:billId  — archives, never deletes.
  *
- * Deleting a purchase bill also takes its goods back out of batch stock. Without that,
+ * Archiving a purchase bill also takes its goods back out of batch stock. Without that,
  * removing a wrongly-entered bill left phantom inventory behind permanently — the batch
  * quantities it added stayed on the shelf with nothing to account for them.
+ * The whole bill (items, allocations, edit history) is copied to ArchivedRecord before it
+ * leaves the live tables, and its photo is kept.
  */
 exports.deleteBill = async (req, res) => {
   try {
@@ -578,36 +581,25 @@ exports.deleteBill = async (req, res) => {
       return res.status(404).json({ error: 'Bill not found' });
     }
 
-    // Reverse stock and remove the bill atomically — a half-done delete would leave
-    // stock reversed for a bill that still exists, or vice versa.
+    // Reverse stock and archive the bill atomically — a half-done archive would leave
+    // stock reversed for a bill that is still live, or vice versa.
     const stockResult = await prisma.$transaction(async (tx) => {
       const reversal = bill.billType === 'purchase'
         ? await batchService.reverseBatchesFromBillItems(tx, bill.items)
         : { adjusted: 0, archived: 0, warnings: [], productIds: [] };
 
-      // Bill items cascade with the bill.
-      await tx.bill.delete({ where: { id: billId } });
+      await archiveService.archiveBill(tx, { billId, reason: 'user_delete' });
       return reversal;
     });
 
-    // Only once the row is gone — an orphaned file is recoverable, a deleted file
-    // belonging to a bill that failed to delete is not.
-    if (bill.filePath && bill.filePath.startsWith('/uploads/')) {
-      const filePath = path.join(__dirname, '../../', bill.filePath);
-      try {
-        if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
-      } catch (fileErr) {
-        console.warn('[DELETE_BILL] Could not remove file (non-fatal):', fileErr.message);
-      }
-    }
-
     console.log(
-      `[DELETE_BILL] Deleted ${billId} (invoice ${bill.invoiceNumber || 'n/a'}) — ` +
+      `[DELETE_BILL] Archived ${billId} (invoice ${bill.invoiceNumber || 'n/a'}) — ` +
       `${stockResult.adjusted} batch(es) adjusted, ${stockResult.archived} archived`
     );
 
     res.json({
-      message: 'Bill deleted successfully',
+      message: 'Bill archived successfully',
+      archived: true,
       stock: {
         batchesAdjusted: stockResult.adjusted,
         batchesArchived: stockResult.archived,
@@ -935,30 +927,22 @@ exports.convertDraft = async (req, res) => {
   }
 };
 
-// Delete bill item
+// Delete bill item — archives the line (copy in ArchivedRecord), never hard-deletes.
 exports.deleteBillItem = async (req, res) => {
   try {
     const { itemId } = req.params;
 
-    // Check if item exists
-    const item = await prisma.billItem.findUnique({
-      where: { id: itemId }
-    });
-
-    if (!item) {
+    const record = await prisma.$transaction((tx) => archiveService.archiveBillItem(tx, { itemId }));
+    if (!record) {
       return res.status(404).json({ error: 'Bill item not found' });
     }
 
-    // Delete item
-    await prisma.billItem.delete({
-      where: { id: itemId }
-    });
-
     res.json({
-      message: 'Bill item deleted successfully'
+      message: 'Bill item archived successfully',
+      archived: true,
     });
   } catch (error) {
-    console.error('Error deleting bill item:', error.message);
+    console.error('Error archiving bill item:', error.message);
     res.status(500).json({ error: 'Failed to delete bill item' });
   }
 };

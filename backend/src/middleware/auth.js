@@ -62,7 +62,7 @@ const USER_CACHE_MS = 60 * 1000;
 async function loadUser(id) {
   const hit = userCache.get(id);
   if (hit && hit.at > Date.now() - USER_CACHE_MS) return hit.user;
-  const user = await prisma.user.findUnique({ where: { id }, select: { id: true, tokenVersion: true } });
+  const user = await prisma.user.findUnique({ where: { id }, select: { id: true, tokenVersion: true, isArchived: true } });
   userCache.set(id, { user, at: Date.now() });
   return user;
 }
@@ -71,6 +71,8 @@ function clearUserCache(id) {
   if (id) userCache.delete(id);
   else userCache.clear();
 }
+
+const ARCHIVED_MESSAGE = 'Ye account band (archive) kiya ja chuka hai. Wapas chalu karne ke liye support se baat karein.';
 
 function unauthorized(res, message = 'Login required', code = 'AUTH_REQUIRED') {
   return res.status(401).json({ success: false, error: message, code });
@@ -95,6 +97,9 @@ async function requireAuth(req, res, next) {
     const user = await loadUser(payload.sub);
     if (!user || (user.tokenVersion || 0) !== (payload.v || 0)) {
       return unauthorized(res, 'Session expired. Please login again.', 'AUTH_INVALID');
+    }
+    if (user.isArchived) {
+      return unauthorized(res, ARCHIVED_MESSAGE, 'ACCOUNT_ARCHIVED');
     }
     req.user = user;
     req.userId = user.id;
@@ -202,6 +207,7 @@ module.exports = {
   scopeRequest,
   protectRouter,
   clearUserCache,
+  ARCHIVED_MESSAGE,
   authMode,
   getSecret,
   isProduction,

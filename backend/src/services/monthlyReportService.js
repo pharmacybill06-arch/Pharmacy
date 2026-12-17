@@ -320,7 +320,7 @@ async function runDueReports({ now = clock.now(), source = 'cron' } = {}) {
   const dueAt = dueInstantFor(month);
 
   const users = await prisma.user.findMany({
-    where: { createdAt: { lt: dueAt }, monthlyReports: { none: { month } } },
+    where: { createdAt: { lt: dueAt }, isArchived: false, monthlyReports: { none: { month } } },
     select: { id: true },
   });
 

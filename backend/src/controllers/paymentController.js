@@ -1,4 +1,5 @@
 const paymentService = require('../services/paymentService');
+const ledgerService = require('../services/ledgerService');
 
 /**
  * Payment Controller
@@ -141,13 +142,21 @@ exports.deletePayment = async (req, res) => {
   try {
     const { paymentId } = req.params;
 
-    await paymentService.deletePayment(paymentId);
+    // Archive, never delete: same as the ledger's archive (allocations freed, row kept,
+    // restorable from Archived payments).
+    const payment = await ledgerService.archivePayment(paymentId);
 
     res.json({
-      message: 'Payment deleted successfully',
+      message: 'Payment archived successfully',
+      archived: true,
+      payment,
     });
   } catch (error) {
-    console.error('Error deleting payment:', error.message);
+    if (error.message === 'Payment not found') return res.status(404).json({ error: 'Payment not found' });
+    if (error.status) {
+      return res.status(error.status).json({ error: error.message, code: error.code });
+    }
+    console.error('Error archiving payment:', error.message);
     res.status(500).json({ error: 'Failed to delete payment' });
   }
 };

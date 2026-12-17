@@ -1,5 +1,6 @@
 const ledgerService = require('../services/ledgerService');
 const paymentScreenshotService = require('../services/paymentScreenshotService');
+const storageService = require('../services/storageService');
 
 /**
  * Ledger Controller
@@ -222,7 +223,7 @@ exports.uploadAttachment = async (req, res) => {
     if (!req.file) {
       return res.status(400).json({ error: 'No file uploaded' });
     }
-    const attachmentPath = `/uploads/payments/${req.file.filename}`;
+    const attachmentPath = await storageService.saveUpload('payments', req.params.userId || req.userId, req.file);
     res.status(201).json({ message: 'Attachment uploaded successfully', attachmentPath });
   } catch (error) {
     handleServiceError(res, error, 'Failed to upload attachment');

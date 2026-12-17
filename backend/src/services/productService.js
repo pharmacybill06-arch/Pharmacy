@@ -358,36 +358,6 @@ async function deleteProduct(productId, userId) {
   return product;
 }
 
-/**
- * Hard delete a product (permanent)
- * @param {string} productId - Product ID
- * @param {string} userId - User ID (for authorization)
- * @returns {Promise<Object>} Deleted product
- */
-async function hardDeleteProduct(productId, userId) {
-  // Verify ownership
-  const existing = await prisma.product.findFirst({
-    where: { id: productId, userId }
-  });
-  
-  if (!existing) {
-    throw new Error('Product not found');
-  }
-  
-  // First, unlink all bill items
-  await prisma.billItem.updateMany({
-    where: { productId },
-    data: { productId: null, isProductMatched: false }
-  });
-  
-  // Then delete the product
-  const product = await prisma.product.delete({
-    where: { id: productId }
-  });
-  
-  return product;
-}
-
 // ============================================
 // SEARCH AND AUTOCOMPLETE
 // ============================================
@@ -722,7 +692,6 @@ module.exports = {
   getProductById,
   updateProduct,
   deleteProduct,
-  hardDeleteProduct,
   
   // Search
   searchProducts,
