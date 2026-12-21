@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "pharmacy-bill-app",
+    "name": "Setu Pharma",
     "slug": "pharmacy-bill-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -24,7 +24,12 @@
       ],
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO"
-      ]
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      }
     },
     "web": {
       "bundler": "metro",
@@ -33,6 +38,15 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 220,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFFFFF"
+        }
+      ],
       [
         "expo-share-intent",
         {
@@ -60,8 +74,8 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/images/icon.png",
-          "color": "#4F46E5"
+          "icon": "./assets/images/android-icon-monochrome.png",
+          "color": "#0D2F66"
         }
       ],
       [
