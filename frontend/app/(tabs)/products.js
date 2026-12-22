@@ -1,8 +1,9 @@
-import React, { useState, useCallback } from 'react';
-import { useRouter } from 'expo-router';
+import React, { useState, useCallback, useEffect } from 'react';
+import { useNavigation, useRouter } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import ProductsListScreen from '@/components/screens/ProductsListScreen';
 import ProductFormScreen from '@/components/screens/ProductFormScreen';
+import { useHardwareBack, useHideTabBar } from '@/components/navigation/tabBar';
 import ScreenTransition, { useTransitionDirection } from '@/components/ui/ScreenTransition';
 
 /**
@@ -11,21 +12,33 @@ import ScreenTransition, { useTransitionDirection } from '@/components/ui/Screen
  */
 export default function ProductsScreen() {
   const router = useRouter();
+  const navigation = useNavigation();
   const { user } = useAuth();
   const [currentView, setCurrentView] = useState('list'); // 'list' | 'form'
   const [selectedProduct, setSelectedProduct] = useState(null);
 
   const userId = user?.id;
 
-  // Navigate back to main screen
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  // The tab stays mounted, so stock changed by a sale or a bill needs a fresh fetch
+  // when the user comes back from another tab.
+  useEffect(
+    () =>
+      navigation.addListener('tabPress', () => {
+        if (!navigation.isFocused()) setRefreshKey((k) => k + 1);
+      }),
+    [navigation]
+  );
+
+  // Close the form, back to the list
   const handleBack = useCallback(() => {
-    if (currentView === 'form') {
-      setCurrentView('list');
-      setSelectedProduct(null);
-    } else {
-      router.back();
-    }
-  }, [currentView, router]);
+    setCurrentView('list');
+    setSelectedProduct(null);
+  }, []);
+
+  useHideTabBar(currentView === 'form');
+  useHardwareBack(currentView === 'form' ? handleBack : null);
 
   // Open product form for editing
   const handleProductPress = useCallback((product) => {
@@ -71,7 +84,7 @@ export default function ProductsScreen() {
     <ScreenTransition key="list" direction={transition}>
       <ProductsListScreen
         userId={userId}
-        onBack={handleBack}
+        refreshKey={refreshKey}
         onProductPress={handleProductPress}
         onAddPress={handleAddPress}
         onSellPress={handleSellPress}

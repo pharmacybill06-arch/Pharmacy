@@ -3,12 +3,23 @@ import { Tabs, useRouter, useSegments } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import { useEffect } from 'react';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SetuTabBar, TabLabel, TAB_ICON_SIZE, useTabBarStyle } from '@/components/navigation/tabBar';
 import { Colors } from '@/constants/theme';
+
+const TABS = [
+  { name: 'index', title: 'Home', icon: 'home' },
+  { name: 'products', title: 'Products', icon: 'inventory-2' },
+  { name: 'explore', title: 'Scan', icon: 'document-scanner' },
+  { name: 'sell', title: 'Sell', icon: 'point-of-sale' },
+  { name: 'more', title: 'More', icon: 'menu' },
+];
 
 function TabLayout() {
   const { isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
   const segments = useSegments();
+  const tabBarStyle = useTabBarStyle();
 
   useEffect(() => {
     if (isLoading) return;
@@ -36,39 +47,28 @@ function TabLayout() {
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: Colors.light.primary,
+        tabBarInactiveTintColor: Colors.light.textMuted,
+        tabBarLabel: TabLabel,
+        tabBarStyle,
+        tabBarHideOnKeyboard: true,
         headerShown: false,
         lazy: true,
-        tabBarStyle: { display: 'none' }, // Hide the tab bar
       }}
+      tabBar={(props) => <SetuTabBar {...props} />}
+      // The bar already clears the phone's gesture area. A provider per screen measures
+      // the space left above the bar, so screens add bottom padding only when it is hidden.
+      screenLayout={({ children }) => <SafeAreaProvider>{children}</SafeAreaProvider>}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <MaterialIcons name="home" size={28} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="invoices/list"
-        options={{
-          title: 'Invoices',
-          tabBarIcon: ({ color }) => <MaterialIcons name="receipt" size={28} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="invoices/inventory"
-        options={{
-          title: 'Inventory',
-          tabBarIcon: ({ color }) => <MaterialIcons name="inventory" size={28} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <MaterialIcons name="send" size={28} color={color} />,
-        }}
-      />
+      {TABS.map((tab) => (
+        <Tabs.Screen
+          key={tab.name}
+          name={tab.name}
+          options={{
+            title: tab.title,
+            tabBarIcon: ({ color }) => <MaterialIcons name={tab.icon} size={TAB_ICON_SIZE} color={color} />,
+          }}
+        />
+      ))}
     </Tabs>
   );
 }
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: Colors.light.background,
   },
 });
 

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useCallback, useState, useRef } from 'react';
 import { Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BillUploadScreen from '@/components/screens/BillUploadScreen';
@@ -8,6 +8,7 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { DATE_MESSAGES } from '@/utils/dateRules';
 import Toast from '@/components/ui/Toast';
 import LoadingOverlay from '@/components/ui/LoadingOverlay';
+import { useHardwareBack, useHideTabBar } from '@/components/navigation/tabBar';
 import { ThemedText } from '@/components/themed-text';
 import { billApi } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
@@ -65,6 +66,17 @@ export default function ExploreScreen() {
   const hideToast = () => {
     setToast({ ...toast, visible: false });
   };
+
+  // Bill form and camera: no bottom bar, and Android back closes them instead of the tab
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  const askLeaveForm = useCallback(() => setConfirmLeave(true), []);
+  const closeCamera = useCallback(() => {
+    setCapturedPhotos([]);
+    setCameraActive(false);
+  }, []);
+  const formOpen = currentScreen === 'bill-form';
+  useHideTabBar(cameraActive || formOpen);
+  useHardwareBack(cameraActive ? closeCamera : formOpen ? askLeaveForm : null);
 
   // ===== HANDLERS =====
   const prepareImageForScanning = async (assetOrUri) => {
@@ -469,6 +481,7 @@ export default function ExploreScreen() {
 
 
   const resetAfterSave = () => {
+    setConfirmLeave(false);
     setCurrentScreen('upload');
     setRawOcrText('');
     setPhotoUri('');
@@ -542,6 +555,7 @@ export default function ExploreScreen() {
   };
 
   const handleCancel = () => {
+    setConfirmLeave(false);
     setCurrentScreen('upload');
     setRawOcrText('');
     setPhotoUri('');
@@ -674,10 +688,7 @@ export default function ExploreScreen() {
               alignItems: 'center',
               justifyContent: 'center',
             }}
-            onPress={() => {
-              setCapturedPhotos([]);
-              setCameraActive(false);
-            }}
+            onPress={closeCamera}
           >
             <Ionicons name="close" size={28} color="#fff" />
           </Pressable>
@@ -702,7 +713,6 @@ export default function ExploreScreen() {
           onTakePhoto={handleTakePhoto}
           onPickFile={handlePickFile}
           onPickPdf={handlePickPdf}
-          onBack={handleCancel}
         />
         <Toast
           visible={toast.visible}
@@ -733,7 +743,7 @@ export default function ExploreScreen() {
           ocrText={rawOcrText || fileOcrText}
           onSubmit={handleSubmitBill}
           onSaveDraft={handleSaveDraft}
-          onCancel={handleCancel}
+          onCancel={askLeaveForm}
           initialData={parsedFileData}
           billImageUri={photoUri && !/\.pdf($|\?)/i.test(photoUri) ? photoUri : null}
           serverFieldErrors={billFieldErrors}
@@ -760,6 +770,16 @@ export default function ExploreScreen() {
             handleSubmitBill(data, { confirmOldDate: true });
           }}
           onCancel={() => setOldDateRetry(null)}
+        />
+        <ConfirmDialog
+          visible={confirmLeave}
+          title="Leave this bill?"
+          message="Ye bill abhi save nahi hua hai. Wapas gaye to bhara hua data hat jayega."
+          type="warning"
+          confirmText="Leave"
+          cancelText="Stay"
+          onConfirm={handleCancel}
+          onCancel={() => setConfirmLeave(false)}
         />
         <LoadingOverlay
           visible={saving}

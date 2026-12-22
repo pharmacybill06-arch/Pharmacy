@@ -13,6 +13,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Ionicons } from '@expo/vector-icons';
 import AppBar from '@/components/ui/AppBar';
 import PrimaryButton from '@/components/ui/PrimaryButton';
+import { useHardwareBack } from '@/components/navigation/tabBar';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import { Colors } from '@/constants/theme';
@@ -167,6 +168,8 @@ export default function PendingBillsScreen({
 }) {
   const [selected, setSelected] = useState({});
   const [converting, setConverting] = useState(null); // sale being priced
+  const closeConvert = useCallback(() => setConverting(null), []);
+  useHardwareBack(converting ? closeConvert : onBack);
 
   const sales = pending?.sales || [];
   const selectedIds = useMemo(
@@ -192,7 +195,7 @@ export default function PendingBillsScreen({
     return (
       <ConvertForm
         sale={converting}
-        onBack={() => setConverting(null)}
+        onBack={closeConvert}
         onConfirm={handleConfirmOne}
         isSaving={isSaving}
       />
