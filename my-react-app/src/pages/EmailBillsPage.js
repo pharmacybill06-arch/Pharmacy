@@ -604,9 +604,9 @@ ${hint}` : (err.message || 'Failed to save mailbox connection'),
                 style={{
                   display: 'flex', alignItems: 'center', gap: 6,
                   padding: '8px 14px', fontSize: 13, fontWeight: 600,
-                  borderRadius: 8, border: '1px solid rgba(139,92,246,0.3)',
-                  background: 'rgba(139,92,246,0.08)', cursor: 'pointer',
-                  color: '#8b5cf6',
+                  borderRadius: 8, border: '1px solid rgba(15,110,86,0.3)',
+                  background: 'rgba(15,110,86,0.08)', cursor: 'pointer',
+                  color: 'var(--primary)',
                 }}
               >
                 <Zap size={14} />
@@ -638,7 +638,7 @@ ${hint}` : (err.message || 'Failed to save mailbox connection'),
                     borderRadius: 8, border: 'none', cursor: processing ? 'not-allowed' : 'pointer',
                     background: processing ? 'var(--bg-secondary)' : 'var(--primary)',
                     color: '#fff', transition: 'all 0.2s',
-                    boxShadow: processing ? 'none' : '0 2px 8px rgba(37,99,235,0.3)',
+                    boxShadow: processing ? 'none' : '0 2px 8px rgba(15,110,86,0.3)',
                   }}
                 >
                   {processing ? (
@@ -702,7 +702,7 @@ ${hint}` : (err.message || 'Failed to save mailbox connection'),
                         cursor: alreadyProcessed ? 'default' : 'pointer',
                         gap: 8, alignItems: 'center',
                         background: isSelected
-                          ? 'rgba(37,99,235,0.05)'
+                          ? 'rgba(15,110,86,0.05)'
                           : alreadyProcessed ? 'rgba(34,197,94,0.03)' : 'transparent',
                         transition: 'background 0.15s',
                         opacity: alreadyProcessed ? 0.7 : 1,
@@ -713,7 +713,7 @@ ${hint}` : (err.message || 'Failed to save mailbox connection'),
                       }}
                       onMouseLeave={e => {
                         e.currentTarget.style.background = isSelected
-                          ? 'rgba(37,99,235,0.05)'
+                          ? 'rgba(15,110,86,0.05)'
                           : alreadyProcessed ? 'rgba(34,197,94,0.03)' : 'transparent';
                       }}
                     >
@@ -841,7 +841,7 @@ ${hint}` : (err.message || 'Failed to save mailbox connection'),
             opacity: connection ? 1 : 0.55,
           }}>
             {[
-              { label: 'Total Bills', value: stats.totalBills, icon: FileText, color: '#6366f1' },
+              { label: 'Total Bills', value: stats.totalBills, icon: FileText, color: '#0F6E56' },
               { label: 'Processed', value: stats.processed, icon: CheckCircle, color: '#22c55e' },
               { label: 'Failed', value: stats.failed, icon: XCircle, color: '#ef4444' },
               { label: 'Skipped', value: stats.skipped, icon: MinusCircle, color: '#94a3b8' },

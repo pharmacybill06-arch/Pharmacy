@@ -339,7 +339,7 @@ export default function SalesPage() {
         </>
       ) : (
         <>
-          <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', marginBottom: 16, background: '#eef2ff', color: '#3730a3' }}>
+          <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', marginBottom: 16, background: 'var(--primary-light)', color: 'var(--primary-dark)' }}>
             <Clock size={18} />
             <span>Every sale is already recorded and stock is deducted. Bill them here whenever you have time.</span>
           </div>

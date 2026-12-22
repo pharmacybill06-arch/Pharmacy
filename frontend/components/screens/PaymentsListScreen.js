@@ -23,6 +23,7 @@ import { getPaymentAppName, formatPaymentAmount } from '@/utils/paymentParser';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import PressableScale from '@/components/ui/PressableScale';
+import { Colors } from '@/constants/theme';
 
 /**
  * Payment App Badge
@@ -132,7 +133,7 @@ const StatsCard = ({ stats }) => {
         </View>
         <View style={styles.statDivider} />
         <View style={styles.statBox}>
-          <ThemedText style={[styles.statValue, { color: '#4F46E5' }]}>
+          <ThemedText style={[styles.statValue, { color: Colors.light.primary }]}>
             {stats.totalPayments || 0}
           </ThemedText>
           <ThemedText style={styles.statLabel}>Payments</ThemedText>
@@ -206,17 +207,17 @@ export default function PaymentsListScreen({
 
       {/* Search */}
       <View style={styles.searchContainer}>
-        <Ionicons name="search" size={18} color="#94A3B8" style={styles.searchIcon} />
+        <Ionicons name="search" size={18} color={Colors.light.iconMuted} style={styles.searchIcon} />
         <TextInput
           style={styles.searchInput}
           value={searchQuery}
           onChangeText={setSearchQuery}
           placeholder="Search payments..."
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={Colors.light.placeholder}
         />
         {searchQuery.length > 0 && (
           <Pressable onPress={() => setSearchQuery('')}>
-            <Ionicons name="close-circle" size={18} color="#94A3B8" />
+            <Ionicons name="close-circle" size={18} color={Colors.light.iconMuted} />
           </Pressable>
         )}
       </View>
@@ -299,8 +300,8 @@ export default function PaymentsListScreen({
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              colors={['#4F46E5']}
-              tintColor="#4F46E5"
+              colors={[Colors.light.primary]}
+              tintColor={Colors.light.primary}
             />
           }
         />
@@ -391,8 +392,8 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   filterChipActive: {
-    backgroundColor: '#4F46E5',
-    borderColor: '#4F46E5',
+    backgroundColor: Colors.light.primary,
+    borderColor: Colors.light.primary,
   },
   filterChipText: {
     fontSize: 13,
@@ -464,7 +465,7 @@ const styles = StyleSheet.create({
   },
   paymentTxnId: {
     fontSize: 12,
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
     maxWidth: 140,
   },
   paymentRowRight: {

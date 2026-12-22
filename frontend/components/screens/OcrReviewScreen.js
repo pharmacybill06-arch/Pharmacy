@@ -8,6 +8,7 @@ import AppBar from '@/components/ui/AppBar';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import SecondaryButton from '@/components/ui/SecondaryButton';
 import Card from '@/components/ui/Card';
+import { Colors } from '@/constants/theme';
 
 /**
  * OcrReviewScreen
@@ -37,7 +38,7 @@ export default function OcrReviewScreen({
         >
           {/* Status Pill */}
           <View style={styles.statusPill}>
-            <Ionicons name="sparkles-outline" size={16} color="#4F46E5" />
+            <Ionicons name="sparkles-outline" size={16} color={Colors.light.primary} />
             <ThemedText style={styles.statusText}>
               AI Parsed • {confidence}% confidence
             </ThemedText>
@@ -113,9 +114,9 @@ const styles = StyleSheet.create({
   statusPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     borderWidth: 1,
-    borderColor: '#C7D2FE',
+    borderColor: Colors.light.primaryBorder,
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -125,7 +126,7 @@ const styles = StyleSheet.create({
   statusText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#4F46E5',
+    color: Colors.light.primary,
     marginLeft: 6,
   },
   textCard: {

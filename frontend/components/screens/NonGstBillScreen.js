@@ -14,6 +14,7 @@ import PrimaryButton from '@/components/ui/PrimaryButton';
 import SecondaryButton from '@/components/ui/SecondaryButton';
 import { billApi, getFileUrl, NON_GST_REASONS } from '@/services/api';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
+import { Colors } from '@/constants/theme';
 
 const FIELD_LABEL = {
   amount: 'Amount',
@@ -189,7 +190,7 @@ export default function NonGstBillScreen({ distributor, userId, existingBill = n
               onChangeText={setAmount}
               keyboardType="decimal-pad"
               placeholder="₹"
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={Colors.light.placeholder}
             />
 
             <DateField label="Date" value={dateStr} onChange={setDateStr} required />
@@ -200,7 +201,7 @@ export default function NonGstBillScreen({ distributor, userId, existingBill = n
               value={number}
               onChangeText={setNumber}
               placeholder="Khali chhodein: app KB-001 jaisa number dega"
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={Colors.light.placeholder}
               autoCapitalize="characters"
             />
 
@@ -215,7 +216,7 @@ export default function NonGstBillScreen({ distributor, userId, existingBill = n
                   <Ionicons
                     name={reason === r.code ? 'radio-button-on' : 'radio-button-off'}
                     size={18}
-                    color={reason === r.code ? '#0F6E56' : '#94A3B8'}
+                    color={reason === r.code ? Colors.light.primary : Colors.light.iconMuted}
                   />
                   <ThemedText style={[styles.reasonText, reason === r.code && styles.reasonTextActive]}>{r.label}</ThemedText>
                 </Pressable>
@@ -229,7 +230,7 @@ export default function NonGstBillScreen({ distributor, userId, existingBill = n
               onChangeText={setNote}
               multiline
               placeholder="Kuch likhna ho to"
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={Colors.light.placeholder}
             />
 
             <ThemedText style={styles.label}>Photo (optional)</ThemedText>
@@ -295,15 +296,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFFFFF',
     borderWidth: 1.5, borderColor: '#E2E8F0', borderRadius: 12, padding: 12,
   },
-  reasonActive: { borderColor: '#0F6E56', backgroundColor: '#ECFDF5' },
+  reasonActive: { borderColor: Colors.light.primary, backgroundColor: '#ECFDF5' },
   reasonText: { fontSize: 14, color: '#334155' },
-  reasonTextActive: { color: '#0F6E56', fontWeight: '700' },
+  reasonTextActive: { color: Colors.light.primary, fontWeight: '700' },
   photo: { width: '100%', height: 180, borderRadius: 12, marginBottom: 8, backgroundColor: '#F1F5F9' },
   error: { color: '#DC2626', fontSize: 13, marginTop: 10 },
   history: { marginTop: 20, backgroundColor: '#FFFFFF', borderRadius: 14, padding: 12, borderWidth: 1, borderColor: '#E2E8F0' },
   historyTitle: { fontSize: 13, fontWeight: '700', color: '#0F172A', marginBottom: 8 },
   historyRow: { paddingVertical: 6, borderTopWidth: 1, borderTopColor: '#F1F5F9' },
-  historyDate: { fontSize: 10, color: '#94A3B8' },
+  historyDate: { fontSize: 10, color: Colors.light.textMuted },
   historyText: { fontSize: 12, color: '#334155' },
   historyNote: { fontSize: 11, color: '#B45309' },
 });

@@ -22,6 +22,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { formatDDMMYYYY, billDisplayDateShort } from '@/utils/dateFormat';
 import PressableScale from '@/components/ui/PressableScale';
 import { useRouter } from 'expo-router';
+import { Colors } from '@/constants/theme';
 
 /**
  * Info Row Component
@@ -136,7 +137,7 @@ export default function DistributorDetailScreen({
         <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
           <AppBar title="Distributor" onBack={onBack} />
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#4F46E5" />
+            <ActivityIndicator size="large" color={Colors.light.primary} />
           </View>
         </SafeAreaView>
       </ThemedView>
@@ -298,7 +299,7 @@ export default function DistributorDetailScreen({
       <Card style={styles.paymentSummaryCard}>
         <View style={styles.paymentSummaryHeader}>
           <View style={styles.paymentSummaryTitleRow}>
-            <MaterialIcons name="payment" size={18} color="#4F46E5" />
+            <MaterialIcons name="payment" size={18} color={Colors.light.primary} />
             <ThemedText style={styles.sectionTitle}>Payment History</ThemedText>
           </View>
           {onViewPayments && (
@@ -318,7 +319,7 @@ export default function DistributorDetailScreen({
             </View>
             <View style={styles.paymentStatDivider} />
             <View style={styles.paymentStatBox}>
-              <ThemedText style={[styles.paymentStatValue, { color: '#4F46E5' }]}>
+              <ThemedText style={[styles.paymentStatValue, { color: Colors.light.primary }]}>
                 {paymentStats.totalPayments || 0}
               </ThemedText>
               <ThemedText style={styles.paymentStatLabel}>Payments</ThemedText>
@@ -375,19 +376,19 @@ export default function DistributorDetailScreen({
 
       {onBillSearchChange && (
         <View style={styles.billSearchBar}>
-          <Ionicons name="search" size={18} color="#94A3B8" />
+          <Ionicons name="search" size={18} color={Colors.light.iconMuted} />
           <TextInput
             style={styles.billSearchInput}
             value={billSearch}
             onChangeText={onBillSearchChange}
             placeholder="Search by invoice number"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={Colors.light.placeholder}
             autoCapitalize="characters"
             autoCorrect={false}
             returnKeyType="search"
           />
           {searchingBills ? (
-            <ActivityIndicator size="small" color="#4F46E5" />
+            <ActivityIndicator size="small" color={Colors.light.primary} />
           ) : billSearch.length > 0 ? (
             <Pressable onPress={() => onBillSearchChange('')} hitSlop={8} accessibilityLabel="Clear invoice search">
               <Ionicons name="close-circle" size={18} color="#CBD5E1" />
@@ -466,16 +467,16 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 20,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1.5,
-    borderColor: '#C7D2FE',
+    borderColor: Colors.light.primaryBorder,
   },
   avatarTextLarge: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#4F46E5',
+    color: Colors.light.primary,
   },
   profileInfo: {
     marginLeft: 16,
@@ -487,18 +488,18 @@ const styles = StyleSheet.create({
     color: '#0F172A',
   },
   gstinBadge: {
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 8,
     marginTop: 6,
     alignSelf: 'flex-start',
     borderWidth: 1,
-    borderColor: '#C7D2FE',
+    borderColor: Colors.light.primaryBorder,
   },
   gstinBadgeText: {
     fontSize: 12,
-    color: '#4F46E5',
+    color: Colors.light.primary,
     fontWeight: '600',
   },
   statsContainer: {
@@ -521,7 +522,7 @@ const styles = StyleSheet.create({
   statBoxValue: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#4F46E5',
+    color: Colors.light.primary,
   },
   statBoxValueGreen: {
     color: '#059669',
@@ -621,7 +622,7 @@ const styles = StyleSheet.create({
   },
   viewAllLink: {
     fontSize: 13,
-    color: '#4F46E5',
+    color: Colors.light.primary,
     fontWeight: '600',
   },
   paymentStatsRow: {
@@ -667,7 +668,7 @@ const styles = StyleSheet.create({
   },
   noPaymentsHint: {
     fontSize: 12,
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
     marginTop: 4,
     textAlign: 'center',
   },
@@ -705,7 +706,7 @@ const styles = StyleSheet.create({
   },
   recentPaymentApp: {
     fontSize: 10,
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
     textTransform: 'capitalize',
   },
   billsHeader: {

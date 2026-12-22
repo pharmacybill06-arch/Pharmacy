@@ -338,12 +338,12 @@ export default function ScanBillPage() {
                 width: 28, height: 28, borderRadius: '50%',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontSize: 12, fontWeight: 600,
-                background: isDone ? '#16a34a' : isActive ? '#2563eb' : '#e5e7eb',
+                background: isDone ? '#16a34a' : isActive ? 'var(--primary)' : '#e5e7eb',
                 color: isDone || isActive ? 'white' : '#6b7280',
               }}>
                 {isDone ? '✓' : i + 1}
               </div>
-              <span style={{ fontSize: 13, fontWeight: isActive ? 600 : 400, color: isActive ? '#2563eb' : '#6b7280' }}>
+              <span style={{ fontSize: 13, fontWeight: isActive ? 600 : 400, color: isActive ? 'var(--primary)' : '#6b7280' }}>
                 {label}
               </span>
             </div>
@@ -386,7 +386,7 @@ export default function ScanBillPage() {
                   onChange={(e) => handleFileSelect(e.target.files[0])}
                 />
                 <div style={{ textAlign: 'center', marginTop: 16 }}>
-                  <span style={{ color: '#9ca3af', fontSize: 13 }}>or</span>
+                  <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>or</span>
                 </div>
                 <button
                   className="btn btn-secondary"
@@ -426,7 +426,7 @@ export default function ScanBillPage() {
                     <div className="spinner" style={{ width: 16, height: 16 }} /> {importing}
                   </div>
                 )}
-                <p style={{ fontSize: 12, color: '#9ca3af', marginTop: 10 }}>For CSV/Excel, make sure there is a header row with column names.</p>
+                <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 10 }}>For CSV/Excel, make sure there is a header row with column names.</p>
               </>
             ) : (
               <div>
@@ -457,7 +457,7 @@ export default function ScanBillPage() {
             <div className="card-body">
               {stage === 'upload' && (
                 <div style={{ textAlign: 'center', padding: 28 }}>
-                  <Eye size={48} style={{ color: '#7c3aed', marginBottom: 16 }} />
+                  <Eye size={48} style={{ color: 'var(--primary)', marginBottom: 16 }} />
                   <p style={{ color: '#374151', fontWeight: 600, fontSize: 16, marginBottom: 4 }}>
                     Image loaded. Choose how to parse:
                   </p>
@@ -465,7 +465,7 @@ export default function ScanBillPage() {
                     Vision AI reads the image directly • OCR.space extracts text first
                   </p>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 300, margin: '0 auto' }}>
-                    <button className="btn btn-primary btn-lg" onClick={parseWithVision} disabled={processing} style={{ background: '#7c3aed' }}>
+                    <button className="btn btn-primary btn-lg" onClick={parseWithVision} disabled={processing}>
                       <Eye size={18} /> Smart Scan (Vision AI)
                       <span style={{ fontSize: 11, marginLeft: 4, opacity: 0.8 }}>(best accuracy)</span>
                     </button>
@@ -481,7 +481,7 @@ export default function ScanBillPage() {
 
               {stage === 'ocr' && (
                 <div style={{ textAlign: 'center', padding: 40 }}>
-                  <Loader size={48} className="spinner" style={{ color: '#2563eb', marginBottom: 16 }} />
+                  <Loader size={48} className="spinner" style={{ color: 'var(--primary)', marginBottom: 16 }} />
                   <p style={{ fontWeight: 600, marginBottom: 8 }}>Extracting text from image...</p>
                   <div className="progress-bar" style={{ maxWidth: 300, margin: '0 auto' }}>
                     <div className="progress-bar-fill" style={{ width: `${ocrProgress}%` }} />
@@ -518,7 +518,7 @@ export default function ScanBillPage() {
 
               {stage === 'parsing' && (
                 <div style={{ textAlign: 'center', padding: 40 }}>
-                  <Loader size={48} className="spinner" style={{ color: '#7c3aed', marginBottom: 16 }} />
+                  <Loader size={48} className="spinner" style={{ color: 'var(--primary)', marginBottom: 16 }} />
                   <p style={{ fontWeight: 600 }}>Parsing bill with AI...</p>
                   <p style={{ fontSize: 13, color: '#6b7280' }}>Extracting items, prices, and details</p>
                 </div>

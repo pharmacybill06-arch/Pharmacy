@@ -173,7 +173,7 @@ export default function BillDetailsPage() {
                 <p style={{ fontWeight: 500, color: bill.invoiceDate ? undefined : '#b45309' }}>
                   {formatDDMMYYYYOr(bill.invoiceDate, 'Not on bill')}
                   <button className="btn btn-ghost btn-icon btn-sm no-print" title="Fix invoice date" aria-label="Fix invoice date"
-                    onClick={() => setQuickDate({ field: 'invoiceDate', label: 'Invoice Date' })}><Pencil size={12} style={{ color: '#4f46e5' }} /></button>
+                    onClick={() => setQuickDate({ field: 'invoiceDate', label: 'Invoice Date' })}><Pencil size={12} style={{ color: 'var(--primary)' }} /></button>
                 </p>
               </div>
               <div>
@@ -181,7 +181,7 @@ export default function BillDetailsPage() {
                 <p style={{ fontWeight: 500 }}>
                   {formatDDMMYYYYOr(bill.dueDate, '—')}
                   <button className="btn btn-ghost btn-icon btn-sm no-print" title="Fix due date" aria-label="Fix due date"
-                    onClick={() => setQuickDate({ field: 'dueDate', label: 'Due Date' })}><Pencil size={12} style={{ color: '#4f46e5' }} /></button>
+                    onClick={() => setQuickDate({ field: 'dueDate', label: 'Due Date' })}><Pencil size={12} style={{ color: 'var(--primary)' }} /></button>
                 </p>
               </div>
               <div>
@@ -332,7 +332,7 @@ export default function BillDetailsPage() {
                       {/* GST amount can still be shown for info, but not included in itemTotal */}
                       {item.gstPercent > 0 ? `₹${(baseAmount * (item.gstPercent / 100)).toFixed(2)}` : '-'}
                       {item.cgstPercent > 0 && (
-                        <div style={{ fontSize: 11, color: '#94a3b8' }}>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                           CGST {item.cgstPercent}% + SGST {item.sgstPercent}%
                         </div>
                       )}

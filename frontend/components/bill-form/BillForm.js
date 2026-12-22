@@ -15,6 +15,7 @@ import ItemListSection from './sections/ItemListSection';
 import OcrReferenceSection from './sections/OcrReferenceSection';
 import PharmacyDetailsSection from './sections/PharmacyDetailsSection';
 import TaxTotalsSection from './sections/TaxTotalsSection';
+import { Colors } from '@/constants/theme';
 
 export default function BillForm({
   ocrText,
@@ -307,8 +308,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   loadingBox: {
-    backgroundColor: '#E3F2FD',
-    borderColor: '#2196F3',
+    backgroundColor: Colors.light.primaryLight,
+    borderColor: Colors.light.primary,
   },
   successBox: {
     backgroundColor: '#E8F5E9',
@@ -325,7 +326,7 @@ const styles = StyleSheet.create({
   statusText: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#1976D2',
+    color: Colors.light.primary,
   },
   successStatusText: {
     fontSize: 14,
@@ -349,7 +350,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   submitButton: {
-    backgroundColor: '#007AFF',
+    backgroundColor: Colors.light.primary,
   },
   submitButtonText: {
     color: '#fff',

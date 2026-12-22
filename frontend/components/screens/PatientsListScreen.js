@@ -18,6 +18,7 @@ import PrimaryButton from '@/components/ui/PrimaryButton';
 import { callPatient, messagePatientOnWhatsApp, buildRefillReminderMessage } from '@/utils/contactActions';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import PressableScale from '@/components/ui/PressableScale';
+import { Colors } from '@/constants/theme';
 
 /**
  * Days-left -> color/label, mirrors the expiry action-window thresholds
@@ -85,7 +86,7 @@ const PatientListItem = React.memo(({ item, onPress }) => {
               hitSlop={8}
               style={({ pressed }) => [styles.actionIconButton, pressed && styles.actionIconButtonPressed]}
             >
-              <Ionicons name="call" size={16} color="#4F46E5" />
+              <Ionicons name="call" size={16} color={Colors.light.primary} />
             </Pressable>
             <Pressable
               onPress={(e) => { e.stopPropagation(); messagePatientOnWhatsApp(item.phone, buildRefillReminderMessage(item)); }}
@@ -183,11 +184,11 @@ export default function PatientsListScreen({
 
         <View style={styles.searchContainer}>
           <View style={styles.searchBar}>
-            <Ionicons name="search" size={20} color="#94A3B8" />
+            <Ionicons name="search" size={20} color={Colors.light.iconMuted} />
             <TextInput
               style={styles.searchInput}
               placeholder="Search patients..."
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={Colors.light.placeholder}
               value={searchQuery}
               onChangeText={setSearchQuery}
               autoCapitalize="none"
@@ -195,7 +196,7 @@ export default function PatientsListScreen({
             />
             {searchQuery.length > 0 && (
               <Pressable onPress={() => setSearchQuery('')}>
-                <Ionicons name="close-circle" size={20} color="#94A3B8" />
+                <Ionicons name="close-circle" size={20} color={Colors.light.iconMuted} />
               </Pressable>
             )}
           </View>
@@ -216,8 +217,8 @@ export default function PatientsListScreen({
               <RefreshControl
                 refreshing={refreshing}
                 onRefresh={onRefresh}
-                colors={['#4F46E5']}
-                tintColor="#4F46E5"
+                colors={[Colors.light.primary]}
+                tintColor={Colors.light.primary}
               />
             }
             ListEmptyComponent={
@@ -247,7 +248,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E2E8F0',
   },
   statItem: { flex: 1, alignItems: 'center' },
-  statValue: { fontSize: 18, fontWeight: '700', color: '#4F46E5' },
+  statValue: { fontSize: 18, fontWeight: '700', color: Colors.light.primary },
   statLabel: {
     fontSize: 11,
     color: '#64748B',
@@ -285,13 +286,13 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#C7D2FE',
+    borderColor: Colors.light.primaryBorder,
   },
-  avatarText: { fontSize: 18, fontWeight: '700', color: '#4F46E5' },
+  avatarText: { fontSize: 18, fontWeight: '700', color: Colors.light.primary },
   nameDetails: { marginLeft: 12, flex: 1 },
   patientName: { fontSize: 16, fontWeight: '700', color: '#0F172A' },
   phoneText: { fontSize: 12, color: '#64748B', marginTop: 2 },
@@ -322,11 +323,11 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 10,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#C7D2FE',
+    borderColor: Colors.light.primaryBorder,
   },
   whatsappButton: { backgroundColor: '#ECFDF5', borderColor: '#A7F3D0' },
   actionIconButtonPressed: { opacity: 0.6 },

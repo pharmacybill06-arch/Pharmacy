@@ -84,7 +84,7 @@ function BillCard({ bill, onDelete }) {
             GST{gst.pctDisplay ? ` (${gst.pctDisplay})` : ''}: ₹{gst.totalGst.toFixed(2)}
           </span>
           {gst.cgst > 0 && gst.sgst > 0 && (
-            <span style={{ color: '#94A3B8' }}>
+            <span style={{ color: 'var(--text-muted)' }}>
               · CGST ₹{gst.cgst.toFixed(2)} + SGST ₹{gst.sgst.toFixed(2)}
             </span>
           )}

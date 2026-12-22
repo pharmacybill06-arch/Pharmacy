@@ -191,7 +191,7 @@ export default function ProductFormPage() {
               </div>
             </div>
             {isEditing ? (
-              <div style={{ display: 'flex', gap: 10, padding: 12, borderRadius: 8, background: '#eef2ff', color: '#3730a3' }}>
+              <div style={{ display: 'flex', gap: 10, padding: 12, borderRadius: 8, background: 'var(--primary-light)', color: 'var(--primary-dark)' }}>
                 <Layers size={18} style={{ flexShrink: 0 }} />
                 <div>
                   <div style={{ fontWeight: 600 }}>

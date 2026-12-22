@@ -12,6 +12,7 @@ import { PACK_LABELS, BASE_UNITS } from '@/constants/units';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useState, useEffect, useCallback } from 'react';
+import { Colors } from '@/constants/theme';
 
 export default function ItemRowEditor({
   item,
@@ -210,7 +211,7 @@ export default function ItemRowEditor({
       
       {!isProductMatched && fields.name && (
         <View style={styles.newProductBadge}>
-          <Ionicons name="sparkles" size={16} color="#4F46E5" />
+          <Ionicons name="sparkles" size={16} color={Colors.light.primary} />
           <Text style={styles.newProductText}>New product - will be added to catalog</Text>
         </View>
       )}
@@ -555,7 +556,7 @@ const styles = StyleSheet.create({
   previewTotalValue: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#007AFF',
+    color: Colors.light.primary,
   },
   removeButton: {
     paddingVertical: 10,
@@ -617,7 +618,7 @@ const styles = StyleSheet.create({
   newProductBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EBF5FF',
+    backgroundColor: Colors.light.primaryLight,
     borderRadius: 6,
     padding: 8,
     marginBottom: 12,
@@ -626,7 +627,7 @@ const styles = StyleSheet.create({
   newProductText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#4F46E5',
+    color: Colors.light.primary,
   },
   autocompleteContainer: {
     flex: 1,

@@ -6,7 +6,8 @@ import { Warehouse, Search, AlertTriangle, Package, CheckCircle, Layers, Edit, T
 import toast from 'react-hot-toast';
 import ManageStockModal from '../components/ManageStockModal';
 import { formatDDMMYYYY } from '../utils/dateFormat';
-import { parseExpiryDate } from '../utils/expiry';
+import { parseExpiryDate, daysUntilExpiry } from '../utils/expiry';
+import { getExpiryColors, NO_DATE_LABEL } from '../utils/expiryStatus';
 
 export default function InventoryPage() {
   const { user } = useAuth();
@@ -83,8 +84,8 @@ export default function InventoryPage() {
 
       {/* Stats */}
       <div className="stats-grid">
-        <div className="stat-card" onClick={() => setFilter('all')} style={{ cursor: 'pointer', border: filter === 'all' ? '2px solid #2563eb' : undefined }}>
-          <div className="stat-card-icon" style={{ background: '#dbeafe', color: '#2563eb' }}><Package size={20} /></div>
+        <div className="stat-card" onClick={() => setFilter('all')} style={{ cursor: 'pointer', border: filter === 'all' ? '2px solid var(--primary)' : undefined }}>
+          <div className="stat-card-icon" style={{ background: 'var(--primary-light)', color: 'var(--primary)' }}><Package size={20} /></div>
           <div className="stat-card-value">{products.length}</div>
           <div className="stat-card-label">Total Products</div>
         </div>
@@ -149,8 +150,7 @@ export default function InventoryPage() {
                 const isLow = p.stock !== null && p.minStock !== null && p.stock <= p.minStock && p.stock > 0;
                 const isOut = p.stock !== null && p.stock === 0;
                 const expiry = expiryOf(p);
-                const isExpiring = !!expiry && expiry <= threeMonths;
-                const isExpired = !!expiry && expiry < now;
+                const expiryColors = getExpiryColors(daysUntilExpiry(p.expiryDate));
 
                 return (
                   <tr key={p.id}>
@@ -165,11 +165,9 @@ export default function InventoryPage() {
                     <td>₹{(p.sellingRate || 0).toFixed(2)}</td>
                     <td>₹{(p.purchaseRate || 0).toFixed(2)}</td>
                     <td>
-                      {p.expiryDate ? (
-                        <span className={`badge ${isExpired ? 'badge-danger' : isExpiring ? 'badge-warning' : 'badge-success'}`}>
-                          {expiry ? formatDDMMYYYY(expiry) : p.expiryDate}
-                        </span>
-                      ) : '-'}
+                      <span className="badge" style={{ background: expiryColors.bg, color: expiryColors.text }}>
+                        {expiry ? formatDDMMYYYY(expiry) : p.expiryDate || NO_DATE_LABEL}
+                      </span>
                     </td>
                     <td>
                       {isOut ? <span className="badge badge-danger">Out of Stock</span>

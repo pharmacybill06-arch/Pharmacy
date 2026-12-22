@@ -6,6 +6,7 @@ import {
     Text,
 } from 'react-native';
 import EditableField from '../EditableField';
+import { Colors } from '@/constants/theme';
 
 export default function InvoiceMetadataSection({
   data,
@@ -127,8 +128,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   toggleButtonActive: {
-    backgroundColor: '#007AFF',
-    borderColor: '#007AFF',
+    backgroundColor: Colors.light.primary,
+    borderColor: Colors.light.primary,
   },
   toggleText: {
     fontSize: 14,

@@ -103,14 +103,14 @@ function ItemBuilder({ userId, product, onAdd, onCancel }) {
                 return (
                   <button key={b.id} type="button" onClick={() => { setSelectedBatch(b); setOverridden(true); }}
                     style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderRadius: 8, textAlign: 'left', cursor: 'pointer',
-                      border: `1px solid ${sel ? '#4f46e5' : '#e5e7eb'}`, background: sel ? '#eef2ff' : '#fff' }}>
+                      border: `1px solid ${sel ? 'var(--primary)' : '#e5e7eb'}`, background: sel ? 'var(--primary-light)' : '#fff' }}>
                     <div style={{ flex: 1 }}>
                       <strong style={{ fontFamily: 'monospace' }}>{b.batchNumber}</strong>
                       {i === 0 && <span className="badge badge-primary" style={{ marginLeft: 6 }}>FEFO</span>}
                       <div style={{ fontSize: 12, color: '#6b7280' }}>{formatBatchExpiry(b.expiryDate)} · {formatQuantity(b.quantityBase, info)} left</div>
                     </div>
-                    {b.isEmpty && <span style={{ fontSize: 11, color: '#9ca3af' }}>empty</span>}
-                    {sel && <Check size={18} style={{ color: '#4f46e5' }} />}
+                    {b.isEmpty && <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>empty</span>}
+                    {sel && <Check size={18} style={{ color: 'var(--primary)' }} />}
                   </button>
                 );
               })}
@@ -134,7 +134,7 @@ function ItemBuilder({ userId, product, onAdd, onCancel }) {
             </div>
 
             {split?.allocations?.length > 1 && (
-              <div style={{ ...warnBox, background: '#eef2ff', color: '#3730a3' }}>
+              <div style={{ ...warnBox, background: 'var(--primary-light)', color: 'var(--primary-dark)' }}>
                 <GitBranch size={16} />
                 {split.allocations.map((a) => `${formatQuantity(a.quantityBase, info)} from ${a.batchNumber}`).join(' + ')}
               </div>
@@ -267,14 +267,14 @@ export default function QuickSellPage() {
                         <div style={{ fontWeight: 600 }}>{p.name}<ScheduleBadge product={p} /></div>
                         <div style={{ fontSize: 12, color: '#6b7280' }}>{formatQuantity(p.stock || 0, p)} in stock{p.manufacturer ? ` · ${p.manufacturer}` : ''}</div>
                       </div>
-                      <Plus size={20} style={{ color: '#4f46e5' }} />
+                      <Plus size={20} style={{ color: 'var(--primary)' }} />
                     </button>
                   ))}
                   {query.trim().length >= 2 && !searching && results.length === 0 && (
                     <div style={{ padding: 12, color: '#6b7280', fontSize: 14 }}>No medicines match “{query}”.</div>
                   )}
                   {query.trim().length < 2 && (
-                    <div style={{ padding: 12, color: '#9ca3af', fontSize: 13 }}>Type at least 2 letters. Press Enter to pick the first match.</div>
+                    <div style={{ padding: 12, color: 'var(--text-muted)', fontSize: 13 }}>Type at least 2 letters. Press Enter to pick the first match.</div>
                   )}
                 </div>
               </div>
@@ -286,7 +286,7 @@ export default function QuickSellPage() {
           <div className="card-header"><h3>This Sale</h3></div>
           <div className="card-body">
             {cart.length === 0 ? (
-              <p style={{ color: '#9ca3af', fontSize: 14 }}>No items yet.</p>
+              <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>No items yet.</p>
             ) : cart.map((e, idx) => (
               <div key={`${e.product.id}-${idx}`} style={{ display: 'flex', gap: 8, padding: '8px 0', borderBottom: '1px solid #f1f5f9' }}>
                 <div style={{ flex: 1 }}>

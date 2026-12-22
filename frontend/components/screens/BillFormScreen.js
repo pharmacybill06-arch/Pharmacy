@@ -26,6 +26,7 @@ import { PACK_LABELS, BASE_UNITS, capitalize } from '@/constants/units';
 import { useAuth } from '@/contexts/AuthContext';
 import { checkBillHeader, isExpiryBeforeInvoice, DATE_MESSAGES } from '@/utils/dateRules';
 import { isFlaggedPending } from '@/components/bill-form/review';
+import { Colors } from '@/constants/theme';
 
 const REVIEW_COLUMNS = [
   { key: 'name', label: 'ITEM NAME', width: 230 },
@@ -114,7 +115,7 @@ const ItemReviewRow = React.forwardRef(({ item, index, onUpdateCell, onVerify, o
                   style={[styles.unitsToggleButton, hasUnitSuggestion && !unitsExpanded && styles.unitsToggleButtonHint]}
                   onPress={() => setUnitsExpanded((v) => !v)}
                 >
-                  <Ionicons name="cube-outline" size={14} color={unitsExpanded ? '#4F46E5' : '#64748B'} />
+                  <Ionicons name="cube-outline" size={14} color={unitsExpanded ? Colors.light.primary : '#64748B'} />
                 </Pressable>
                 <Pressable style={styles.removeIconButton} onPress={() => onRemove(index)}>
                   <Ionicons name="trash-outline" size={15} color="#DC2626" />
@@ -198,7 +199,7 @@ const ItemReviewRow = React.forwardRef(({ item, index, onUpdateCell, onVerify, o
                 }
               }}
               placeholder={column.placeholder || '-'}
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={Colors.light.placeholder}
               keyboardType={column.keyboardType || 'default'}
               selectTextOnFocus
             />
@@ -350,7 +351,7 @@ export default function BillFormScreen({
           {/* Status Pills */}
           {parseLoading && (
             <View style={styles.statusPill}>
-              <Ionicons name="sync-outline" size={16} color="#4F46E5" />
+              <Ionicons name="sync-outline" size={16} color={Colors.light.primary} />
               <ThemedText style={styles.statusText}>
                 AI is reading expiry dates from your bill...
               </ThemedText>
@@ -359,7 +360,7 @@ export default function BillFormScreen({
 
           {parseConfidence !== null && !parseLoading && (
             <View style={styles.statusPill}>
-              <Ionicons name="sparkles-outline" size={16} color="#4F46E5" />
+              <Ionicons name="sparkles-outline" size={16} color={Colors.light.primary} />
               <ThemedText style={styles.statusText}>
                 Expiry Parse • {(parseConfidence * 100).toFixed(1)}% confidence
                 {itemsNeedingManualReview > 0 &&
@@ -405,7 +406,7 @@ export default function BillFormScreen({
                   <Ionicons
                     name="search-outline"
                     size={15}
-                    color={distributorMode === 'search' ? '#4F46E5' : '#64748B'}
+                    color={distributorMode === 'search' ? Colors.light.primary : '#64748B'}
                   />
                   <ThemedText
                     style={[
@@ -426,7 +427,7 @@ export default function BillFormScreen({
                   <Ionicons
                     name="document-text-outline"
                     size={15}
-                    color={distributorMode === 'gst' ? '#4F46E5' : '#64748B'}
+                    color={distributorMode === 'gst' ? Colors.light.primary : '#64748B'}
                   />
                   <ThemedText
                     style={[
@@ -479,7 +480,7 @@ export default function BillFormScreen({
                       onPress={() => onDistributorSelect?.(null)}
                       style={styles.clearDistributorButton}
                     >
-                      <Ionicons name="close-circle" size={16} color="#94A3B8" />
+                      <Ionicons name="close-circle" size={16} color={Colors.light.iconMuted} />
                     </Pressable>
                   </View>
 
@@ -519,7 +520,7 @@ export default function BillFormScreen({
               {/* Show manual entry hint when searching with no selection */}
               {!selectedDistributor && distributorMode === 'search' && distributorSearchQuery && distributorSearchQuery.length > 0 && (
                 <View style={styles.manualEntryHint}>
-                  <Ionicons name="information-circle-outline" size={16} color="#4F46E5" />
+                  <Ionicons name="information-circle-outline" size={16} color={Colors.light.primary} />
                   <ThemedText style={styles.hintText}>
                     Type at least 2 characters to search, or add as new distributor
                   </ThemedText>
@@ -684,8 +685,8 @@ export default function BillFormScreen({
             <SecondaryButton
               title="Add Item"
               icon="add-outline"
-              borderColor="#4F46E5"
-              textColor="#4F46E5"
+              borderColor={Colors.light.primary}
+              textColor={Colors.light.primary}
               onPress={onAddItem}
             />
           </CollapsibleSection>
@@ -772,9 +773,9 @@ const styles = StyleSheet.create({
   statusPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     borderWidth: 1,
-    borderColor: '#C7D2FE',
+    borderColor: Colors.light.primaryBorder,
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -783,7 +784,7 @@ const styles = StyleSheet.create({
   statusText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#4F46E5',
+    color: Colors.light.primary,
     marginLeft: 6,
     flex: 1,
   },
@@ -896,7 +897,7 @@ const styles = StyleSheet.create({
     width: 72,
   },
   reviewRowPressed: {
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
   },
   reviewCell: {
     justifyContent: 'center',
@@ -921,14 +922,14 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   reviewCellEmpty: {
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
   },
   // Derived TOTAL cell — visually distinct from the editable ones so it reads as an
   // answer rather than an empty field the pharmacist is expected to fill.
   reviewCellComputed: {
-    color: '#4F46E5',
+    color: Colors.light.primary,
     fontWeight: '800',
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     borderColor: 'transparent',
   },
   verifyButton: {
@@ -988,8 +989,8 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   unitsToggleButtonHint: {
-    backgroundColor: '#EEF2FF',
-    borderColor: '#C7D2FE',
+    backgroundColor: Colors.light.primaryLight,
+    borderColor: Colors.light.primaryBorder,
   },
   unitsPanel: {
     width: '100%',
@@ -1070,7 +1071,7 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
     textAlign: 'center',
     paddingVertical: 20,
   },
@@ -1139,9 +1140,9 @@ const styles = StyleSheet.create({
     height: 20,
   },
   editorContainer: {
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     borderWidth: 2,
-    borderColor: '#4F46E5',
+    borderColor: Colors.light.primary,
     borderRadius: 16,
     padding: 12,
     marginBottom: 10,
@@ -1198,7 +1199,7 @@ const styles = StyleSheet.create({
     color: '#64748B',
   },
   modeTabTextActive: {
-    color: '#4F46E5',
+    color: Colors.light.primary,
     fontWeight: '700',
   },
   fieldLabel: {
@@ -1257,7 +1258,7 @@ const styles = StyleSheet.create({
   hintText: {
     fontSize: 12,
     fontWeight: '500',
-    color: '#4F46E5',
+    color: Colors.light.primary,
     flex: 1,
   },
 });

@@ -4,14 +4,14 @@ import { useAuth } from '../contexts/AuthContext';
 import { billApi, productApi, ledgerApi, expiryApi } from '../services/api';
 import { formatDDMMYYYYOr } from '../utils/dateFormat';
 import { formatINRShort } from '../utils/money';
+import { getExpiryColors, NO_DATE_LABEL } from '../utils/expiryStatus';
 import {
   Package, Truck, ScanLine, ShoppingCart, ChevronRight, CalendarClock, Clock, AlertTriangle,
   ClipboardList, Download, Wallet, IndianRupee, HeartPulse, Undo2, FileEdit,
 } from 'lucide-react';
 
 // Setu brand
-const TEAL = '#0F6E56';
-const TEAL_TINT = '#e7f3ef';
+const TEAL = 'var(--primary)';
 const AMBER = '#EF9F27';
 const AMBER_DARK = '#9a5b05';
 const AMBER_TINT = '#fef4e4';
@@ -38,11 +38,10 @@ const MORE_TILES = [
 ];
 
 function urgency(days) {
-  if (days == null) return { color: '#64748b', bg: '#f1f5f9', label: 'No date' };
-  if (days <= 0) return { color: RED, bg: '#fff1eb', label: 'Expires today' };
-  if (days <= 30) return { color: RED, bg: '#fff1eb', label: `${days}d left` };
-  if (days <= 60) return { color: AMBER_DARK, bg: AMBER_TINT, label: `${days}d left` };
-  return { color: TEAL, bg: TEAL_TINT, label: `${days}d left` };
+  const colors = getExpiryColors(days);
+  if (days == null) return { ...colors, label: NO_DATE_LABEL };
+  // The server never sends expired batches here
+  return { ...colors, label: days <= 0 ? 'Expires today' : `${days}d left` };
 }
 
 /** Same prefill as the Expiry page's Return button (and mobile buildReturnParams). */
@@ -181,7 +180,7 @@ export default function DashboardPage() {
                       <td style={{ fontWeight: 600 }}>{item.name}<div style={{ fontSize: 12, color: '#64748b', fontWeight: 400 }}>Batch {item.batchNumber || 'N/A'}</div></td>
                       <td>
                         {item.expiryDate}{' '}
-                        <span style={{ display: 'inline-block', marginLeft: 6, padding: '2px 8px', borderRadius: 8, fontSize: 12, fontWeight: 700, background: u.bg, color: u.color }}>{u.label}</span>
+                        <span style={{ display: 'inline-block', marginLeft: 6, padding: '2px 8px', borderRadius: 8, fontSize: 12, fontWeight: 700, background: u.bg, color: u.text }}>{u.label}</span>
                       </td>
                       <td>{item.remainingQty != null ? item.remainingQty : item.quantity}</td>
                       <td>{item.distributor || '—'}</td>
@@ -200,7 +199,7 @@ export default function DashboardPage() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 10, marginBottom: 24 }}>
         {MORE_TILES.map(({ to, Icon, title }) => (
           <Link key={to} to={to} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: '14px 8px', background: '#fff', border: '1px solid #eef2f1', borderRadius: 12, textDecoration: 'none', color: '#334155', fontWeight: 700, fontSize: 13 }}>
-            <Icon size={20} color={TEAL} />
+            <Icon size={20} style={{ color: TEAL }} />
             {title}
           </Link>
         ))}

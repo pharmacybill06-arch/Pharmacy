@@ -16,6 +16,7 @@ import Card from '@/components/ui/Card';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import PressableScale from '@/components/ui/PressableScale';
+import { Colors } from '@/constants/theme';
 
 function formatAmount(amount) {
   const n = parseFloat(amount) || 0;
@@ -132,13 +133,13 @@ export default function DistributorLedgerListScreen({
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#4F46E5']} tintColor="#4F46E5" />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.light.primary]} tintColor={Colors.light.primary} />
           }
         />
 
         {onScanScreenshot && (
           <Pressable
-            style={({ pressed }) => [styles.scanFab, { bottom: 24 + insets.bottom }, pressed && { opacity: 0.85 }]}
+            style={({ pressed }) => [styles.scanFab, { bottom: 24 + insets.bottom }, pressed && { backgroundColor: Colors.light.primaryDark }]}
             onPress={onScanScreenshot}
             accessibilityLabel="Scan UPI payment screenshot"
           >
@@ -157,8 +158,8 @@ const styles = StyleSheet.create({
   listContent: { padding: 16, paddingBottom: 96 },
   scanFab: {
     position: 'absolute', right: 16, bottom: 24, flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: '#4F46E5', borderRadius: 999, paddingHorizontal: 18, paddingVertical: 14,
-    shadowColor: '#4F46E5', shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6,
+    backgroundColor: Colors.light.primary, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 14,
+    shadowColor: Colors.light.primary, shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6,
   },
   scanFabText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 },
 
@@ -188,19 +189,19 @@ const styles = StyleSheet.create({
   rowPressed: { opacity: 0.7 },
   avatar: {
     width: 44, height: 44, borderRadius: 14,
-    backgroundColor: '#EEF2FF', justifyContent: 'center', alignItems: 'center',
-    borderWidth: 1, borderColor: '#C7D2FE', marginRight: 12,
+    backgroundColor: Colors.light.primaryLight, justifyContent: 'center', alignItems: 'center',
+    borderWidth: 1, borderColor: Colors.light.primaryBorder, marginRight: 12,
   },
-  avatarText: { fontSize: 17, fontWeight: '700', color: '#4F46E5' },
+  avatarText: { fontSize: 17, fontWeight: '700', color: Colors.light.primary },
   rowMain: { flex: 1, marginRight: 8 },
   rowNameLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   rowName: { fontSize: 15, fontWeight: '600', color: '#0F172A', flexShrink: 1 },
-  rowMeta: { fontSize: 12, color: '#94A3B8', marginTop: 3 },
+  rowMeta: { fontSize: 12, color: Colors.light.textMuted, marginTop: 3 },
   overdueBadge: { backgroundColor: '#FEE2E2', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, borderWidth: 1, borderColor: '#FECACA' },
   overdueBadgeText: { fontSize: 9, fontWeight: '700', color: '#DC2626', textTransform: 'uppercase', letterSpacing: 0.3 },
   rowRight: { alignItems: 'flex-end' },
   rowOutstanding: { fontSize: 15, fontWeight: '700', color: '#0F172A' },
-  rowOutstandingZero: { color: '#94A3B8' },
+  rowOutstandingZero: { color: Colors.light.textMuted },
   rowOverdue: { fontSize: 11, color: '#DC2626', marginTop: 3, fontWeight: '600' },
 
   emptyContainer: { alignItems: 'center', paddingVertical: 48, paddingHorizontal: 32 },

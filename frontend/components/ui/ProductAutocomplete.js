@@ -14,6 +14,7 @@ import { ThemedText } from '@/components/themed-text';
 import BottomInsetSpacer from '@/components/ui/BottomInsetSpacer';
 import { Ionicons } from '@expo/vector-icons';
 import { useProductSearch, useProductAutofill } from '@/hooks/useProducts';
+import { Colors } from '@/constants/theme';
 
 /**
  * Autocomplete Suggestion Item
@@ -141,7 +142,7 @@ export default function ProductAutocomplete({
           value={value}
           onChangeText={handleTextChange}
           placeholder={placeholder}
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={Colors.light.placeholder}
           onFocus={handleFocus}
           onBlur={handleBlur}
           editable={!disabled}
@@ -259,7 +260,7 @@ export function ProductAutocompleteModal({
         {item.defaultRate && (
           <ThemedText style={styles.modalItemRate}>₹{item.defaultRate}</ThemedText>
         )}
-        <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
+        <Ionicons name="chevron-forward" size={16} color={Colors.light.iconMuted} />
       </View>
     </Pressable>
   ), [handleSelect]);
@@ -289,7 +290,7 @@ export function ProductAutocompleteModal({
             value={value}
             onChangeText={handleTextChange}
             placeholder="Search products..."
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={Colors.light.placeholder}
             autoFocus
             autoCapitalize="words"
             autoCorrect={false}
@@ -299,7 +300,7 @@ export function ProductAutocompleteModal({
           )}
           {value.length > 0 && !isSearching && (
             <Pressable onPress={() => handleTextChange('')}>
-              <Ionicons name="close-circle" size={20} color="#94A3B8" />
+              <Ionicons name="close-circle" size={20} color={Colors.light.iconMuted} />
             </Pressable>
           )}
         </View>
@@ -315,7 +316,7 @@ export function ProductAutocompleteModal({
           ListHeaderComponent={
             value.length > 0 && (
               <Pressable style={styles.createNewItem} onPress={handleCreateNew}>
-                <Ionicons name="add-circle" size={24} color="#4F46E5" />
+                <Ionicons name="add-circle" size={24} color={Colors.light.primary} />
                 <View style={styles.createNewContent}>
                   <ThemedText style={styles.createNewText}>
                     Use "{value}"
@@ -367,7 +368,7 @@ const styles = StyleSheet.create({
   },
   inputDisabled: {
     backgroundColor: '#F9FAFB',
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
   },
   loader: {
     position: 'absolute',
@@ -418,7 +419,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#F9FAFB',
   },
   suggestionItemSelected: {
-    backgroundColor: '#EBF5FF',
+    backgroundColor: Colors.light.primaryLight,
   },
   suggestionContent: {
     flex: 1,
@@ -539,7 +540,7 @@ const styles = StyleSheet.create({
   createNewItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EBF5FF',
+    backgroundColor: Colors.light.primaryLight,
     padding: 14,
     borderRadius: 12,
     marginBottom: 12,
@@ -551,7 +552,7 @@ const styles = StyleSheet.create({
   createNewText: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#4F46E5',
+    color: Colors.light.primary,
   },
   createNewSub: {
     fontSize: 12,

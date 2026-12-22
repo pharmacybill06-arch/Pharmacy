@@ -233,7 +233,7 @@ export default function DistributorDetailPage() {
             <>
               <div style={{ display: 'flex', gap: 32, marginBottom: 12 }}>
                 <div><div style={{ fontSize: 18, fontWeight: 700 }}>{formatINR(payments.stats.totalPaid)}</div><div style={{ fontSize: 12, color: '#6b7280' }}>Total Paid</div></div>
-                <div><div style={{ fontSize: 18, fontWeight: 700, color: '#4f46e5' }}>{payments.stats.totalPayments}</div><div style={{ fontSize: 12, color: '#6b7280' }}>Payments</div></div>
+                <div><div style={{ fontSize: 18, fontWeight: 700, color: 'var(--primary)' }}>{payments.stats.totalPayments}</div><div style={{ fontSize: 12, color: '#6b7280' }}>Payments</div></div>
               </div>
               {payments.payments.map((p) => (
                 <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 0', borderTop: '1px solid #f1f5f9', fontSize: 14 }}>

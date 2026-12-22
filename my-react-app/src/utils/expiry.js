@@ -23,3 +23,12 @@ export function parseExpiryDate(value) {
   const parsed = new Date(text);
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
+
+/** Whole days until expiry (negative = expired, 0 = today), or null when there is no readable date. */
+export function daysUntilExpiry(value) {
+  const parsed = parseExpiryDate(value);
+  if (!parsed) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.ceil((parsed.getTime() - today.getTime()) / 86_400_000);
+}

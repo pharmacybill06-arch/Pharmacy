@@ -1,5 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { Colors } from '@/constants/theme';
 
 /**
  * Small spinner at the end of an infinitely-scrolling list. Replaces the old
@@ -10,7 +11,7 @@ export default function ListFooterLoader({ loading }) {
   if (!loading) return <View style={styles.spacer} />;
   return (
     <View style={styles.loader}>
-      <ActivityIndicator size="small" color="#4F46E5" />
+      <ActivityIndicator size="small" color={Colors.light.primary} />
     </View>
   );
 }

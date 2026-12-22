@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, TextInput, Modal, Pressable, Platform } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Ionicons } from '@expo/vector-icons';
+import { Colors } from '@/constants/theme';
 
 /**
  * DateField Component
@@ -55,7 +56,7 @@ export default function DateField({
           value={localValue}
           onChangeText={handleTextChange}
           placeholder={placeholder}
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={Colors.light.placeholder}
           keyboardType="numeric"
           maxLength={10}
           autoCapitalize="none"

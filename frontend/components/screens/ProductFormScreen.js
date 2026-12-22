@@ -21,6 +21,7 @@ import UnitPickerField from '@/components/ui/UnitPickerField';
 import { PACK_LABELS, BASE_UNITS } from '@/constants/units';
 import { useProductCRUD } from '@/hooks/useProducts';
 import { useToast } from '@/contexts/ToastContext';
+import { Colors } from '@/constants/theme';
 
 /**
  * Form Input Component with validation
@@ -49,7 +50,7 @@ const FormField = ({
       value={value}
       onChangeText={onChangeText}
       placeholder={placeholder}
-      placeholderTextColor="#94A3B8"
+      placeholderTextColor={Colors.light.placeholder}
       keyboardType={keyboardType}
       autoFocus={autoFocus}
       autoCapitalize="words"
@@ -264,7 +265,7 @@ export default function ProductFormScreen({
               
               {isEditing ? (
                 <View style={styles.stockSummaryBox}>
-                  <Ionicons name="layers-outline" size={18} color="#4F46E5" />
+                  <Ionicons name="layers-outline" size={18} color={Colors.light.primary} />
                   <View style={{ flex: 1 }}>
                     <ThemedText style={styles.stockSummaryText}>
                       {product?.batchSummary
@@ -467,7 +468,7 @@ export default function ProductFormScreen({
                   value={formData.notes}
                   onChangeText={(v) => updateField('notes', v)}
                   placeholder="Add any additional notes..."
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={Colors.light.placeholder}
                   multiline
                   numberOfLines={4}
                   textAlignVertical="top"
@@ -537,7 +538,7 @@ const styles = StyleSheet.create({
   sectionSubtitle: {
     fontSize: 12,
     fontWeight: '500',
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
     marginBottom: 16,
   },
   fieldContainer: {
@@ -597,7 +598,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 10,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     borderRadius: 12,
     padding: 13,
     marginBottom: 14,
@@ -646,8 +647,8 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   scheduleOptionActive: {
-    backgroundColor: '#EEF2FF',
-    borderColor: '#4F46E5',
+    backgroundColor: Colors.light.primaryLight,
+    borderColor: Colors.light.primary,
   },
   scheduleOptionRestricted: {
     backgroundColor: '#FEF2F2',
@@ -656,10 +657,10 @@ const styles = StyleSheet.create({
   scheduleOptionText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
   },
   scheduleOptionTextActive: {
-    color: '#4F46E5',
+    color: Colors.light.primary,
   },
   scheduleOptionTextRestricted: {
     color: '#DC2626',
@@ -686,13 +687,13 @@ const styles = StyleSheet.create({
   infoCard: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     padding: 14,
     borderRadius: 14,
     gap: 10,
     marginTop: 8,
     borderWidth: 1,
-    borderColor: '#C7D2FE',
+    borderColor: Colors.light.primaryBorder,
   },
   infoText: {
     flex: 1,

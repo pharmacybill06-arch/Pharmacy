@@ -133,7 +133,7 @@ export function ItemEditModal({ item, userId, saving, onClose, onSave }) {
         )}
       </div>
       {relinked && (
-        <div style={{ display: 'flex', gap: 8, padding: 10, borderRadius: 8, background: '#eef2ff', color: '#4338ca', fontSize: 13, marginBottom: 12 }}>
+        <div style={{ display: 'flex', gap: 8, padding: 10, borderRadius: 8, background: 'var(--primary-light)', color: 'var(--primary-dark)', fontSize: 13, marginBottom: 12 }}>
           <ArrowLeftRight size={14} style={{ flexShrink: 0, marginTop: 2 }} /> This will move this line's stock onto the newly picked product.
         </div>
       )}

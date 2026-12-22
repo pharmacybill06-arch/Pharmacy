@@ -126,7 +126,7 @@ export default function LedgerDetailPage() {
       </div>
 
       {distributor.onAccountAvailable > 0.005 && advanceBill && (
-        <button type="button" onClick={adjustAdvance} style={{ display: 'flex', width: '100%', alignItems: 'center', gap: 10, padding: '12px 16px', marginBottom: 16, borderRadius: 10, background: '#eef2ff', border: '1px solid #c7d2fe', color: '#3730a3', fontWeight: 600, cursor: 'pointer', textAlign: 'left' }}>
+        <button type="button" onClick={adjustAdvance} style={{ display: 'flex', width: '100%', alignItems: 'center', gap: 10, padding: '12px 16px', marginBottom: 16, borderRadius: 10, background: 'var(--primary-light)', border: '1px solid var(--primary-border)', color: 'var(--primary-dark)', fontWeight: 600, cursor: 'pointer', textAlign: 'left' }}>
           <Wallet size={16} />
           <span style={{ flex: 1 }}>{formatINR(distributor.onAccountAvailable)} advance pada hai — bill me adjust karein?</span>
         </button>
@@ -261,7 +261,7 @@ function PaymentsTab({ payments, distributorId }) {
                   <td>{formatDDMMYYYYOr(p.paymentDate, '—')}</td>
                   <td>
                     <span className="badge badge-primary">{PAYMENT_MODE_LABEL[p.paymentMethod] || p.paymentMethod}</span>
-                    {p.isPostDated && <div style={{ fontSize: 11, color: '#6d28d9', fontWeight: 700, marginTop: 2 }}>Post-dated cheque</div>}
+                    {p.isPostDated && <div style={{ fontSize: 11, color: 'var(--primary-dark)', fontWeight: 700, marginTop: 2 }}>Post-dated cheque</div>}
                   </td>
                   <td style={{ fontFamily: 'monospace', fontSize: 13 }}>{p.referenceNumber || '—'}</td>
                   <td style={{ fontSize: 13, color: '#6b7280' }}>{settled || 'On account'}</td>

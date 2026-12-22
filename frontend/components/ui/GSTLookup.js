@@ -9,6 +9,7 @@ import {
 import { ThemedText } from '@/components/themed-text';
 import { Ionicons } from '@expo/vector-icons';
 import { gstinApi } from '@/services/api';
+import { Colors } from '@/constants/theme';
 
 /**
  * GSTLookup Component
@@ -89,7 +90,7 @@ export default function GSTLookup({ onDistributorFound, onError, initialGstin = 
             value={gstin}
             onChangeText={handleGstinChange}
             placeholder="Enter 15-digit GSTIN"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={Colors.light.placeholder}
             autoCapitalize="characters"
             autoCorrect={false}
             maxLength={15}
@@ -98,7 +99,7 @@ export default function GSTLookup({ onDistributorFound, onError, initialGstin = 
           />
           {gstin.length > 0 && !loading && (
             <Pressable onPress={() => { setGstin(''); setResult(null); setError(null); }} style={styles.clearButton}>
-              <Ionicons name="close-circle" size={18} color="#94A3B8" />
+              <Ionicons name="close-circle" size={18} color={Colors.light.iconMuted} />
             </Pressable>
           )}
         </View>
@@ -223,7 +224,7 @@ export default function GSTLookup({ onDistributorFound, onError, initialGstin = 
           </View>
 
           <View style={styles.resultFooter}>
-            <Ionicons name="information-circle-outline" size={14} color="#4F46E5" />
+            <Ionicons name="information-circle-outline" size={14} color={Colors.light.primary} />
             <ThemedText style={styles.footerText}>
               This distributor info will be used for the bill
             </ThemedText>
@@ -272,7 +273,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#4F46E5',
+    backgroundColor: Colors.light.primary,
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -280,7 +281,7 @@ const styles = StyleSheet.create({
     minWidth: 80,
   },
   lookupButtonDisabled: {
-    backgroundColor: '#93C5FD',
+    backgroundColor: Colors.light.primaryDisabled,
   },
   lookupButtonText: {
     color: '#FFFFFF',
@@ -290,7 +291,7 @@ const styles = StyleSheet.create({
   charCount: {
     fontSize: 11,
     fontWeight: '500',
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
     textAlign: 'right',
     marginTop: 4,
   },
@@ -362,7 +363,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     borderTopWidth: 1,
     borderTopColor: '#BBF7D0',
     paddingHorizontal: 12,
@@ -371,7 +372,7 @@ const styles = StyleSheet.create({
   footerText: {
     fontSize: 11,
     fontWeight: '500',
-    color: '#4F46E5',
+    color: Colors.light.primary,
     flex: 1,
   },
 });

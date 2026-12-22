@@ -45,7 +45,7 @@ export default function PatientsPage() {
 
       <div className="stats-grid" style={{ marginBottom: 24 }}>
         <div className="stat-card">
-          <div className="stat-card-icon" style={{ background: '#eef2ff', color: '#4f46e5' }}><Users size={20} /></div>
+          <div className="stat-card-icon" style={{ background: 'var(--primary-light)', color: 'var(--primary)' }}><Users size={20} /></div>
           <div><div className="stat-card-label">Patients</div><div className="stat-card-value">{patients.length}</div></div>
         </div>
         <div className="stat-card">
@@ -82,7 +82,7 @@ export default function PatientsPage() {
                       <tr key={p.id} style={{ cursor: 'pointer' }} onClick={() => navigate(`/patients/${p.id}`)}>
                         <td>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                            <div style={{ width: 34, height: 34, borderRadius: '50%', background: '#eef2ff', color: '#4f46e5', display: 'grid', placeItems: 'center', fontWeight: 700 }}>
+                            <div style={{ width: 34, height: 34, borderRadius: '50%', background: 'var(--primary-light)', color: 'var(--primary)', display: 'grid', placeItems: 'center', fontWeight: 700 }}>
                               {(p.name || 'P').charAt(0).toUpperCase()}
                             </div>
                             <div><div style={{ fontWeight: 600 }}>{p.name}</div><div style={{ fontSize: 12, color: '#6b7280' }}>{p.phone}</div></div>
@@ -94,7 +94,7 @@ export default function PatientsPage() {
                         </td>
                         <td style={{ color: st.color, fontWeight: 600 }}>{st.label}</td>
                         <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }} onClick={(e) => e.stopPropagation()}>
-                          {tel && <a className="btn btn-ghost btn-icon btn-sm" href={tel} title="Call" aria-label="Call"><Phone size={15} style={{ color: '#4f46e5' }} /></a>}
+                          {tel && <a className="btn btn-ghost btn-icon btn-sm" href={tel} title="Call" aria-label="Call"><Phone size={15} style={{ color: 'var(--primary)' }} /></a>}
                           {wa && <a className="btn btn-ghost btn-icon btn-sm" href={wa} target="_blank" rel="noreferrer" title="WhatsApp refill reminder" aria-label="WhatsApp"><MessageCircle size={15} style={{ color: '#25d366' }} /></a>}
                         </td>
                       </tr>

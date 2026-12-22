@@ -17,6 +17,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { queryKeys, invalidateBillData } from '@/lib/queryClient';
 import { formatDDMMYYYY, ddmmyyyyToIso } from '@/utils/dateFormat';
 import { checkBillHeader, DATE_MESSAGES } from '@/utils/dateRules';
+import { Colors } from '@/constants/theme';
 
 const ISSUE_LABEL = {
   MISSING_INVOICE_NUMBER: 'Invoice number nahi hai',
@@ -206,7 +207,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F8FAFC' },
   content: { padding: 16, paddingBottom: 40 },
   intro: { fontSize: 12, color: '#64748B', marginBottom: 12, lineHeight: 17 },
-  empty: { fontSize: 13, color: '#94A3B8', textAlign: 'center', marginTop: 40 },
+  empty: { fontSize: 13, color: Colors.light.textMuted, textAlign: 'center', marginTop: 40 },
   card: { padding: 16, marginBottom: 12 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 6 },
   distributor: { fontSize: 15, fontWeight: '700', color: '#0F172A' },

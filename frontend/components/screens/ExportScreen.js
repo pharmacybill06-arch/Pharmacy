@@ -15,6 +15,7 @@ import AppBar from '@/components/ui/AppBar';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import DateField from '@/components/ui/DateField';
 import { ddmmyyyyToIso, isoToDdmmyyyy } from '@/utils/dateFormat';
+import { Colors } from '@/constants/theme';
 
 /**
  * Export Data — Excel/CSV export of everything in Setu.
@@ -31,8 +32,8 @@ const EXPORT_TYPES = [
     subtitle: 'For import into Marg, Logic, Tally',
     detail: 'One row per bill line, plus a GST summary sheet for your accountant.',
     icon: 'receipt-outline',
-    color: '#4F46E5',
-    background: '#EEF2FF',
+    color: Colors.light.primary,
+    background: Colors.light.primaryLight,
     hasDateRange: true,
     hasDistributor: true,
   },
@@ -124,13 +125,13 @@ function DistributorPicker({ visible, distributors, selectedIds, multi, onToggle
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
         <AppBar title="Select Distributor" onBack={onClose} />
         <View style={styles.searchBar}>
-          <Ionicons name="search" size={18} color="#94A3B8" />
+          <Ionicons name="search" size={18} color={Colors.light.iconMuted} />
           <TextInput
             style={styles.searchInput}
             value={query}
             onChangeText={setQuery}
             placeholder="Search distributors…"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={Colors.light.placeholder}
           />
         </View>
         <ScrollView contentContainerStyle={{ padding: 16 }}>
@@ -148,7 +149,7 @@ function DistributorPicker({ visible, distributors, selectedIds, multi, onToggle
                   </ThemedText>
                 </View>
                 <ThemedText style={styles.pickerRowText} numberOfLines={1}>{d.name}</ThemedText>
-                {selected && <Ionicons name="checkmark-circle" size={22} color="#4F46E5" />}
+                {selected && <Ionicons name="checkmark-circle" size={22} color={Colors.light.primary} />}
               </Pressable>
             );
           })}
@@ -382,7 +383,7 @@ export default function ExportScreen({
                   ? distributors.find((d) => d.id === distributorIds[0])?.name || '1 selected'
                   : `${distributorIds.length} selected`}
               </ThemedText>
-              <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+              <Ionicons name="chevron-forward" size={18} color={Colors.light.iconMuted} />
             </Pressable>
           </View>
         )}
@@ -470,7 +471,7 @@ export default function ExportScreen({
         {/* Row count preview */}
         <View style={[styles.previewCard, noData && styles.previewCardEmpty]}>
           {previewLoading ? (
-            <ActivityIndicator color="#4F46E5" />
+            <ActivityIndicator color={Colors.light.primary} />
           ) : missingDistributor ? (
             <ThemedText style={styles.previewTextEmpty}>
               Choose a distributor to continue
@@ -527,8 +528,8 @@ const styles = StyleSheet.create({
     width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center',
   },
   typeTitle: { fontSize: 15.5, fontWeight: '700', color: '#0F172A' },
-  typeSubtitle: { fontSize: 12.5, fontWeight: '600', color: '#4F46E5', marginTop: 2 },
-  typeDetail: { fontSize: 12, color: '#94A3B8', marginTop: 5, lineHeight: 17 },
+  typeSubtitle: { fontSize: 12.5, fontWeight: '600', color: Colors.light.primary, marginTop: 2 },
+  typeDetail: { fontSize: 12, color: Colors.light.textMuted, marginTop: 5, lineHeight: 17 },
 
   section: { marginBottom: 20 },
   sectionTitle: {
@@ -545,12 +546,12 @@ const styles = StyleSheet.create({
     flex: 1, alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12,
     borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#E2E8F0',
   },
-  chipActive: { backgroundColor: '#EEF2FF', borderColor: '#4F46E5' },
+  chipActive: { backgroundColor: Colors.light.primaryLight, borderColor: Colors.light.primary },
   chipText: { fontSize: 13, fontWeight: '600', color: '#64748B' },
-  chipTextActive: { color: '#4F46E5', fontWeight: '700' },
+  chipTextActive: { color: Colors.light.primary, fontWeight: '700' },
 
-  rangeHint: { fontSize: 12.5, color: '#94A3B8', marginTop: 10, fontWeight: '600' },
-  formatHint: { fontSize: 12, color: '#94A3B8', marginTop: 10, lineHeight: 17 },
+  rangeHint: { fontSize: 12.5, color: Colors.light.textMuted, marginTop: 10, fontWeight: '600' },
+  formatHint: { fontSize: 12, color: Colors.light.textMuted, marginTop: 10, lineHeight: 17 },
 
   row: { flexDirection: 'row', gap: 12, marginTop: 12 },
   halfField: { flex: 1 },
@@ -566,12 +567,12 @@ const styles = StyleSheet.create({
     borderRadius: 14, padding: 14, marginBottom: 8, borderWidth: 1, borderColor: '#F1F5F9',
   },
   toggleLabel: { fontSize: 13.5, fontWeight: '600', color: '#0F172A' },
-  toggleHint: { fontSize: 11.5, color: '#94A3B8', marginTop: 2 },
+  toggleHint: { fontSize: 11.5, color: Colors.light.textMuted, marginTop: 2 },
   toggle: {
     width: 46, height: 27, borderRadius: 14, backgroundColor: '#E2E8F0',
     padding: 3, justifyContent: 'center',
   },
-  toggleOn: { backgroundColor: '#4F46E5' },
+  toggleOn: { backgroundColor: Colors.light.primary },
   toggleKnob: {
     width: 21, height: 21, borderRadius: 11, backgroundColor: '#FFFFFF',
   },
@@ -599,13 +600,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFFFFF',
     borderRadius: 14, padding: 14, marginBottom: 8, borderWidth: 1.5, borderColor: '#E2E8F0',
   },
-  pickerRowSelected: { borderColor: '#4F46E5', backgroundColor: '#F5F7FF' },
+  pickerRowSelected: { borderColor: Colors.light.primary, backgroundColor: Colors.light.primaryLight },
   pickerAvatar: {
-    width: 36, height: 36, borderRadius: 12, backgroundColor: '#EEF2FF',
+    width: 36, height: 36, borderRadius: 12, backgroundColor: Colors.light.primaryLight,
     justifyContent: 'center', alignItems: 'center',
   },
-  pickerAvatarText: { fontSize: 14, fontWeight: '700', color: '#4F46E5' },
+  pickerAvatarText: { fontSize: 14, fontWeight: '700', color: Colors.light.primary },
   pickerRowText: { flex: 1, fontSize: 14, fontWeight: '600', color: '#0F172A' },
   pickerFooter: { padding: 16, borderTopWidth: 1, borderTopColor: '#E2E8F0', backgroundColor: '#FFFFFF' },
-  emptyHint: { textAlign: 'center', color: '#94A3B8', marginTop: 32, fontSize: 13 },
+  emptyHint: { textAlign: 'center', color: Colors.light.textMuted, marginTop: 32, fontSize: 13 },
 });

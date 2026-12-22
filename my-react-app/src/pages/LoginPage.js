@@ -119,7 +119,7 @@ export default function LoginPage() {
         {step === 'phone' && (
           <form onSubmit={handleSendOtp}>
             {sessionNotice && (
-              <div style={{ background: '#E7F5F0', color: '#0F6E56', padding: '10px 12px', borderRadius: 8, fontSize: 13, marginBottom: 12 }}>
+              <div style={{ background: '#E7F5F0', color: 'var(--primary)', padding: '10px 12px', borderRadius: 8, fontSize: 13, marginBottom: 12 }}>
                 {sessionNotice}
               </div>
             )}
@@ -164,7 +164,7 @@ export default function LoginPage() {
                 <p style={{ fontSize: 11, fontWeight: 600, color: '#854d0e', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                   📋 OTP (Dev Mode)
                 </p>
-                <p style={{ fontSize: 28, fontWeight: 900, letterSpacing: '0.3em', color: '#1e40af', fontFamily: 'monospace' }}>
+                <p style={{ fontSize: 28, fontWeight: 900, letterSpacing: '0.3em', color: 'var(--primary-dark)', fontFamily: 'monospace' }}>
                   {devOtp}
                 </p>
               </div>

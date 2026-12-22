@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
+  Pressable,
   View,
   Text,
   TextInput,
@@ -19,6 +20,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { authApi } from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
+import { Colors } from '@/constants/theme';
 
 const { width, height } = Dimensions.get('window');
 
@@ -177,7 +179,7 @@ export default function LoginScreen() {
                     ref={inputRef}
                     style={styles.input}
                     placeholder="Enter mobile number"
-                    placeholderTextColor="#999"
+                    placeholderTextColor={Colors.light.placeholder}
                     keyboardType="phone-pad"
                     value={phoneNumber}
                     onChangeText={(text) => {
@@ -192,15 +194,15 @@ export default function LoginScreen() {
                       onPress={() => setPhoneNumber('')}
                       style={styles.clearButton}
                     >
-                      <Ionicons name="close-circle" size={20} color="#999" />
+                      <Ionicons name="close-circle" size={20} color={Colors.light.iconMuted} />
                     </TouchableOpacity>
                   )}
                 </Animated.View>
 
                 {!error && sessionNotice ? (
                   <View style={styles.errorContainer}>
-                    <Ionicons name="shield-checkmark" size={16} color="#0F6E56" />
-                    <Text style={[styles.errorText, { color: '#0F6E56' }]}>{sessionNotice}</Text>
+                    <Ionicons name="shield-checkmark" size={16} color={Colors.light.primary} />
+                    <Text style={[styles.errorText, { color: Colors.light.primary }]}>{sessionNotice}</Text>
                   </View>
                 ) : null}
 
@@ -211,14 +213,14 @@ export default function LoginScreen() {
                   </View>
                 ) : null}
 
-                <TouchableOpacity
-                  style={[
+                <Pressable
+                  style={({ pressed }) => [
                     styles.sendOtpButton,
+                    pressed && styles.sendOtpButtonPressed,
                     (!phoneNumber || isLoading) && styles.sendOtpButtonDisabled
                   ]}
                   onPress={handleSendOtp}
                   disabled={!phoneNumber || isLoading}
-                  activeOpacity={0.8}
                 >
                   {isLoading ? (
                     <ActivityIndicator color="#fff" size="small" />
@@ -228,7 +230,7 @@ export default function LoginScreen() {
                       <Ionicons name="arrow-forward" size={20} color="#fff" />
                     </>
                   )}
-                </TouchableOpacity>
+                </Pressable>
 
                 <Text style={styles.termsText}>
                   By continuing, you agree to our{' '}
@@ -256,11 +258,11 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#4F46E5',
+    backgroundColor: Colors.light.primary,
   },
   gradient: {
     flex: 1,
-    backgroundColor: '#4F46E5',
+    backgroundColor: Colors.light.primary,
     paddingTop: Platform.OS === 'android' ? 25 : 0,
   },
   decoCircle1: {
@@ -413,19 +415,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#4F46E5',
+    backgroundColor: Colors.light.primary,
     borderRadius: 16,
     paddingVertical: 17,
     marginTop: 24,
     gap: 8,
-    shadowColor: '#4F46E5',
+    shadowColor: Colors.light.primary,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 14,
     elevation: 6,
   },
+  sendOtpButtonPressed: {
+    backgroundColor: Colors.light.primaryDark,
+  },
   sendOtpButtonDisabled: {
-    backgroundColor: '#A5B4FC',
+    backgroundColor: Colors.light.primaryDisabled,
     shadowOpacity: 0,
     elevation: 0,
   },
@@ -437,13 +442,13 @@ const styles = StyleSheet.create({
   },
   termsText: {
     fontSize: 12,
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
     textAlign: 'center',
     marginTop: 24,
     lineHeight: 18,
   },
   linkText: {
-    color: '#4F46E5',
+    color: Colors.light.primary,
     fontWeight: '600',
   },
   footer: {

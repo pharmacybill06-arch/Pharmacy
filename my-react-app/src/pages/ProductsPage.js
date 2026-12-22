@@ -8,21 +8,15 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { formatDDMMYYYY } from '../utils/dateFormat';
+import { getExpiryColors, NO_DATE_LABEL } from '../utils/expiryStatus';
 
 const LIMIT = 25;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-function expiryColor(days) {
-  if (days === null || days === undefined) return '#94a3b8';
-  if (days < 90) return '#ef4444';
-  if (days < 180) return '#f59e0b';
-  return '#10b981';
-}
-
 function ExpiryText({ date, days }) {
-  return days !== null && days !== undefined
-    ? <span style={{ color: expiryColor(days) }}>Exp: {date} · {days}d left</span>
-    : <span style={{ color: '#94a3b8' }}>Exp: {date || 'Unknown'}</span>;
+  const { accent } = getExpiryColors(days);
+  if (days !== null && days !== undefined) return <span style={{ color: accent }}>Exp: {date} · {days}d left</span>;
+  return <span style={{ color: accent }}>{date ? `Exp: ${date}` : NO_DATE_LABEL}</span>;
 }
 
 function Modal({ title, onClose, children, footer, width = 480 }) {
@@ -121,7 +115,7 @@ function MergeConfirmModal({ products, merging, onClose, onConfirm }) {
       <p style={{ marginBottom: 10, color: '#4b5563' }}>Which one do you want to keep?</p>
       {products.map((p) => (
         <label key={p.id} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: 10, marginBottom: 6, borderRadius: 8, cursor: 'pointer',
-          border: `1px solid ${p.id === survivorId ? '#4f46e5' : '#e5e7eb'}`, background: p.id === survivorId ? '#eef2ff' : '#fff' }}>
+          border: `1px solid ${p.id === survivorId ? 'var(--primary)' : '#e5e7eb'}`, background: p.id === survivorId ? 'var(--primary-light)' : '#fff' }}>
           <input type="radio" name="survivor" checked={p.id === survivorId} onChange={() => setSurvivorId(p.id)} />
           <div style={{ flex: 1 }}>
             <div style={{ fontWeight: 600 }}>{p.name}</div>
@@ -212,7 +206,7 @@ function IdentifyModal({ state, onClose, onMerge, onSaveAsNew }) {
             onClick={() => onSaveAsNew({ name: result.nameCollision ? null : corrected, salt: ai.salt, manufacturer: ai.manufacturer })}>
             <Bookmark size={14} /> {isApplying ? 'Saving…' : corrected && !result.nameCollision ? 'Save as a new product (corrected)' : 'Save as a new product'}
           </button>
-          <p style={{ fontSize: 12, color: '#9ca3af', marginTop: 10 }}>
+          <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 10 }}>
             AI suggestion from {result.candidatesConsidered} catalog {result.candidatesConsidered === 1 ? 'entry' : 'entries'} and this product's invoice history. Always check against the physical pack before merging.
           </p>
         </>
@@ -433,7 +427,7 @@ export default function ProductsPage() {
       )}
 
       {mergeMode && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', marginBottom: 12, borderRadius: 8, background: '#eef2ff', color: '#3730a3' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', marginBottom: 12, borderRadius: 8, background: 'var(--primary-light)', color: 'var(--primary-dark)' }}>
           <span style={{ flex: 1 }}>Select 2 products that are the same drug ({mergeSelection.length}/2 selected)</span>
           <button className="btn btn-primary btn-sm" disabled={mergeSelection.length !== 2} onClick={() => setMergeOpen(true)}>Merge selected</button>
         </div>
@@ -471,12 +465,12 @@ export default function ProductsPage() {
                     const match = (p.batches || []).find((b) => b.matchedSearch);
                     return (
                       <React.Fragment key={p.id}>
-                        <tr style={{ cursor: 'pointer', background: selected ? '#eef2ff' : undefined }}
+                        <tr style={{ cursor: 'pointer', background: selected ? 'var(--primary-light)' : undefined }}
                           onClick={() => (mergeMode ? toggleSelect(p) : setExpandedId(expanded ? null : p.id))}>
                           {mergeMode && <td><input type="checkbox" readOnly checked={selected} aria-label={`Select ${p.name}`} /></td>}
                           <td>
                             <div style={{ fontWeight: 600 }}>{p.name}</div>
-                            {match && <div style={{ fontSize: 12, color: '#4f46e5' }}>Invoice #{match.invoiceNumber} · {match.distributorName} · {match.invoiceDate || ''}</div>}
+                            {match && <div style={{ fontSize: 12, color: 'var(--primary)' }}>Invoice #{match.invoiceNumber} · {match.distributorName} · {match.invoiceDate || ''}</div>}
                           </td>
                           <td style={{ fontSize: 13 }}><ExpiryText date={p.earliestExpiry} days={p.daysToEarliestExpiry} /></td>
                           <td style={{ fontSize: 13, color: '#4b5563' }}>
@@ -486,8 +480,8 @@ export default function ProductsPage() {
                           <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }} onClick={(e) => e.stopPropagation()}>
                             {!mergeMode && (
                               <>
-                                <button className="btn btn-ghost btn-icon btn-sm" title="Sell" aria-label="Sell" onClick={() => navigate('/sales/new', { state: { product: p } })}><ShoppingCart size={14} style={{ color: '#4f46e5' }} /></button>
-                                <button className="btn btn-ghost btn-icon btn-sm" title="What is this product?" aria-label="What is this product?" onClick={() => openIdentify(p)}><Sparkles size={14} style={{ color: '#7c3aed' }} /></button>
+                                <button className="btn btn-ghost btn-icon btn-sm" title="Sell" aria-label="Sell" onClick={() => navigate('/sales/new', { state: { product: p } })}><ShoppingCart size={14} style={{ color: 'var(--primary)' }} /></button>
+                                <button className="btn btn-ghost btn-icon btn-sm" title="What is this product?" aria-label="What is this product?" onClick={() => openIdentify(p)}><Sparkles size={14} style={{ color: 'var(--primary)' }} /></button>
                                 <Link to={`/products/${p.id}/edit`} className="btn btn-ghost btn-icon btn-sm" title="Edit" aria-label="Edit"><Edit size={14} /></Link>
                                 <button className="btn btn-ghost btn-icon btn-sm" title="Delete" aria-label="Delete" onClick={() => remove(p)}><Trash2 size={14} style={{ color: '#dc2626' }} /></button>
                                 <button className="btn btn-ghost btn-icon btn-sm" aria-label={expanded ? 'Collapse' : 'Expand'} onClick={() => setExpandedId(expanded ? null : p.id)}>

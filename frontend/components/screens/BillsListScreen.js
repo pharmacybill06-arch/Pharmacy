@@ -17,6 +17,7 @@ import { formatDDMMYYYY, billDisplayDateShort } from '@/utils/dateFormat';
 import { FlashList } from '@shopify/flash-list';
 import PressableScale from '@/components/ui/PressableScale';
 import { SkeletonList } from '@/components/ui/Skeleton';
+import { Colors } from '@/constants/theme';
 
 /**
  * Bill List Item Component (Memoized for performance)
@@ -165,7 +166,7 @@ export default function BillsListScreen({
             <TextInput
               style={styles.searchInput}
               placeholder="Search invoice #, distributor, date..."
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={Colors.light.placeholder}
               value={searchQuery}
               onChangeText={setSearchQuery}
             />
@@ -323,7 +324,7 @@ const styles = StyleSheet.create({
   emptySubtitle: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
     marginTop: 8,
   },
   skeletonContainer: {
