@@ -682,7 +682,7 @@ const EmptyState = ({ hasActiveFilters, onClearFilters, onAddPress }) => (
  * Batch-aware product list: search across name/batch/invoice, distributor +
  * expiry-month + received-date filters, FEFO sort, expand-in-place batch view.
  */
-export default function ProductsListScreen({ userId, onBack, onProductPress, onAddPress, onSellPress }) {
+export default function ProductsListScreen({ userId, onBack, onProductPress, onAddPress, onSellPress, refreshKey = 0 }) {
   const toast = useToast();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -749,7 +749,13 @@ export default function ProductsListScreen({ userId, onBack, onProductPress, onA
     distributorApi.getDistributors(userId).then((res) => {
       setDistributors(res.distributors || []);
     }).catch(() => {});
-  }, [userId]);
+  }, [userId, refreshKey]);
+
+  // Fresh stock when the caller asks for it (first load is done by the hook)
+  useEffect(() => {
+    if (refreshKey > 0) refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshKey]);
 
   // Heuristic duplicate-name suggestions — surfaced as a banner nudging toward Merge mode,
   // never auto-merged

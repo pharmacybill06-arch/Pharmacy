@@ -10,12 +10,14 @@ import {
   Platform,
   Modal,
 } from 'react-native';
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import BottomInsetSpacer from '@/components/ui/BottomInsetSpacer';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { Ionicons } from '@expo/vector-icons';
 import AppBar from '@/components/ui/AppBar';
 import PrimaryButton from '@/components/ui/PrimaryButton';
+import { useHardwareBack } from '@/components/navigation/tabBar';
 import { useProductSearch } from '@/hooks/useProducts';
 import { Colors } from '@/constants/theme';
 
@@ -408,6 +410,15 @@ export default function QuickSellScreen({
   const [doctorName, setDoctorName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const searchInputRef = useRef(null);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+
+  // Going back drops the sale, so ask first once an item has been picked
+  const hasEntry = cart.length > 0 || !!activeProduct;
+  const handleBack = useCallback(() => {
+    if (hasEntry) setConfirmLeave(true);
+    else onBack();
+  }, [hasEntry, onBack]);
+  useHardwareBack(handleBack);
 
   const { query, results, isSearching, search, clearSearch } = useProductSearch(userId, {
     debounceMs: 200,
@@ -465,7 +476,17 @@ export default function QuickSellScreen({
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <AppBar title="Quick Sell" onBack={onBack} />
+      <ConfirmDialog
+        visible={confirmLeave}
+        title="Leave this sale?"
+        message="Ye sale abhi save nahi hui hai. Wapas gaye to bhara hua data hat jayega."
+        type="warning"
+        confirmText="Leave"
+        cancelText="Stay"
+        onConfirm={onBack}
+        onCancel={() => setConfirmLeave(false)}
+      />
+      <AppBar title="Quick Sell" onBack={handleBack} />
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}

@@ -17,15 +17,11 @@ export default function BillUploadScreen({
   onTakePhoto,
   onPickFile,
   onPickPdf,
-  onBack,
 }) {
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-        <AppBar
-          title="Scan Expiry"
-          onBack={onBack}
-        />
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+        <AppBar title="Scan Expiry" />
 
         <ScrollView
           contentContainerStyle={styles.scrollContent}
@@ -186,7 +182,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F8FAFC',
-    paddingTop: Platform.OS === 'android' ? 25 : 0,
   },
   safeArea: {
     flex: 1,

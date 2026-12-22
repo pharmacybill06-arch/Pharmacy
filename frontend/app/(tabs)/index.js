@@ -23,24 +23,6 @@ const RED = '#C2410C';
 
 const NEEDS_ATTENTION_LIMIT = 5;
 
-/** The four things a pharmacist does every day. Everything else lives under More. */
-const MAIN_TILES = [
-  { key: 'scan', title: 'Scan Bill', icon: 'document-scanner', to: '/explore' },
-  { key: 'sell', title: 'Quick Sell', icon: 'point-of-sale', to: '/sales?view=sell' },
-  { key: 'products', title: 'Products', icon: 'inventory-2', to: '/products' },
-  { key: 'distributors', title: 'Distributors', icon: 'business', to: '/distributors' },
-];
-
-const MORE_TILES = [
-  { key: 'khata', title: 'Khata', icon: 'account-balance-wallet', to: '/ledger' },
-  { key: 'upi', title: 'UPI', icon: 'payment', to: '/payments' },
-  { key: 'refills', title: 'Refills', icon: 'medical-services', to: '/patients' },
-  { key: 'export', title: 'Export', icon: 'file-download', to: '/exports' },
-  { key: 'sales', title: 'Daily Sales', icon: 'receipt-long', to: '/sales' },
-  { key: 'returns', title: 'Returns', icon: 'assignment-return', to: '/purchase-returns' },
-  { key: 'expiry-report', title: 'Expiry Report', icon: 'event-note', to: '/expiry-report' },
-];
-
 function rupees(n) {
   return `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
 }
@@ -209,22 +191,6 @@ export default function HomeScreen() {
               </Pressable>
             )}
 
-            {/* Main tiles — 2x2 so no name gets cut */}
-            <View style={styles.tileGrid}>
-              {MAIN_TILES.map((t) => (
-                <Pressable
-                  key={t.key}
-                  style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]}
-                  onPress={() => go(t.to)}
-                >
-                  <View style={styles.tileIcon}>
-                    <MaterialIcons name={t.icon} size={24} color="#FFFFFF" />
-                  </View>
-                  <ThemedText style={styles.tileTitle} numberOfLines={1}>{t.title}</ThemedText>
-                </Pressable>
-              ))}
-            </View>
-
             {/* Needs Attention — top 5 batches expiring within 90 days, soonest first */}
             <View style={styles.sectionHeader}>
               <ThemedText style={styles.sectionTitle}>Needs Attention</ThemedText>
@@ -262,21 +228,6 @@ export default function HomeScreen() {
                 ))}
               </View>
             )}
-
-            {/* More */}
-            <ThemedText style={[styles.sectionTitle, { marginTop: 24, marginBottom: 12 }]}>More</ThemedText>
-            <View style={styles.moreGrid}>
-              {MORE_TILES.map((t) => (
-                <Pressable
-                  key={t.key}
-                  style={({ pressed }) => [styles.moreTile, pressed && styles.tilePressed]}
-                  onPress={() => go(t.to)}
-                >
-                  <MaterialIcons name={t.icon} size={22} color={TEAL} />
-                  <ThemedText style={styles.moreTitle} numberOfLines={1}>{t.title}</ThemedText>
-                </Pressable>
-              ))}
-            </View>
           </ScrollView>
         </SafeAreaView>
       </View>
@@ -358,31 +309,6 @@ const styles = StyleSheet.create({
   },
   needsDetailsText: { flex: 1, fontSize: 13, fontWeight: '700', color: AMBER_DARK },
 
-  // Main tiles
-  tileGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12, marginTop: 4 },
-  tile: {
-    width: '48.5%',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    paddingVertical: 16,
-    paddingHorizontal: 8,
-    alignItems: 'center',
-    gap: 10,
-    borderWidth: 1,
-    borderColor: '#E6EEEB',
-    ...cardShadow,
-  },
-  tilePressed: { opacity: 0.85, transform: [{ scale: 0.97 }] },
-  tileIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
-    backgroundColor: TEAL,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  tileTitle: { fontSize: 14, fontWeight: '700', color: '#0F172A', textAlign: 'center' },
-
   // Needs Attention
   sectionHeader: {
     flexDirection: 'row',
@@ -437,18 +363,4 @@ const styles = StyleSheet.create({
   stateText: { fontSize: 13, color: '#64748B', textAlign: 'center', paddingHorizontal: 16 },
   retryBtn: { backgroundColor: TEAL, borderRadius: 10, paddingHorizontal: 20, paddingVertical: 8 },
   retryBtnText: { color: '#FFFFFF', fontWeight: '700' },
-
-  // More
-  moreGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
-  moreTile: {
-    width: '31.5%',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    paddingVertical: 14,
-    alignItems: 'center',
-    gap: 6,
-    borderWidth: 1,
-    borderColor: '#EEF2F1',
-  },
-  moreTitle: { fontSize: 12, fontWeight: '700', color: '#334155' },
 });

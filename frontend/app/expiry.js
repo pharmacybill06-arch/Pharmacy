@@ -28,7 +28,7 @@ export default function ExpiryScreen() {
           <ExpiryActionPanel
             userId={user?.id}
             initialShowAll
-            onScanPress={() => router.push('/explore')}
+            onScanPress={() => router.dismissTo('/explore')}
           />
         </ScrollView>
       </SafeAreaView>
