@@ -1,8 +1,8 @@
 import React from 'react';
 import { TextInput, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '@/constants/theme';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * FormInput Component
@@ -30,7 +30,7 @@ export default function FormInput({
         <View style={styles.labelRow}>
           <ThemedText style={[styles.label, error && styles.labelError]}>{label}{required ? ' *' : ''}</ThemedText>
           {uncertain && (
-            <Ionicons name="alert-circle" size={12} color="#D97706" style={styles.uncertainIcon} />
+            <MaterialIcons name="error" size={16} color={Colors.light.warning} style={styles.uncertainIcon} />
           )}
         </View>
       )}
@@ -69,51 +69,50 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   label: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '600',
-    color: '#64748B',
-    letterSpacing: 0.3,
+    color: Colors.light.textMuted,
     textTransform: 'uppercase',
   },
   uncertainIcon: {
     marginTop: 1,
   },
   input: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.light.surface,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    borderRadius: 14,
+    borderColor: Colors.light.border,
+    borderRadius: Radius.sm,
     paddingHorizontal: 14,
     paddingVertical: 13,
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '500',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   multilineInput: {
     minHeight: 80,
     textAlignVertical: 'top',
   },
   disabledInput: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Colors.light.surface,
     color: Colors.light.textMuted,
   },
   labelError: {
-    color: '#B91C1C',
+    color: Colors.light.danger,
   },
   inputError: {
-    borderColor: '#DC2626',
+    borderColor: Colors.light.danger,
     borderWidth: 2,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.light.dangerLight,
   },
   errorText: {
-    color: '#B91C1C',
-    fontSize: 12,
+    color: Colors.light.danger,
+    fontSize: FontSize.small,
     fontWeight: '600',
     marginTop: 4,
   },
   inputUncertain: {
-    borderColor: '#D97706',
+    borderColor: Colors.light.warning,
     borderWidth: 2,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: Colors.light.warningLight,
   },
 });

@@ -1,5 +1,4 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePatients, PatientProvider } from '@/contexts/PatientContext';
@@ -111,37 +110,37 @@ function PatientsScreenContent() {
 
         await getPatient(userId, editingPatient.id);
         await fetchPatients(userId);
-        showToast('Patient updated successfully', 'success', 'Updated');
+        showToast('Patient update ho gaya', 'success', 'Updated');
         setCurrentView('detail');
       } else {
         const patient = await createPatient(userId, { ...patientData, medicines });
-        showToast('Patient added successfully', 'success', 'Created');
+        showToast('Patient jud gaya', 'success', 'Added');
         await getPatient(userId, patient.id);
         setCurrentView('detail');
       }
       setEditingPatient(null);
     } catch (err) {
-      showToast(err.message || 'Failed to save patient', 'error', 'Error');
+      showToast(err.message || 'Patient save nahi hua', 'error', 'Error');
     }
   }, [editingPatient, userId, createPatient, updatePatient, addMedicine, updateMedicine, deleteMedicine, getPatient, fetchPatients]);
 
   const handleDelete = useCallback(async () => {
     try {
       await deletePatient(userId, selectedPatient.id);
-      showToast('Patient deleted successfully', 'success', 'Deleted');
+      showToast('Patient delete ho gaya', 'success', 'Deleted');
       setCurrentView('list');
       clearSelectedPatient();
     } catch (err) {
-      showToast(err.message || 'Failed to delete patient', 'error', 'Error');
+      showToast(err.message || 'Patient delete nahi hua', 'error', 'Error');
     }
   }, [selectedPatient, userId, deletePatient, clearSelectedPatient]);
 
   const handleSendReminder = useCallback(async () => {
     try {
       await sendReminder(userId, selectedPatient.id);
-      showToast('Reminder logged (mock channel — no message sent yet)', 'success', 'Reminder Sent');
+      showToast('Reminder note ho gaya. Abhi message nahi bheja jata.', 'success', 'Reminder Saved');
     } catch (err) {
-      showToast(err.message || 'Failed to send reminder', 'error', 'Error');
+      showToast(err.message || 'Reminder save nahi hua', 'error', 'Error');
     }
   }, [userId, selectedPatient, sendReminder]);
 
@@ -150,9 +149,9 @@ function PatientsScreenContent() {
       setActionLoading(true);
       await confirmPickup(userId, selectedPatient.id, updates);
       await fetchPatients(userId);
-      showToast('Pickup confirmed, cycle reset', 'success', 'Confirmed');
+      showToast('Pickup confirm ho gaya, agla cycle shuru', 'success', 'Confirmed');
     } catch (err) {
-      showToast(err.message || 'Failed to confirm pickup', 'error', 'Error');
+      showToast(err.message || 'Pickup confirm nahi hua', 'error', 'Error');
     } finally {
       setActionLoading(false);
     }

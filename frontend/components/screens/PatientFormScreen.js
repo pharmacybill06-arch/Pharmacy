@@ -11,7 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppBar from '@/components/ui/AppBar';
 import Card from '@/components/ui/Card';
 import PrimaryButton from '@/components/ui/PrimaryButton';
@@ -24,7 +24,7 @@ import {
   buildDosageDetails,
   toNumber,
 } from '@/utils/dosageForms';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 let tempIdCounter = 0;
 function makeTempId() {
@@ -75,7 +75,7 @@ const FormField = ({
     />
     {error && (
       <View style={styles.errorRow}>
-        <Ionicons name="alert-circle" size={14} color="#DC2626" />
+        <MaterialIcons name="error" size={16} color={Colors.light.danger} />
         <ThemedText style={styles.errorText}>{error}</ThemedText>
       </View>
     )}
@@ -169,7 +169,7 @@ const MedicineRow = ({ medicine, onChange, onRemove, error }) => {
         </ThemedText>
       </View>
       <Pressable onPress={onRemove} hitSlop={8}>
-        <Ionicons name="trash-outline" size={18} color="#DC2626" />
+        <MaterialIcons name="delete-outline" size={20} color={Colors.light.danger} />
       </Pressable>
     </View>
 
@@ -187,7 +187,7 @@ const MedicineRow = ({ medicine, onChange, onRemove, error }) => {
         <ThemedText style={styles.dosageSelectValue}>
           {DOSAGE_FORM_OPTIONS.find((opt) => opt.value === medicine.dosageForm)?.label || 'Tablet'}
         </ThemedText>
-        <Ionicons name="chevron-down" size={18} color="#8C6D2F" />
+        <MaterialIcons name="expand-more" size={20} color={Colors.light.warning} />
       </View>
 
       <View style={styles.dosageChipRow}>
@@ -236,7 +236,7 @@ const MedicineRow = ({ medicine, onChange, onRemove, error }) => {
     </View>
     {error && (
       <View style={styles.errorRow}>
-        <Ionicons name="alert-circle" size={14} color="#DC2626" />
+        <MaterialIcons name="error" size={16} color={Colors.light.danger} />
         <ThemedText style={styles.errorText}>{error}</ThemedText>
       </View>
     )}
@@ -298,19 +298,19 @@ export default function PatientFormScreen({
 
   const validate = useCallback(() => {
     const newErrors = {};
-    if (!formData.name.trim()) newErrors.name = 'Patient name is required';
-    if (!formData.phone.trim()) newErrors.phone = 'Phone number is required';
+    if (!formData.name.trim()) newErrors.name = 'Patient ka naam bharein';
+    if (!formData.phone.trim()) newErrors.phone = 'Phone number bharein';
 
     const newMedicineErrors = {};
     medicines.forEach((m) => {
       const key = m.id || m.tempId;
       if (!m.name.trim()) {
-        newMedicineErrors[key] = 'Medicine name is required';
+        newMedicineErrors[key] = 'Medicine ka naam bharein';
       } else {
         const config = getDosageFieldConfig(m.dosageForm);
         const invalidField = config.fields.find((field) => !(toNumber(m[field.key]) > 0));
         if (invalidField) {
-          newMedicineErrors[key] = `${invalidField.label} must be greater than 0`;
+          newMedicineErrors[key] = `${invalidField.label} 0 se zyada hona chahiye`;
         }
       }
     });
@@ -401,14 +401,14 @@ export default function PatientFormScreen({
               <View style={styles.medicinesHeader}>
                 <ThemedText style={styles.sectionTitle}>Medicines</ThemedText>
                 <Pressable style={styles.addMedicineButton} onPress={addMedicineRow}>
-                  <Ionicons name="add-circle" size={18} color={Colors.light.primary} />
+                  <MaterialIcons name="add-circle" size={20} color={Colors.light.primary} />
                   <ThemedText style={styles.addMedicineText}>Add Medicine</ThemedText>
                 </Pressable>
               </View>
 
               {medicines.length === 0 && (
                 <ThemedText style={styles.noMedicinesText}>
-                  No medicines added yet. Tap "Add Medicine" to add a chronic medicine.
+                  Abhi koi medicine nahi hai. "Add Medicine" dabayein.
                 </ThemedText>
               )}
 
@@ -427,10 +427,9 @@ export default function PatientFormScreen({
             </Card>
 
             <View style={styles.infoCard}>
-              <Ionicons name="information-circle-outline" size={20} color="#64748B" />
+              <MaterialIcons name="info-outline" size={20} color={Colors.light.textMuted} />
               <ThemedText style={styles.infoText}>
-                Days of supply is computed from the selected dosage form. The run-out date and
-                medication sync recommendation are computed automatically on the patient's detail page.
+                Kitne din chalegi, ye dosage form se apne aap niklega.
               </ThemedText>
             </View>
           </ScrollView>
@@ -439,7 +438,7 @@ export default function PatientFormScreen({
             <PrimaryButton
               title={isEditing ? 'Save Changes' : 'Add Patient'}
               onPress={handleSubmit}
-              icon={isEditing ? 'checkmark' : 'add'}
+              icon={isEditing ? 'check' : 'add'}
               loading={isLoading}
               disabled={isLoading}
             />
@@ -451,40 +450,40 @@ export default function PatientFormScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  container: { flex: 1, backgroundColor: Colors.light.surface },
   safeArea: { flex: 1 },
   keyboardView: { flex: 1 },
   scrollView: { flex: 1 },
   scrollContent: { padding: 16, paddingTop: 24, paddingBottom: 32 },
-  formCard: { padding: 18, marginBottom: 16, borderRadius: 18 },
+  formCard: { padding: 18, marginBottom: 12, borderRadius: Radius.md },
   sectionTitle: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '700',
-    color: '#64748B',
+    color: Colors.light.textMuted,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    marginBottom: 12,
   },
   fieldContainer: { marginBottom: 16 },
   labelRow: { flexDirection: 'row', marginBottom: 8 },
-  label: { fontSize: 13, fontWeight: '600', color: '#334155' },
-  smallLabel: { fontSize: 11, fontWeight: '600', color: '#64748B', marginBottom: 6 },
-  required: { color: '#DC2626', marginLeft: 4 },
+  label: { fontSize: FontSize.body, fontWeight: '600', color: Colors.light.textMuted },
+  smallLabel: { fontSize: FontSize.small, fontWeight: '600', color: Colors.light.textMuted, marginBottom: 6 },
+  required: { color: Colors.light.danger, marginLeft: 4 },
   input: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.light.surface,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    borderRadius: 14,
+    borderColor: Colors.light.border,
+    borderRadius: Radius.sm,
     paddingHorizontal: 14,
     paddingVertical: 13,
-    fontSize: 15,
-    color: '#0F172A',
+    fontSize: FontSize.body,
+    color: Colors.light.text,
     minHeight: 48,
     fontWeight: '500',
   },
   inputMultiline: { minHeight: 80, paddingTop: 12 },
-  inputError: { borderColor: '#DC2626', backgroundColor: '#FEF2F2' },
+  inputError: { borderColor: Colors.light.danger, backgroundColor: Colors.light.dangerLight },
   errorRow: { flexDirection: 'row', alignItems: 'center', marginTop: 4, gap: 4 },
-  errorText: { fontSize: 12, color: '#DC2626' },
+  errorText: { fontSize: FontSize.small, color: Colors.light.danger },
   medicinesHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -492,39 +491,39 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   addMedicineButton: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  addMedicineText: { fontSize: 13, fontWeight: '600', color: Colors.light.primary },
-  noMedicinesText: { fontSize: 13, color: Colors.light.textMuted, paddingVertical: 8 },
+  addMedicineText: { fontSize: FontSize.body, fontWeight: '600', color: Colors.light.primary },
+  noMedicinesText: { fontSize: FontSize.body, color: Colors.light.textMuted, paddingVertical: 8 },
   medicineRow: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: 14,
+    backgroundColor: Colors.light.surface,
+    borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.light.border,
     padding: 12,
     marginTop: 12,
     gap: 8,
   },
   medicineRowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  medicineRowTitle: { fontSize: 12, fontWeight: '700', color: '#334155' },
-  medicineRowSubtitle: { fontSize: 11, color: '#64748B', marginTop: 2 },
+  medicineRowTitle: { fontSize: FontSize.small, fontWeight: '700', color: Colors.light.textMuted },
+  medicineRowSubtitle: { fontSize: FontSize.small, color: Colors.light.textMuted, marginTop: 2 },
   dosageFormSection: {
     marginTop: 8,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: Colors.light.border,
   },
   dosageSelect: {
     marginTop: 6,
-    backgroundColor: '#FFF7E8',
+    backgroundColor: Colors.light.warningLight,
     borderWidth: 1.5,
-    borderColor: '#E8C76C',
-    borderRadius: 12,
+    borderColor: Colors.light.warningBorder,
+    borderRadius: Radius.sm,
     minHeight: 46,
     paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  dosageSelectValue: { fontSize: 15, color: '#4A3A12', fontWeight: '600' },
+  dosageSelectValue: { fontSize: FontSize.body, color: Colors.light.warning, fontWeight: '600' },
   dosageChipRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -534,56 +533,53 @@ const styles = StyleSheet.create({
   dosageChip: {
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 999,
-    backgroundColor: '#2F2F2F',
+    borderRadius: Radius.sm,
+    backgroundColor: Colors.light.card,
     borderWidth: 1,
-    borderColor: '#494949',
+    borderColor: Colors.light.border,
   },
-  dosageChipSelected: {
-    backgroundColor: '#FFF2CF',
-    borderColor: '#FFF2CF',
-  },
+  dosageChipSelected: { backgroundColor: Colors.light.primaryLight, borderColor: Colors.light.primary },
   dosageChipPressed: { opacity: 0.85 },
-  dosageChipText: { fontSize: 12, fontWeight: '600', color: Colors.light.textMuted },
-  dosageChipTextSelected: { color: '#4A3A12' },
+  dosageChipText: { fontSize: FontSize.small, fontWeight: '600', color: Colors.light.textMuted },
+  dosageChipTextSelected: { color: Colors.light.primary, fontWeight: '700' },
   dosageDivider: {
     height: 1,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.light.border,
     marginTop: 12,
     marginBottom: 12,
   },
   formGroup: { marginBottom: 12 },
-  formGroupLabel: { fontSize: 13, fontWeight: '600', color: '#334155', marginBottom: 6 },
+  formGroupLabel: { fontSize: FontSize.body, fontWeight: '600', color: Colors.light.textMuted, marginBottom: 6 },
   halfWidthField: { flex: 1 },
   fieldsRow: { flexDirection: 'row', gap: 8 },
   fullWidthField: { width: '100%' },
   runOutBanner: {
     marginTop: 6,
-    backgroundColor: '#E6F5F1',
-    borderRadius: 12,
+    backgroundColor: Colors.light.successLight,
+    borderRadius: Radius.md,
     paddingHorizontal: 14,
     paddingVertical: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  runOutBannerLabel: { fontSize: 13, fontWeight: '600', color: '#225E52' },
-  runOutBannerValue: { fontSize: 14, fontWeight: '700', color: '#225E52' },
+  runOutBannerLabel: { fontSize: FontSize.body, fontWeight: '600', color: Colors.light.success },
+  runOutBannerValue: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.success },
   infoCard: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     backgroundColor: Colors.light.primaryLight,
-    borderRadius: 14,
+    borderRadius: Radius.md,
     padding: 14,
     gap: 10,
     borderWidth: 1,
     borderColor: Colors.light.primaryBorder,
   },
-  infoText: { flex: 1, fontSize: 13, color: '#64748B', lineHeight: 18 },
+  infoText: { flex: 1, fontSize: FontSize.body, color: Colors.light.textMuted, },
   buttonContainer: {
     padding: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.light.card,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: Colors.light.border,
   },
 });

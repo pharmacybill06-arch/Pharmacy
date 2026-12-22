@@ -1,18 +1,9 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import {
-  View,
-  StyleSheet,
-  ScrollView,
-  FlatList,
-  Pressable,
-  ActivityIndicator,
-  Alert,
-  TextInput,
-} from 'react-native';
+import { View, StyleSheet, FlatList, Pressable, ActivityIndicator, Alert, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+
 import ListFooterLoader from '@/components/ui/ListFooterLoader';
 import AppBar from '@/components/ui/AppBar';
 import Card from '@/components/ui/Card';
@@ -22,7 +13,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { formatDDMMYYYY, billDisplayDateShort } from '@/utils/dateFormat';
 import PressableScale from '@/components/ui/PressableScale';
 import { useRouter } from 'expo-router';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * Info Row Component
@@ -33,7 +24,7 @@ const InfoRow = ({ icon, label, value }) => {
   return (
     <View style={styles.infoRow}>
       <View style={styles.infoIcon}>
-        <Ionicons name={icon} size={18} color="#64748B" />
+        <MaterialIcons name={icon} size={20} color={Colors.light.textMuted} />
       </View>
       <View style={styles.infoContent}>
         <ThemedText style={styles.infoLabel}>{label}</ThemedText>
@@ -85,7 +76,7 @@ const BillRow = React.memo(({ item, onPress, onDelete }) => {
           accessibilityLabel={`Delete invoice ${item.invoiceNumber || ''}`}
           style={({ pressed }) => [styles.billDeleteButton, pressed && { opacity: 0.6 }]}
         >
-          <Ionicons name="trash-outline" size={17} color="#DC2626" />
+          <MaterialIcons name="delete-outline" size={16} color={Colors.light.danger} />
         </Pressable>
       )}
     </PressableScale>
@@ -157,7 +148,7 @@ export default function DistributorDetailScreen({
   const handleDelete = () => {
     Alert.alert(
       'Delete Distributor',
-      `Are you sure you want to delete "${distributor.name}"? This action cannot be undone.`,
+      `"${distributor.name}" delete karein? Ye wapas nahi hoga.`,
       [
         { text: 'Cancel', style: 'cancel' },
         { 
@@ -202,14 +193,12 @@ export default function DistributorDetailScreen({
             </ThemedText>
             <ThemedText style={styles.statBoxLabel}>Total Bills</ThemedText>
           </View>
-          <View style={styles.statBoxDivider} />
           <View style={styles.statBox}>
             <ThemedText style={styles.statBoxValue}>
               {distributor.totalProducts || 0}
             </ThemedText>
             <ThemedText style={styles.statBoxLabel}>Products</ThemedText>
           </View>
-          <View style={styles.statBoxDivider} />
           <View style={styles.statBox}>
             <ThemedText style={[styles.statBoxValue, styles.statBoxValueGreen]}>
               {formatAmount(distributor.totalAmount)}
@@ -224,7 +213,7 @@ export default function DistributorDetailScreen({
         <ThemedText style={styles.sectionTitle}>Contact Details</ThemedText>
         
         <InfoRow 
-          icon="call-outline" 
+          icon="call" 
           label="Phone" 
           value={distributor.phone} 
         />
@@ -234,17 +223,17 @@ export default function DistributorDetailScreen({
           value={distributor.email} 
         />
         <InfoRow 
-          icon="location-outline" 
+          icon="location-on" 
           label="Address" 
           value={distributor.address} 
         />
         <InfoRow 
-          icon="document-text-outline" 
+          icon="description" 
           label="Drug License" 
           value={distributor.dlNumber} 
         />
         <InfoRow 
-          icon="calendar-outline" 
+          icon="event" 
           label="Last Transaction" 
           value={formatDate(distributor.lastTransaction)} 
         />
@@ -261,15 +250,15 @@ export default function DistributorDetailScreen({
       <View style={styles.actionButtons}>
         <SecondaryButton
           title="Edit"
-          icon="create-outline"
+          icon="edit"
           onPress={onEdit}
           style={styles.actionButton}
         />
         <SecondaryButton
           title="Delete"
-          icon="trash-outline"
-          borderColor="#DC2626"
-          textColor="#DC2626"
+          icon="delete-outline"
+          borderColor={Colors.light.danger}
+          textColor={Colors.light.danger}
           onPress={handleDelete}
           style={styles.actionButton}
         />
@@ -278,10 +267,8 @@ export default function DistributorDetailScreen({
       {/* Purchase Return: send goods back to this distributor */}
       <View style={styles.actionButtons}>
         <SecondaryButton
-          title="Return goods"
-          icon="arrow-undo-outline"
-          borderColor="#BFDBFE"
-          textColor="#1D4ED8"
+          title="Return Goods"
+          icon="assignment-return"
           onPress={() =>
             router.push({ pathname: '/purchase-returns', params: { view: 'new', distributorId: distributor.id } })
           }
@@ -289,7 +276,7 @@ export default function DistributorDetailScreen({
         />
         <SecondaryButton
           title="Returns"
-          icon="list-outline"
+          icon="format-list-bulleted"
           onPress={() => router.push({ pathname: '/purchase-returns', params: { distributorId: distributor.id } })}
           style={styles.actionButton}
         />
@@ -299,7 +286,7 @@ export default function DistributorDetailScreen({
       <Card style={styles.paymentSummaryCard}>
         <View style={styles.paymentSummaryHeader}>
           <View style={styles.paymentSummaryTitleRow}>
-            <MaterialIcons name="payment" size={18} color={Colors.light.primary} />
+            <MaterialIcons name="payment" size={20} color={Colors.light.primary} />
             <ThemedText style={styles.sectionTitle}>Payment History</ThemedText>
           </View>
           {onViewPayments && (
@@ -317,7 +304,6 @@ export default function DistributorDetailScreen({
               </ThemedText>
               <ThemedText style={styles.paymentStatLabel}>Total Paid</ThemedText>
             </View>
-            <View style={styles.paymentStatDivider} />
             <View style={styles.paymentStatBox}>
               <ThemedText style={[styles.paymentStatValue, { color: Colors.light.primary }]}>
                 {paymentStats.totalPayments || 0}
@@ -327,10 +313,10 @@ export default function DistributorDetailScreen({
           </View>
         ) : (
           <View style={styles.noPayments}>
-            <MaterialIcons name="payment" size={32} color="#CBD5E1" />
-            <ThemedText style={styles.noPaymentsText}>No payments recorded</ThemedText>
+            <MaterialIcons name="payment" size={40} color={Colors.light.iconMuted} />
+            <ThemedText style={styles.noPaymentsText}>Koi payment nahi hai</ThemedText>
             <ThemedText style={styles.noPaymentsHint}>
-              Share payment receipts from UPI apps to track them here
+              UPI app se receipt share karein, yahan dikhegi
             </ThemedText>
           </View>
         )}
@@ -341,7 +327,7 @@ export default function DistributorDetailScreen({
               <View key={payment.id} style={styles.recentPaymentRow}>
                 <View style={[
                   styles.paymentStatusDot,
-                  { backgroundColor: payment.paymentStatus === 'success' ? '#059669' : '#D97706' },
+                  { backgroundColor: payment.paymentStatus === 'success' ? Colors.light.success : Colors.light.warning },
                 ]} />
                 <View style={styles.recentPaymentInfo}>
                   <ThemedText style={styles.recentPaymentAmount}>
@@ -376,7 +362,7 @@ export default function DistributorDetailScreen({
 
       {onBillSearchChange && (
         <View style={styles.billSearchBar}>
-          <Ionicons name="search" size={18} color={Colors.light.iconMuted} />
+          <MaterialIcons name="search" size={20} color={Colors.light.iconMuted} />
           <TextInput
             style={styles.billSearchInput}
             value={billSearch}
@@ -391,7 +377,7 @@ export default function DistributorDetailScreen({
             <ActivityIndicator size="small" color={Colors.light.primary} />
           ) : billSearch.length > 0 ? (
             <Pressable onPress={() => onBillSearchChange('')} hitSlop={8} accessibilityLabel="Clear invoice search">
-              <Ionicons name="close-circle" size={18} color="#CBD5E1" />
+              <MaterialIcons name="cancel" size={20} color={Colors.light.textMuted} />
             </Pressable>
           ) : null}
         </View>
@@ -401,11 +387,11 @@ export default function DistributorDetailScreen({
 
   const ListEmpty = () => (
     <View style={styles.emptyBills}>
-      <Ionicons name={billSearch.trim() ? 'search-outline' : 'receipt-outline'} size={48} color="#CBD5E1" />
+      <MaterialIcons name={billSearch.trim() ? 'search' : 'receipt-long'} size={48} color={Colors.light.textMuted} />
       <ThemedText style={styles.emptyText}>
         {billSearch.trim()
-          ? searchingBills ? 'Searching…' : `No invoice matching "${billSearch.trim()}"`
-          : 'No bills found'}
+          ? searchingBills ? 'Searching…' : `"${billSearch.trim()}" invoice nahi mila`
+          : 'Koi bill nahi mila'}
       </ThemedText>
     </View>
   );
@@ -441,7 +427,7 @@ export default function DistributorDetailScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.light.surface,
   },
   safeArea: {
     flex: 1,
@@ -456,7 +442,7 @@ const styles = StyleSheet.create({
   },
   profileCard: {
     padding: 20,
-    marginBottom: 16,
+    marginBottom: 12,
   },
   profileHeader: {
     flexDirection: 'row',
@@ -466,7 +452,7 @@ const styles = StyleSheet.create({
   avatarLarge: {
     width: 64,
     height: 64,
-    borderRadius: 20,
+    borderRadius: Radius.sm,
     backgroundColor: Colors.light.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
@@ -474,7 +460,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.light.primaryBorder,
   },
   avatarTextLarge: {
-    fontSize: 28,
+    fontSize: FontSize.title,
     fontWeight: '700',
     color: Colors.light.primary,
   },
@@ -483,69 +469,61 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   profileName: {
-    fontSize: 20,
+    fontSize: FontSize.title,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   gstinBadge: {
     backgroundColor: Colors.light.primaryLight,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 8,
+    borderRadius: Radius.sm,
     marginTop: 6,
     alignSelf: 'flex-start',
     borderWidth: 1,
     borderColor: Colors.light.primaryBorder,
   },
   gstinBadgeText: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     color: Colors.light.primary,
     fontWeight: '600',
   },
   statsContainer: {
     flexDirection: 'row',
-    backgroundColor: '#F8FAFC',
-    borderRadius: 16,
+    flexWrap: 'wrap',
+    gap: 16,
+    backgroundColor: Colors.light.surface,
+    borderRadius: Radius.md,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.light.border,
   },
-  statBox: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  statBoxDivider: {
-    width: 1,
-    backgroundColor: '#E2E8F0',
-    marginHorizontal: 16,
-  },
+  statBox: { flexGrow: 1, alignItems: 'center' },
   statBoxValue: {
-    fontSize: 20,
+    fontSize: FontSize.title,
     fontWeight: '700',
     color: Colors.light.primary,
   },
   statBoxValueGreen: {
-    color: '#059669',
+    color: Colors.light.success,
   },
   statBoxLabel: {
-    fontSize: 11,
-    color: '#64748B',
+    fontSize: FontSize.small,
+    color: Colors.light.textMuted,
     marginTop: 4,
-    textTransform: 'uppercase',
-    letterSpacing: 0.3,
   },
   detailsCard: {
     padding: 16,
-    marginBottom: 16,
-    borderRadius: 18,
+    marginBottom: 12,
+    borderRadius: Radius.md,
   },
   sectionTitle: {
-    fontSize: 13,
+    flexShrink: 1,
+    fontSize: FontSize.body,
     fontWeight: '700',
-    color: '#64748B',
+    color: Colors.light.textMuted,
     marginBottom: 16,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
   },
   infoRow: {
     flexDirection: 'row',
@@ -555,45 +533,44 @@ const styles = StyleSheet.create({
   infoIcon: {
     width: 36,
     height: 36,
-    borderRadius: 12,
-    backgroundColor: '#F1F5F9',
+    borderRadius: Radius.sm,
+    backgroundColor: Colors.light.lightGray,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.light.border,
   },
   infoContent: {
     flex: 1,
     marginLeft: 12,
   },
   infoLabel: {
-    fontSize: 11,
-    color: '#64748B',
+    fontSize: FontSize.small,
+    color: Colors.light.textMuted,
     textTransform: 'uppercase',
-    letterSpacing: 0.3,
   },
   infoValue: {
-    fontSize: 14,
-    color: '#0F172A',
+    fontSize: FontSize.body,
+    color: Colors.light.text,
     fontWeight: '600',
     marginTop: 2,
   },
   notesSection: {
     marginTop: 8,
     padding: 14,
-    backgroundColor: '#FEF3C7',
-    borderRadius: 12,
+    backgroundColor: Colors.light.warningLight,
+    borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: Colors.light.warningBorder,
   },
   notesLabel: {
-    fontSize: 12,
-    color: '#92400E',
+    fontSize: FontSize.small,
+    color: Colors.light.warning,
     fontWeight: '600',
   },
   notesText: {
-    fontSize: 14,
-    color: '#92400E',
+    fontSize: FontSize.body,
+    color: Colors.light.warning,
     marginTop: 4,
   },
   actionButtons: {
@@ -607,7 +584,7 @@ const styles = StyleSheet.create({
   // Payment Summary
   paymentSummaryCard: {
     padding: 16,
-    marginBottom: 16,
+    marginBottom: 12,
   },
   paymentSummaryHeader: {
     flexDirection: 'row',
@@ -616,58 +593,50 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   paymentSummaryTitleRow: {
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
   viewAllLink: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     color: Colors.light.primary,
     fontWeight: '600',
   },
   paymentStatsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 16,
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
-    borderRadius: 12,
+    backgroundColor: Colors.light.surface,
+    borderRadius: Radius.sm,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.light.border,
   },
-  paymentStatBox: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  paymentStatDivider: {
-    width: 1,
-    height: 32,
-    backgroundColor: '#E2E8F0',
-    marginHorizontal: 12,
-  },
+  paymentStatBox: { flexGrow: 1, alignItems: 'center' },
   paymentStatValue: {
-    fontSize: 18,
+    fontSize: FontSize.title,
     fontWeight: '700',
-    color: '#059669',
+    color: Colors.light.success,
   },
   paymentStatLabel: {
-    fontSize: 11,
-    color: '#64748B',
+    fontSize: FontSize.small,
+    color: Colors.light.textMuted,
     marginTop: 2,
-    textTransform: 'uppercase',
-    letterSpacing: 0.3,
   },
   noPayments: {
     alignItems: 'center',
     paddingVertical: 16,
   },
   noPaymentsText: {
-    fontSize: 14,
-    color: '#64748B',
+    fontSize: FontSize.body,
+    color: Colors.light.textMuted,
     marginTop: 8,
     fontWeight: '600',
   },
   noPaymentsHint: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     color: Colors.light.textMuted,
     marginTop: 4,
     textAlign: 'center',
@@ -675,7 +644,7 @@ const styles = StyleSheet.create({
   recentPaymentsList: {
     marginTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: Colors.light.border,
     paddingTop: 12,
   },
   recentPaymentRow: {
@@ -696,16 +665,16 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   recentPaymentAmount: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   recentPaymentDate: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: FontSize.small,
+    color: Colors.light.textMuted,
   },
   recentPaymentApp: {
-    fontSize: 10,
+    fontSize: FontSize.small,
     color: Colors.light.textMuted,
     textTransform: 'capitalize',
   },
@@ -716,41 +685,36 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   billsCount: {
-    fontSize: 14,
-    color: '#64748B',
+    fontSize: FontSize.body,
+    color: Colors.light.textMuted,
   },
   billSearchBar: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.light.border,
     paddingHorizontal: 12,
     marginBottom: 12,
   },
   billSearchInput: {
     flex: 1,
     paddingVertical: 10,
-    fontSize: 15,
-    color: '#0F172A',
+    fontSize: FontSize.body,
+    color: Colors.light.text,
   },
   billRow: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radius.md,
     padding: 16,
-    marginBottom: 8,
+    marginBottom: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
-    elevation: 1,
     borderWidth: 1,
-    borderColor: 'rgba(226,232,240,0.6)',
+    borderColor: Colors.light.border,
   },
   billDeleteButton: {
     paddingLeft: 12,
@@ -764,13 +728,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   billInvoice: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   billDate: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: FontSize.small,
+    color: Colors.light.textMuted,
     marginTop: 2,
   },
   billRowRight: {
@@ -778,17 +742,17 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   billAmount: {
-    fontSize: 16,
+    fontSize: FontSize.heading,
     fontWeight: '700',
-    color: '#059669',
+    color: Colors.light.success,
   },
   emptyBills: {
     alignItems: 'center',
     paddingVertical: 32,
   },
   emptyText: {
-    fontSize: 14,
-    color: '#64748B',
+    fontSize: FontSize.body,
+    color: Colors.light.textMuted,
     marginTop: 12,
   },
 });

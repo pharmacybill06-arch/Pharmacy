@@ -8,7 +8,7 @@ import {
     View
 } from 'react-native';
 import ItemRowEditor from '../ItemRowEditor';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 export default function ItemListSection({
   items,
@@ -69,7 +69,7 @@ export default function ItemListSection({
         <View style={styles.itemsContainer}>
           {items.length === 0 ? (
             <ThemedText style={styles.emptyText}>
-              No items added yet. Tap &quot;Add Item&quot; to start.
+              Abhi koi item nahi hai. "Add Item" dabayein. to start.
             </ThemedText>
           ) : (
             <View style={styles.itemsTable}>
@@ -108,7 +108,7 @@ export default function ItemListSection({
                       <View style={styles.compactContent}>
                         <ThemedText
                           style={[styles.cell, { flex: 2 }]}
-                          numberOfLines={1}
+                         
                         >
                           {item.name || `Item ${index + 1}`}
                         </ThemedText>
@@ -156,7 +156,7 @@ export default function ItemListSection({
       <ConfirmDialog
         visible={removeDialog.visible}
         title="Remove Item?"
-        message="This item will be removed from the bill. This action cannot be undone."
+        message="Ye item bill se hat jayega. Ye wapas nahi hoga."
         type="danger"
         confirmText="Remove"
         cancelText="Keep"
@@ -181,38 +181,38 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
   },
   itemsTable: {
-    borderRadius: 8,
+    borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderColor: Colors.light.border,
     overflow: 'hidden',
   },
   tableHeader: {
     flexDirection: 'row',
-    backgroundColor: '#f5f5f5',
+    backgroundColor: Colors.light.surface,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
+    borderBottomColor: Colors.light.border,
     alignItems: 'center',
   },
   headerCell: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '700',
-    color: '#666',
+    color: Colors.light.textMuted,
   },
   itemRow: {
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
+    borderBottomColor: Colors.light.border,
   },
   compactRow: {
     flexDirection: 'row',
     paddingHorizontal: 12,
     paddingVertical: 12,
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: Colors.light.card,
   },
   compactRowExpanded: {
-    backgroundColor: '#f9f9f9',
+    backgroundColor: Colors.light.surface,
   },
   compactContent: {
     flex: 1,
@@ -220,8 +220,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   cell: {
-    fontSize: 13,
-    color: '#333',
+    fontSize: FontSize.body,
+    color: Colors.light.text,
   },
   totalCell: {
     fontWeight: '600',
@@ -229,13 +229,13 @@ const styles = StyleSheet.create({
   },
   expandIcon: {
     marginLeft: 8,
-    fontSize: 12,
+    fontSize: FontSize.small,
     color: Colors.light.textMuted,
   },
   addButton: {
     paddingVertical: 12,
     paddingHorizontal: 16,
-    borderRadius: 6,
+    borderRadius: Radius.sm,
     borderWidth: 1,
     borderColor: Colors.light.primary,
     alignItems: 'center',
@@ -244,6 +244,6 @@ const styles = StyleSheet.create({
   addButtonText: {
     color: Colors.light.primary,
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: FontSize.body,
   },
 });

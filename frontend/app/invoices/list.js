@@ -12,13 +12,14 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Colors } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
 import { useInvoice } from '../../contexts/InvoiceContext';
 import AppBar from '@/components/ui/AppBar';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
 import { useToast } from '@/contexts/ToastContext';
+import { FontSize, Radius } from '@/constants/theme';
 
 /**
  * InvoicesListScreen
@@ -112,7 +113,7 @@ export default function InvoicesListScreen() {
       <View style={styles.cardHeader}>
         <View style={styles.headerLeft}>
           <View style={styles.iconContainer}>
-            <Ionicons name="document-outline" size={24} color={Colors.light.primary} />
+            <MaterialIcons name="description" size={24} color={Colors.light.primary} />
           </View>
           <View style={styles.headerInfo}>
             <Text style={styles.customerName}>{item.customerName}</Text>
@@ -139,17 +140,17 @@ export default function InvoicesListScreen() {
       <View style={styles.cardBody}>
         {item.customerPhone && (
           <View style={styles.detailRow}>
-            <Ionicons name="call-outline" size={14} color={Colors.light.gray} />
+            <MaterialIcons name="call" size={16} color={Colors.light.gray} />
             <Text style={styles.detailText}>{item.customerPhone}</Text>
           </View>
         )}
         <View style={styles.detailRow}>
-          <Ionicons name="bag-outline" size={14} color={Colors.light.gray} />
+          <MaterialIcons name="shopping-bag" size={16} color={Colors.light.gray} />
           <Text style={styles.detailText}>{item.items?.length || 0} items</Text>
         </View>
         {item.balanceAmount > 0 && (
           <View style={[styles.detailRow, styles.balanceRow]}>
-            <Ionicons name="alert-circle-outline" size={14} color={Colors.light.warning} />
+            <MaterialIcons name="error-outline" size={16} color={Colors.light.warning} />
             <Text style={styles.balanceText}>Balance: ₹{item.balanceAmount?.toFixed(2)}</Text>
           </View>
         )}
@@ -165,7 +166,7 @@ export default function InvoicesListScreen() {
             })
           }
         >
-          <Ionicons name="eye-outline" size={16} color={Colors.light.primary} />
+          <MaterialIcons name="visibility" size={16} color={Colors.light.primary} />
           <Text style={styles.actionButtonText}>View</Text>
         </TouchableOpacity>
 
@@ -173,7 +174,7 @@ export default function InvoicesListScreen() {
           style={styles.actionButton}
           onPress={() => handleDeleteInvoice(item.id, item.customerName)}
         >
-          <Ionicons name="trash-outline" size={16} color={Colors.light.danger} />
+          <MaterialIcons name="delete-outline" size={16} color={Colors.light.danger} />
           <Text style={[styles.actionButtonText, styles.dangerText]}>Delete</Text>
         </TouchableOpacity>
       </View>
@@ -182,7 +183,7 @@ export default function InvoicesListScreen() {
 
   const renderEmptyState = () => (
     <View style={styles.emptyState}>
-      <Ionicons name="document-outline" size={64} color={Colors.light.gray} />
+      <MaterialIcons name="description" size={48} color={Colors.light.gray} />
       <Text style={styles.emptyTitle}>No Invoices Found</Text>
       <Text style={styles.emptySubtitle}>
         {searchQuery ? 'Try adjusting your search' : 'Create your first invoice'}
@@ -192,7 +193,7 @@ export default function InvoicesListScreen() {
           style={styles.createButton}
           onPress={() => router.push('/invoices/create')}
         >
-          <Ionicons name="add-circle" size={24} color={Colors.light.white} />
+          <MaterialIcons name="add-circle" size={24} color={Colors.light.white} />
           <Text style={styles.createButtonText}>Create Invoice</Text>
         </TouchableOpacity>
       )}
@@ -209,7 +210,7 @@ export default function InvoicesListScreen() {
       />
 
       <View style={styles.searchContainer}>
-        <Ionicons name="search" size={18} color={Colors.light.gray} />
+        <MaterialIcons name="search" size={20} color={Colors.light.gray} />
         <TextInput
           style={styles.searchInput}
           placeholder="Search by name or phone..."
@@ -219,7 +220,7 @@ export default function InvoicesListScreen() {
         />
         {searchQuery ? (
           <TouchableOpacity onPress={() => setSearchQuery('')}>
-            <Ionicons name="close-circle" size={18} color={Colors.light.gray} />
+            <MaterialIcons name="cancel" size={20} color={Colors.light.gray} />
           </TouchableOpacity>
         ) : null}
       </View>
@@ -262,7 +263,7 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontSize: 14,
+    fontSize: FontSize.body,
     color: Colors.light.text,
     paddingVertical: 0
   },
@@ -270,7 +271,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.light.white,
     marginHorizontal: 16,
     marginVertical: 6,
-    borderRadius: 8,
+    borderRadius: Radius.md,
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: Colors.light.lightGray
@@ -302,13 +303,13 @@ const styles = StyleSheet.create({
     flex: 1
   },
   customerName: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '700',
     color: Colors.light.text,
     marginBottom: 2
   },
   invoiceDate: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     color: Colors.light.gray
   },
   amountContainer: {
@@ -316,14 +317,14 @@ const styles = StyleSheet.create({
     gap: 4
   },
   amount: {
-    fontSize: 16,
+    fontSize: FontSize.heading,
     fontWeight: '700',
     color: Colors.light.primary
   },
   statusBadge: {
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 4
+    borderRadius: Radius.sm
   },
   statusPaid: {
     backgroundColor: Colors.light.success + '20'
@@ -332,7 +333,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.light.warning + '20'
   },
   statusText: {
-    fontSize: 10,
+    fontSize: FontSize.small,
     fontWeight: '600',
     color: Colors.light.text
   },
@@ -347,7 +348,7 @@ const styles = StyleSheet.create({
     gap: 8
   },
   detailText: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     color: Colors.light.gray
   },
   balanceRow: {
@@ -357,7 +358,7 @@ const styles = StyleSheet.create({
     borderTopColor: Colors.light.lightGray
   },
   balanceText: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '600',
     color: Colors.light.warning
   },
@@ -375,13 +376,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 8,
-    borderRadius: 6,
+    borderRadius: Radius.sm,
     backgroundColor: Colors.light.white,
     borderWidth: 1,
     borderColor: Colors.light.lightGray
   },
   actionButtonText: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '600',
     color: Colors.light.primary
   },
@@ -399,12 +400,12 @@ const styles = StyleSheet.create({
     gap: 16
   },
   emptyTitle: {
-    fontSize: 18,
+    fontSize: FontSize.heading,
     fontWeight: '700',
     color: Colors.light.text
   },
   emptySubtitle: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     color: Colors.light.gray,
     textAlign: 'center'
   },
@@ -415,11 +416,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 12,
     backgroundColor: Colors.light.primary,
-    borderRadius: 8,
+    borderRadius: Radius.sm,
     marginTop: 8
   },
   createButtonText: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '700',
     color: Colors.light.white
   },
@@ -430,7 +431,7 @@ const styles = StyleSheet.create({
     gap: 16
   },
   loadingText: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     color: Colors.light.gray
   }
 });

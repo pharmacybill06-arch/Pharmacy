@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import { View, Alert, Clipboard } from 'react-native';
+import { Alert, Clipboard } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePayments, PaymentProvider } from '@/contexts/PaymentContext';
@@ -134,7 +134,7 @@ function PaymentsScreenContent() {
 
     try {
       await createPayment(userId, paymentData);
-      showToast('Payment recorded successfully!', 'success', 'Saved');
+      showToast('Payment save ho gaya', 'success', 'Saved');
       setCurrentView('list');
       clearSharedPaymentText();
       setMatchedDistributor(null);
@@ -142,17 +142,17 @@ function PaymentsScreenContent() {
       // Refresh stats
       fetchPaymentStats(userId);
     } catch (err) {
-      showToast(err.message || 'Failed to save payment', 'error', 'Error');
+      showToast(err.message || 'Payment save nahi hua', 'error', 'Error');
     }
   }, [userId, createPayment, clearSharedPaymentText, fetchPaymentStats]);
 
   const handleDeletePayment = useCallback(async (paymentId) => {
     try {
       await deletePayment(paymentId);
-      showToast('Payment deleted', 'success', 'Deleted');
+      showToast('Payment delete ho gaya', 'success', 'Deleted');
       fetchPaymentStats(userId);
     } catch (err) {
-      showToast(err.message || 'Failed to delete payment', 'error', 'Error');
+      showToast(err.message || 'Payment delete nahi hua', 'error', 'Error');
     }
   }, [deletePayment, userId, fetchPaymentStats]);
 

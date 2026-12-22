@@ -12,7 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppBar from '@/components/ui/AppBar';
 import Card from '@/components/ui/Card';
 import PrimaryButton from '@/components/ui/PrimaryButton';
@@ -21,7 +21,7 @@ import UnitPickerField from '@/components/ui/UnitPickerField';
 import { PACK_LABELS, BASE_UNITS } from '@/constants/units';
 import { useProductCRUD } from '@/hooks/useProducts';
 import { useToast } from '@/contexts/ToastContext';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * Form Input Component with validation
@@ -60,7 +60,7 @@ const FormField = ({
     />
     {error && (
       <View style={styles.errorRow}>
-        <Ionicons name="alert-circle" size={14} color="#DC2626" />
+        <MaterialIcons name="error" size={16} color={Colors.light.danger} />
         <ThemedText style={styles.errorText}>{error}</ThemedText>
       </View>
     )}
@@ -138,7 +138,7 @@ export default function ProductFormScreen({
     
     // Name is required
     if (!formData.name.trim()) {
-      newErrors.name = 'Item name is required';
+      newErrors.name = 'Item ka naam bharein';
     }
     
     // Expiry date / quantity are only captured here when creating the product's first
@@ -146,13 +146,13 @@ export default function ProductFormScreen({
     // stock summary below), not as if it were a single product-level fact.
     if (!isEditing) {
       if (!formData.expiryDate.trim()) {
-        newErrors.expiryDate = 'Expiry date is required';
+        newErrors.expiryDate = 'Expiry date bharein';
       }
 
       if (formData.quantity) {
         const qty = parseFloat(formData.quantity);
         if (isNaN(qty) || qty <= 0) {
-          newErrors.quantity = 'Quantity must be greater than 0';
+          newErrors.quantity = 'Quantity 0 se zyada honi chahiye';
         }
       }
     }
@@ -161,7 +161,7 @@ export default function ProductFormScreen({
     if (formData.defaultMrp) {
       const mrp = parseFloat(formData.defaultMrp);
       if (isNaN(mrp) || mrp < 0) {
-        newErrors.defaultMrp = 'MRP must be a positive number';
+        newErrors.defaultMrp = 'MRP sahi bharein';
       }
     }
     
@@ -169,7 +169,7 @@ export default function ProductFormScreen({
     if (formData.defaultRate) {
       const rate = parseFloat(formData.defaultRate);
       if (isNaN(rate) || rate < 0) {
-        newErrors.defaultRate = 'Rate must be a positive number';
+        newErrors.defaultRate = 'Rate sahi bharein';
       }
     }
     
@@ -177,7 +177,7 @@ export default function ProductFormScreen({
     if (formData.ptr) {
       const ptr = parseFloat(formData.ptr);
       if (isNaN(ptr) || ptr < 0) {
-        newErrors.ptr = 'PTR must be a positive number';
+        newErrors.ptr = 'PTR sahi bharein';
       }
     }
     
@@ -250,7 +250,7 @@ export default function ProductFormScreen({
           >
             <Card style={styles.formCard}>
               <ThemedText style={styles.sectionTitle}>Item Details</ThemedText>
-              <ThemedText style={styles.sectionSubtitle}>Enter item details to track expiry dates</ThemedText>
+              <ThemedText style={styles.sectionSubtitle}>Expiry yaad rakhne ke liye item ki jaankari bharein</ThemedText>
               
               <FormField
                 label="Item Name"
@@ -265,16 +265,15 @@ export default function ProductFormScreen({
               
               {isEditing ? (
                 <View style={styles.stockSummaryBox}>
-                  <Ionicons name="layers-outline" size={18} color={Colors.light.primary} />
+                  <MaterialIcons name="layers" size={20} color={Colors.light.primary} />
                   <View style={{ flex: 1 }}>
                     <ThemedText style={styles.stockSummaryText}>
                       {product?.batchSummary
                         ? `${product.batchSummary.batchCount} batch${product.batchSummary.batchCount === 1 ? '' : 'es'} · ${product.batchSummary.stockLabel} in stock`
-                        : 'Stock summary unavailable'}
+                        : 'Stock ki jaankari nahi mili'}
                     </ThemedText>
                     <ThemedText style={styles.stockSummaryHint}>
-                      Batch number, expiry, and quantity are tracked per-batch — correct
-                      them from the purchase bill they came from, or Quick Sell.
+                      Batch, expiry aur qty har batch ki alag hai. Inhe purchase bill se theek karein.
                     </ThemedText>
                   </View>
                 </View>
@@ -409,8 +408,7 @@ export default function ProductFormScreen({
               </View>
               {formData.scheduleFlag !== 'none' && (
                 <ThemedText style={styles.scheduleWarning}>
-                  Sales of this medicine require the patient and doctor name, and are billed
-                  immediately — they cannot be saved as a quick sale.
+                  Is medicine ki sale me patient aur doctor ka naam zaroori hai, aur bill turant banta hai.
                 </ThemedText>
               )}
             </Card>
@@ -461,7 +459,9 @@ export default function ProductFormScreen({
               <ThemedText style={styles.sectionTitle}>Additional Notes</ThemedText>
               
               <View style={styles.fieldContainer}>
-                <ThemedText style={styles.label}>Notes</ThemedText>
+                <View style={styles.labelRow}>
+                  <ThemedText style={styles.label}>Notes</ThemedText>
+                </View>
                 <TextInput
                   ref={notesRef}
                   style={styles.notesInput}
@@ -480,9 +480,9 @@ export default function ProductFormScreen({
             
             {/* Info Card */}
             <View style={styles.infoCard}>
-              <Ionicons name="information-circle-outline" size={20} color="#64748B" />
+              <MaterialIcons name="info-outline" size={20} color={Colors.light.textMuted} />
               <ThemedText style={styles.infoText}>
-                Track inventory and monitor expiry dates for better stock management.
+                Save karne ke baad ye item Products me dikhega.
               </ThemedText>
             </View>
           </ScrollView>
@@ -492,7 +492,7 @@ export default function ProductFormScreen({
             <PrimaryButton
               title={isEditing ? 'Save Changes' : 'Add Product'}
               onPress={handleSubmit}
-              icon={isEditing ? 'checkmark' : 'add'}
+              icon={isEditing ? 'check' : 'add'}
               loading={isLoading}
               disabled={isLoading}
             />
@@ -506,7 +506,7 @@ export default function ProductFormScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.light.surface,
   },
   safeArea: {
     flex: 1,
@@ -524,19 +524,18 @@ const styles = StyleSheet.create({
   },
   formCard: {
     padding: 18,
-    marginBottom: 16,
-    borderRadius: 18,
+    marginBottom: 12,
+    borderRadius: Radius.md,
   },
   sectionTitle: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '700',
-    color: '#64748B',
+    color: Colors.light.textMuted,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: 4,
+    marginBottom: 12,
   },
   sectionSubtitle: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '500',
     color: Colors.light.textMuted,
     marginBottom: 16,
@@ -550,30 +549,30 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   label: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#334155',
+    color: Colors.light.textMuted,
   },
   required: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#DC2626',
+    color: Colors.light.danger,
     marginLeft: 2,
   },
   input: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.light.surface,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    borderRadius: 14,
+    borderColor: Colors.light.border,
+    borderRadius: Radius.sm,
     paddingHorizontal: 14,
     paddingVertical: 14,
-    fontSize: 15,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   inputError: {
-    borderColor: '#DC2626',
-    backgroundColor: '#FEF2F2',
+    borderColor: Colors.light.danger,
+    backgroundColor: Colors.light.dangerLight,
   },
   errorRow: {
     flexDirection: 'row',
@@ -582,8 +581,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   errorText: {
-    fontSize: 12,
-    color: '#DC2626',
+    fontSize: FontSize.small,
+    color: Colors.light.danger,
     fontWeight: '500',
   },
   row: {
@@ -599,37 +598,34 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 10,
     backgroundColor: Colors.light.primaryLight,
-    borderRadius: 12,
+    borderRadius: Radius.md,
     padding: 13,
     marginBottom: 14,
   },
   stockSummaryText: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   stockSummaryHint: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '500',
-    color: '#64748B',
+    color: Colors.light.textMuted,
     marginTop: 3,
-    lineHeight: 16,
   },
 
   // Pack & Schedule
   scheduleHint: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: FontSize.small,
+    color: Colors.light.textMuted,
     fontWeight: '500',
     marginTop: -4,
     marginBottom: 14,
-    lineHeight: 17,
   },
   scheduleLabel: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '600',
-    color: '#64748B',
-    letterSpacing: 0.3,
+    color: Colors.light.textMuted,
     textTransform: 'uppercase',
     marginBottom: 8,
   },
@@ -640,22 +636,22 @@ const styles = StyleSheet.create({
   scheduleOption: {
     flex: 1,
     paddingVertical: 11,
-    borderRadius: 12,
+    borderRadius: Radius.sm,
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.light.surface,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.light.border,
   },
   scheduleOptionActive: {
     backgroundColor: Colors.light.primaryLight,
     borderColor: Colors.light.primary,
   },
   scheduleOptionRestricted: {
-    backgroundColor: '#FEF2F2',
-    borderColor: '#DC2626',
+    backgroundColor: Colors.light.dangerLight,
+    borderColor: Colors.light.danger,
   },
   scheduleOptionText: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '700',
     color: Colors.light.textMuted,
   },
@@ -663,25 +659,24 @@ const styles = StyleSheet.create({
     color: Colors.light.primary,
   },
   scheduleOptionTextRestricted: {
-    color: '#DC2626',
+    color: Colors.light.danger,
   },
   scheduleWarning: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '600',
-    color: '#991B1B',
-    lineHeight: 17,
+    color: Colors.light.danger,
     marginTop: 10,
   },
   notesInput: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.light.surface,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    borderRadius: 14,
+    borderColor: Colors.light.border,
+    borderRadius: Radius.sm,
     paddingHorizontal: 14,
     paddingVertical: 14,
-    fontSize: 15,
+    fontSize: FontSize.body,
     fontWeight: '500',
-    color: '#0F172A',
+    color: Colors.light.text,
     minHeight: 100,
   },
   infoCard: {
@@ -689,7 +684,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     backgroundColor: Colors.light.primaryLight,
     padding: 14,
-    borderRadius: 14,
+    borderRadius: Radius.md,
     gap: 10,
     marginTop: 8,
     borderWidth: 1,
@@ -697,15 +692,14 @@ const styles = StyleSheet.create({
   },
   infoText: {
     flex: 1,
-    fontSize: 13,
-    color: '#64748B',
-    lineHeight: 18,
+    fontSize: FontSize.body,
+    color: Colors.light.textMuted,
   },
   buttonContainer: {
     padding: 16,
     paddingBottom: Platform.OS === 'ios' ? 32 : 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.light.card,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: Colors.light.border,
   },
 });

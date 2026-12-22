@@ -4,7 +4,8 @@ import {
     View,
     Text,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 export default function EditableField({
   label,
@@ -24,7 +25,7 @@ export default function EditableField({
           {label}
         </Text>
         {uncertain && (
-          <Ionicons name="alert-circle" size={12} color="#D97706" style={styles.uncertainIcon} />
+          <MaterialIcons name="error" size={16} color={Colors.light.warning} style={styles.uncertainIcon} />
         )}
       </View>
       <TextInput
@@ -37,7 +38,7 @@ export default function EditableField({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor="#ccc"
+        placeholderTextColor={Colors.light.border}
         multiline={multiline}
         numberOfLines={numberOfLines}
         keyboardType={keyboardType}
@@ -56,12 +57,12 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   label: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#333',
+    color: Colors.light.text,
   },
   labelSmall: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '500',
   },
   uncertainIcon: {
@@ -69,24 +70,24 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 6,
+    borderColor: Colors.light.border,
+    borderRadius: Radius.sm,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    fontSize: 14,
-    color: '#333',
+    fontSize: FontSize.body,
+    color: Colors.light.text,
   },
   inputSmall: {
     paddingVertical: 8,
-    fontSize: 13,
+    fontSize: FontSize.body,
   },
   multilineInput: {
     textAlignVertical: 'top',
     minHeight: 80,
   },
   inputUncertain: {
-    borderColor: '#D97706',
+    borderColor: Colors.light.warning,
     borderWidth: 2,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: Colors.light.warningLight,
   },
 });

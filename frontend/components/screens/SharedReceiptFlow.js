@@ -4,6 +4,7 @@ import ScanPaymentScreen from '@/components/screens/ScanPaymentScreen';
 import RecordPaymentScreen from '@/components/screens/RecordPaymentScreen';
 import Toast from '@/components/ui/Toast';
 import { ledgerApi, distributorApi } from '@/services/api';
+import { Colors } from '@/constants/theme';
 
 /**
  * Scan → confirm → save for a UPI receipt screenshot shared into the app.
@@ -57,9 +58,9 @@ export default function SharedReceiptFlow({ userId, imageUri, mimeType, onClose,
       onSaved?.({ distributor, payment: res.payment, duplicateWarning: res.duplicateWarning });
     } catch (err) {
       showToast(
-        err.message || 'Failed to record payment',
+        err.message || 'Payment save nahi hua',
         'error',
-        err.message?.includes('already recorded') ? 'Duplicate payment' : 'Error'
+        err.message?.includes('already recorded') ? 'Duplicate Payment' : 'Error'
       );
     } finally {
       setSaving(false);
@@ -97,5 +98,5 @@ export default function SharedReceiptFlow({ userId, imageUri, mimeType, onClose,
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  container: { flex: 1, backgroundColor: Colors.light.surface },
 });

@@ -7,6 +7,7 @@ import Animated, {
   withTiming,
   Easing,
 } from 'react-native-reanimated';
+import { Colors, Radius } from '@/constants/theme';
 
 /**
  * Placeholder shapes shown while a screen loads for the first time.
@@ -17,7 +18,7 @@ import Animated, {
  * response it is waiting for — a JS-driven animation would stutter at exactly that
  * moment.
  */
-export function SkeletonBlock({ width = '100%', height = 14, radius = 6, style }) {
+export function SkeletonBlock({ width = '100%', height = 14, radius = Radius.xs, style }) {
   const opacity = useSharedValue(0.55);
 
   useEffect(() => {
@@ -75,27 +76,27 @@ export function SkeletonCard({ style }) {
 }
 
 const styles = StyleSheet.create({
-  block: { backgroundColor: '#E2E8F0' },
+  block: { backgroundColor: Colors.light.border },
   list: { paddingHorizontal: 16, paddingTop: 8 },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radius.md,
     padding: 16,
-    marginBottom: 10,
+    marginBottom: 12,
     borderWidth: 1,
-    borderColor: 'rgba(226,232,240,0.6)',
+    borderColor: Colors.light.border,
   },
   rowLeft: { flex: 1, marginRight: 16 },
   rowRight: { alignItems: 'flex-end' },
   card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radius.md,
     padding: 16,
     borderWidth: 1,
-    borderColor: 'rgba(226,232,240,0.6)',
+    borderColor: Colors.light.border,
   },
   gap: { marginTop: 8 },
   gapLg: { marginTop: 12 },

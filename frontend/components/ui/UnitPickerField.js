@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { View, StyleSheet, Pressable, Modal, ScrollView } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import BottomInsetSpacer from '@/components/ui/BottomInsetSpacer';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { capitalize } from '@/constants/units';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * UnitPickerField — label + tappable pill showing the current value, opens a bottom
@@ -21,7 +21,7 @@ export default function UnitPickerField({ label, value, options, onChange, place
         <ThemedText style={[styles.fieldText, !value && styles.fieldTextPlaceholder]}>
           {value ? capitalize(value) : placeholder}
         </ThemedText>
-        <Ionicons name="chevron-down" size={16} color={Colors.light.iconMuted} />
+        <MaterialIcons name="expand-more" size={16} color={Colors.light.iconMuted} />
       </Pressable>
 
       <Modal visible={visible} transparent animationType="fade" onRequestClose={() => setVisible(false)}>
@@ -43,7 +43,7 @@ export default function UnitPickerField({ label, value, options, onChange, place
                     <ThemedText style={[styles.optionText, selected && styles.optionTextSelected]}>
                       {capitalize(opt)}
                     </ThemedText>
-                    {selected && <Ionicons name="checkmark" size={18} color={Colors.light.primary} />}
+                    {selected && <MaterialIcons name="check" size={20} color={Colors.light.primary} />}
                   </Pressable>
                 );
               })}
@@ -59,28 +59,28 @@ export default function UnitPickerField({ label, value, options, onChange, place
 const styles = StyleSheet.create({
   container: { flex: 1 },
   label: {
-    fontSize: 11, fontWeight: '700', color: '#64748B', textTransform: 'uppercase',
-    letterSpacing: 0.4, marginBottom: 6,
+    fontSize: FontSize.small, fontWeight: '700', color: Colors.light.textMuted, textTransform: 'uppercase',
+ marginBottom: 6,
   },
   field: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: '#F8FAFC', borderRadius: 12, paddingHorizontal: 13, paddingVertical: 13,
-    borderWidth: 1.5, borderColor: '#E2E8F0',
+    backgroundColor: Colors.light.surface, borderRadius: Radius.sm, paddingHorizontal: 13, paddingVertical: 13,
+    borderWidth: 1.5, borderColor: Colors.light.border,
   },
-  fieldText: { fontSize: 14, fontWeight: '700', color: '#0F172A' },
+  fieldText: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.text },
   fieldTextPlaceholder: { color: Colors.light.placeholder, fontWeight: '500' },
 
-  overlay: { flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.5)', justifyContent: 'flex-end' },
+  overlay: { flex: 1, backgroundColor: Colors.light.overlay, justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: '#FFFFFF', borderTopLeftRadius: 20, borderTopRightRadius: 20,
+    backgroundColor: Colors.light.card, borderTopLeftRadius: Radius.md, borderTopRightRadius: Radius.md,
     padding: 16, paddingBottom: 28,
   },
-  sheetTitle: { fontSize: 15, fontWeight: '800', color: '#0F172A', marginBottom: 10 },
+  sheetTitle: { fontSize: FontSize.heading, fontWeight: '800', color: Colors.light.text, marginBottom: 10 },
   optionRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingVertical: 13, paddingHorizontal: 8, borderRadius: 10,
+    paddingVertical: 13, paddingHorizontal: 8, borderRadius: Radius.sm,
   },
   optionRowSelected: { backgroundColor: Colors.light.primaryLight },
-  optionText: { fontSize: 14, fontWeight: '600', color: '#334155' },
+  optionText: { fontSize: FontSize.body, fontWeight: '600', color: Colors.light.textMuted },
   optionTextSelected: { color: Colors.light.primary, fontWeight: '700' },
 });

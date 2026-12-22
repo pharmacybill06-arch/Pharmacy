@@ -8,9 +8,10 @@ import {
   TextInput,
   Alert
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Colors } from '../../constants/theme';
 import { useToast } from '@/contexts/ToastContext';
+import { FontSize, Radius } from '@/constants/theme';
 
 /**
  * InvoiceItemsTable
@@ -30,7 +31,7 @@ const InvoiceItemsTable = ({
     const item = items[index];
     
     if (!quantity || quantity <= 0) {
-      toast.warning('Quantity must be greater than 0');
+      toast.warning('Quantity 0 se zyada honi chahiye');
       return;
     }
 
@@ -89,15 +90,15 @@ const InvoiceItemsTable = ({
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Invoice Items</Text>
         <TouchableOpacity style={styles.addButton} onPress={onAddItem}>
-          <Ionicons name="add-circle" size={24} color={Colors.light.primary} />
+          <MaterialIcons name="add-circle" size={24} color={Colors.light.primary} />
           <Text style={styles.addButtonText}>Add Item</Text>
         </TouchableOpacity>
       </View>
 
       {items.length === 0 ? (
         <View style={styles.emptyState}>
-          <Ionicons name="cart-outline" size={48} color={Colors.light.gray} />
-          <Text style={styles.emptyText}>No items added yet</Text>
+          <MaterialIcons name="shopping-cart" size={48} color={Colors.light.gray} />
+          <Text style={styles.emptyText}>Abhi koi item nahi hai</Text>
           <Text style={styles.emptySubtext}>Tap "Add Item" to get started</Text>
         </View>
       ) : (
@@ -118,11 +119,11 @@ const InvoiceItemsTable = ({
               <View style={styles.tableRow}>
                 <View style={[styles.cell, styles.nameCell]}>
                   <View>
-                    <Text style={styles.productName} numberOfLines={1}>
+                    <Text style={styles.productName}>
                       {item.name}
                     </Text>
                     {item.manufacturer && (
-                      <Text style={styles.manufacturer} numberOfLines={1}>
+                      <Text style={styles.manufacturer}>
                         {item.manufacturer}
                       </Text>
                     )}
@@ -173,7 +174,7 @@ const InvoiceItemsTable = ({
                     onPress={() => handleRemoveItem(index)}
                     style={styles.deleteButton}
                   >
-                    <Ionicons name="trash" size={18} color={Colors.light.danger} />
+                    <MaterialIcons name="delete-outline" size={20} color={Colors.light.danger} />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -198,7 +199,7 @@ const InvoiceItemsTable = ({
 const styles = StyleSheet.create({
   container: {
     marginVertical: 16,
-    borderRadius: 8,
+    borderRadius: Radius.md,
     backgroundColor: Colors.light.white,
     overflow: 'hidden',
     borderWidth: 1,
@@ -215,7 +216,7 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.light.gray
   },
   headerTitle: {
-    fontSize: 16,
+    fontSize: FontSize.heading,
     fontWeight: '700',
     color: Colors.light.text
   },
@@ -225,7 +226,7 @@ const styles = StyleSheet.create({
     gap: 4
   },
   addButtonText: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '600',
     color: Colors.light.primary
   },
@@ -236,12 +237,12 @@ const styles = StyleSheet.create({
     gap: 12
   },
   emptyText: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '600',
     color: Colors.light.text
   },
   emptySubtext: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     color: Colors.light.gray
   },
   tableHeader: {
@@ -278,43 +279,43 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   productName: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '600',
     color: Colors.light.text,
     marginBottom: 2
   },
   manufacturer: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     color: Colors.light.gray,
     marginBottom: 4
   },
   lowStockWarning: {
-    fontSize: 10,
+    fontSize: FontSize.small,
     color: Colors.light.warning,
     fontWeight: '500'
   },
   outOfStockWarning: {
-    fontSize: 10,
+    fontSize: FontSize.small,
     color: Colors.light.danger,
     fontWeight: '500'
   },
   cellValue: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     color: Colors.light.text,
     fontWeight: '500'
   },
   cellValueBold: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     color: Colors.light.primary,
     fontWeight: '700'
   },
   input: {
     borderWidth: 1,
     borderColor: Colors.light.primary,
-    borderRadius: 4,
+    borderRadius: Radius.sm,
     paddingHorizontal: 6,
     paddingVertical: 4,
-    fontSize: 12,
+    fontSize: FontSize.small,
     width: '100%',
     textAlign: 'center'
   },
@@ -332,13 +333,13 @@ const styles = StyleSheet.create({
     borderTopColor: Colors.light.gray
   },
   summaryLabel: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '600',
     color: Colors.light.text,
     marginRight: 12
   },
   summaryValue: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '700',
     color: Colors.light.primary
   }

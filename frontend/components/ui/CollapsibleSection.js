@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Pressable, Platform } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import Card from './Card';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * CollapsibleSection Component
@@ -26,14 +26,14 @@ export default function CollapsibleSection({
       >
         <View style={styles.headerLeft}>
           <View style={styles.iconContainer}>
-            <Ionicons name={icon} size={18} color={Colors.light.primary} />
+            <MaterialIcons name={icon} size={20} color={Colors.light.primary} />
           </View>
           <ThemedText style={styles.title}>{title}</ThemedText>
         </View>
-        <Ionicons
-          name={isExpanded ? 'chevron-up' : 'chevron-down'}
+        <MaterialIcons
+          name={isExpanded ? 'expand-less' : 'expand-more'}
           size={20}
-          color="#64748B"
+          color={Colors.light.textMuted}
         />
       </Pressable>
 
@@ -45,7 +45,7 @@ export default function CollapsibleSection({
 
 const styles = StyleSheet.create({
   card: {
-    marginBottom: 16,
+    marginBottom: 12,
   },
   header: {
     flexDirection: 'row',
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   iconContainer: {
     width: 36,
     height: 36,
-    borderRadius: 11,
+    borderRadius: Radius.sm,
     backgroundColor: Colors.light.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
@@ -69,15 +69,14 @@ const styles = StyleSheet.create({
     borderColor: Colors.light.primaryBorder,
   },
   title: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '700',
-    color: '#0F172A',
-    letterSpacing: -0.2,
+    color: Colors.light.text,
   },
   content: {
     marginTop: 16,
     paddingTop: 16,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: Colors.light.lightGray,
   },
 });

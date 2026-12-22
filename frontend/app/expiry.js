@@ -6,6 +6,7 @@ import { ThemedView } from '@/components/themed-view';
 import AppBar from '@/components/ui/AppBar';
 import ExpiryActionPanel from '@/components/expiry/ExpiryActionPanel';
 import { useAuth } from '@/contexts/AuthContext';
+import { Colors } from '@/constants/theme';
 
 /**
  * "View all" from the home screen's Needs Attention list: every batch expiring
@@ -21,7 +22,7 @@ export default function ExpiryScreen() {
         <AppBar
           title="Needs Attention"
           onBack={() => router.back()}
-          rightIcon="document-text-outline"
+          rightIcon="description"
           onRightPress={() => router.push('/expiry-report')}
         />
         <ScrollView contentContainerStyle={styles.content}>
@@ -37,6 +38,6 @@ export default function ExpiryScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  container: { flex: 1, backgroundColor: Colors.light.surface },
   content: { padding: 16, paddingBottom: 24 },
 });

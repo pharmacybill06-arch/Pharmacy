@@ -1,17 +1,16 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import {
-  Animated,
   StyleSheet,
   Text,
   View,
   Modal,
   Pressable,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '@/constants/theme';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
- * ConfirmDialog Component - A beautiful confirmation dialog
+ * ConfirmDialog Component
  * 
  * @param {boolean} visible - Whether the dialog is visible
  * @param {string} title - The dialog title
@@ -32,64 +31,40 @@ export default function ConfirmDialog({
   onConfirm,
   onCancel,
 }) {
-  const scale = useRef(new Animated.Value(0.8)).current;
-  const opacity = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    if (visible) {
-      Animated.parallel([
-        Animated.spring(scale, {
-          toValue: 1,
-          useNativeDriver: true,
-          tension: 100,
-          friction: 8,
-        }),
-        Animated.timing(opacity, {
-          toValue: 1,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-      ]).start();
-    } else {
-      scale.setValue(0.8);
-      opacity.setValue(0);
-    }
-  }, [visible]);
-
   const getTypeConfig = () => {
     switch (type) {
       case 'danger':
         return {
-          icon: 'trash-outline',
-          iconBg: '#FEE2E2',
-          iconColor: '#DC2626',
-          confirmBg: '#DC2626',
-          confirmTextColor: '#FFFFFF',
+          icon: 'delete-outline',
+          iconBg: Colors.light.dangerLight,
+          iconColor: Colors.light.danger,
+          confirmBg: Colors.light.danger,
+          confirmTextColor: Colors.light.white,
         };
       case 'warning':
         return {
-          icon: 'warning-outline',
-          iconBg: '#FEF3C7',
-          iconColor: '#D97706',
-          confirmBg: '#92400E',
-          confirmTextColor: '#FFFFFF',
+          icon: 'warning-amber',
+          iconBg: Colors.light.warningLight,
+          iconColor: Colors.light.warning,
+          confirmBg: Colors.light.primary,
+          confirmTextColor: Colors.light.white,
         };
       case 'success':
         return {
-          icon: 'checkmark-circle-outline',
-          iconBg: '#D1FAE5',
-          iconColor: '#059669',
-          confirmBg: '#059669',
-          confirmTextColor: '#FFFFFF',
+          icon: 'check-circle-outline',
+          iconBg: Colors.light.successLight,
+          iconColor: Colors.light.success,
+          confirmBg: Colors.light.primary,
+          confirmTextColor: Colors.light.white,
         };
       case 'info':
       default:
         return {
-          icon: 'information-circle-outline',
+          icon: 'info-outline',
           iconBg: Colors.light.primaryLight,
           iconColor: Colors.light.primary,
           confirmBg: Colors.light.primary,
-          confirmTextColor: '#FFFFFF',
+          confirmTextColor: Colors.light.white,
         };
     }
   };
@@ -99,16 +74,11 @@ export default function ConfirmDialog({
   const config = getTypeConfig();
 
   return (
-    <Modal transparent visible={visible} animationType="none">
-      <Animated.View style={[styles.overlay, { opacity }]}>
-        <Animated.View
-          style={[
-            styles.dialog,
-            { transform: [{ scale }] },
-          ]}
-        >
+    <Modal transparent visible={visible} animationType="fade" onRequestClose={onCancel}>
+      <View style={styles.overlay}>
+        <View style={styles.dialog}>
           <View style={[styles.iconContainer, { backgroundColor: config.iconBg }]}>
-            <Ionicons name={config.icon} size={28} color={config.iconColor} />
+            <MaterialIcons name={config.icon} size={24} color={config.iconColor} />
           </View>
 
           <Text style={styles.title}>{title}</Text>
@@ -140,8 +110,8 @@ export default function ConfirmDialog({
               </Text>
             </Pressable>
           </View>
-        </Animated.View>
-      </Animated.View>
+        </View>
+      </View>
     </Modal>
   );
 }
@@ -149,46 +119,39 @@ export default function ConfirmDialog({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.6)',
+    backgroundColor: Colors.light.overlay,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 24,
+    padding: 16,
   },
   dialog: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    padding: 28,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radius.md,
+    padding: 24,
     alignItems: 'center',
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.2,
-    shadowRadius: 32,
-    elevation: 12,
     width: '100%',
     maxWidth: 340,
   },
   iconContainer: {
     width: 60,
     height: 60,
-    borderRadius: 20,
+    borderRadius: Radius.sm,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 18,
+    marginBottom: 16,
   },
   title: {
-    fontSize: 19,
+    fontSize: FontSize.heading,
     fontWeight: '800',
-    color: '#0F172A',
+    color: Colors.light.text,
     textAlign: 'center',
     marginBottom: 8,
-    letterSpacing: -0.3,
   },
   message: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '500',
-    color: '#64748B',
+    color: Colors.light.textMuted,
     textAlign: 'center',
-    lineHeight: 21,
     marginBottom: 24,
   },
   buttons: {
@@ -198,30 +161,34 @@ const styles = StyleSheet.create({
   },
   button: {
     flex: 1,
-    paddingVertical: 14,
-    borderRadius: 14,
+    minHeight: 48,
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+    borderRadius: Radius.sm,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   buttonPressed: {
     opacity: 0.8,
-    transform: [{ scale: 0.97 }],
   },
   cancelButton: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.light.card,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.light.borderStrong,
   },
   cancelButtonText: {
-    fontSize: 15,
+    fontSize: FontSize.heading,
     fontWeight: '600',
-    color: '#475569',
+    color: Colors.light.text,
+    textAlign: 'center',
   },
   confirmButton: {
-    backgroundColor: '#DC2626',
+    backgroundColor: Colors.light.danger,
   },
   confirmButtonText: {
-    fontSize: 15,
+    fontSize: FontSize.heading,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: Colors.light.white,
+    textAlign: 'center',
   },
 });

@@ -9,7 +9,7 @@ const ICON_SIZE = 24;
 const LABEL_SIZE = 12;
 const LABEL_LINE_HEIGHT = 16;
 // Five labels share a 320dp wide screen, so "Products" stops fitting beyond this
-const MAX_LABEL_SCALE = 1.3;
+const MAX_LABEL_SCALE = 1.15;
 
 /** Bottom bar style: grows with the phone's font size and clears the gesture area. */
 export function useTabBarStyle() {

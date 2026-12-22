@@ -1,18 +1,9 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
-import {
-  View,
-  StyleSheet,
-  TextInput,
-  ScrollView,
-  Pressable,
-  ActivityIndicator,
-  Keyboard,
-  Modal,
-} from 'react-native';
+import { View, StyleSheet, TextInput, ScrollView, Pressable, ActivityIndicator, Keyboard } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { distributorApi } from '@/services/api';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * Debounce hook
@@ -45,16 +36,16 @@ const SuggestionItem = React.memo(({ item, onSelect, isSelected }) => (
       </ThemedText>
     </View>
     <View style={styles.suggestionContent}>
-      <ThemedText style={styles.suggestionName} numberOfLines={1}>
+      <ThemedText style={styles.suggestionName}>
         {item.name}
       </ThemedText>
       {item.gstin && (
-        <ThemedText style={styles.suggestionGstin} numberOfLines={1}>
+        <ThemedText style={styles.suggestionGstin}>
           GSTIN: {item.gstin}
         </ThemedText>
       )}
       {item.phone && !item.gstin && (
-        <ThemedText style={styles.suggestionGstin} numberOfLines={1}>
+        <ThemedText style={styles.suggestionGstin}>
           Ph: {item.phone}
         </ThemedText>
       )}
@@ -75,7 +66,7 @@ SuggestionItem.displayName = 'SuggestionItem';
 const AddNewItem = React.memo(({ query, onPress }) => (
   <Pressable style={styles.addNewItem} onPress={onPress}>
     <View style={styles.addNewIcon}>
-      <Ionicons name="add" size={20} color={Colors.light.primary} />
+      <MaterialIcons name="add" size={20} color={Colors.light.primary} />
     </View>
     <ThemedText style={styles.addNewText}>
       Add "{query}" as new distributor
@@ -205,7 +196,7 @@ export default function DistributorAutocomplete({
         )}
         {selectedDistributor && !isSearching && (
           <View style={styles.selectedIcon}>
-            <Ionicons name="checkmark-circle" size={20} color="#059669" />
+            <MaterialIcons name="check-circle" size={20} color={Colors.light.success} />
           </View>
         )}
       </View>
@@ -232,7 +223,7 @@ export default function DistributorAutocomplete({
             ))}
             {results.length === 0 && !isSearching && query.length >= 2 && (
               <ThemedText style={styles.emptyText}>
-                No distributors found
+                Koi distributor nahi mila
               </ThemedText>
             )}
             {query.length >= 2 && !isSearching && (
@@ -264,22 +255,22 @@ const styles = StyleSheet.create({
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.light.card,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    borderRadius: 12,
+    borderColor: Colors.light.border,
+    borderRadius: Radius.sm,
     overflow: 'hidden',
   },
   input: {
     flex: 1,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   inputDisabled: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.light.lightGray,
     color: Colors.light.textMuted,
   },
   spinner: {
@@ -293,18 +284,13 @@ const styles = StyleSheet.create({
     top: '100%',
     left: 0,
     right: 0,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.light.card,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.light.border,
     borderTopWidth: 0,
-    borderBottomLeftRadius: 12,
-    borderBottomRightRadius: 12,
+    borderBottomLeftRadius: Radius.md,
+    borderBottomRightRadius: Radius.md,
     maxHeight: 250,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 5,
     zIndex: 999,
   },
   suggestionsList: {
@@ -316,7 +302,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.light.lightGray,
   },
   suggestionItemSelected: {
     backgroundColor: Colors.light.primaryLight,
@@ -331,7 +317,7 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   avatarText: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '700',
     color: Colors.light.primary,
   },
@@ -339,24 +325,24 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   suggestionName: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   suggestionGstin: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '500',
-    color: '#64748B',
+    color: Colors.light.textMuted,
     marginTop: 2,
   },
   billCountBadge: {
     backgroundColor: Colors.light.primaryLight,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: Radius.sm,
   },
   billCountText: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     fontWeight: '600',
     color: Colors.light.primary,
   },
@@ -365,9 +351,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 14,
     paddingVertical: 12,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Colors.light.surface,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: Colors.light.border,
   },
   addNewIcon: {
     width: 36,
@@ -379,13 +365,13 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   addNewText: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '600',
     color: Colors.light.primary,
     flex: 1,
   },
   emptyText: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '500',
     color: Colors.light.textMuted,
     textAlign: 'center',
@@ -400,18 +386,18 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   selectedLabel: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.light.textMuted,
   },
   selectedName: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '700',
-    color: '#059669',
+    color: Colors.light.success,
   },
   selectedGstin: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     fontWeight: '500',
-    color: '#64748B',
+    color: Colors.light.textMuted,
   },
 });

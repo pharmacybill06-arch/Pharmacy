@@ -203,7 +203,7 @@ export default function BillFormRedesigned({
         }
         if (parsedData.imageQuality && parsedData.imageQuality.isBlurry) {
           setImageQualityWarning(
-            parsedData.imageQuality.suggestion || 'Image appears blurry. Consider retaking the photo.'
+            parsedData.imageQuality.suggestion || 'Photo dhundhli hai. Dobara khinch lein.'
           );
         }
 
@@ -224,22 +224,22 @@ export default function BillFormRedesigned({
         showToast(
           (() => {
             const uncertainCount = (parsedData.headerUncertainFields || []).length + reviewItems.length;
-            return `${(confidence * 100).toFixed(0)}% confidence • ${formattedData.items.length} items found${uncertainCount > 0 ? ` • ${uncertainCount} field(s) need review` : ''}`;
+            return `${formattedData.items.length} items mile${uncertainCount > 0 ? `, ${uncertainCount} jagah check karein` : ''}`;
           })(),
           parsedData.imageQuality && parsedData.imageQuality.isBlurry ? 'warning' : 'success',
-          parsedData.imageQuality && parsedData.imageQuality.isBlurry ? 'Low Image Quality' : 'AI Parse Complete'
+          parsedData.imageQuality && parsedData.imageQuality.isBlurry ? 'Low Image Quality' : 'Scan Complete'
         );
       } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+        const errorMessage = error instanceof Error ? error.message : 'Kuch gadbad ho gayi';
         console.error('[BillFormRedesigned] AI parsing failed:', errorMessage, error);
         setParseError(errorMessage);
         setParseLoading(false);
 
         // Show error toast
         showToast(
-          'Failed to parse invoice. You can still edit manually.',
+          'Bill padha nahi gaya. Aap ise khud bhar sakte hain.',
           'error',
-          'AI Parse Failed'
+          'Scan Failed'
         );
       }
     };
@@ -365,13 +365,13 @@ export default function BillFormRedesigned({
           shopAddress: newDistributor.address || '',
           dlNumber: newDistributor.dlNumber || '',
         }));
-        showToast('Distributor created and selected', 'success', 'Success');
+        showToast('Distributor jud gaya aur chun liya', 'success', 'Success');
       } else {
-        showToast(response.message || 'Failed to create distributor', 'error', 'Error');
+        showToast(response.message || 'Distributor nahi jud paya', 'error', 'Error');
       }
     } catch (error) {
       console.error('Error creating distributor:', error);
-      showToast(error.message || 'Failed to create distributor', 'error', 'Error');
+      showToast(error.message || 'Distributor nahi jud paya', 'error', 'Error');
       setShowAddDistributorModal(false);
     }
   };
@@ -416,7 +416,7 @@ export default function BillFormRedesigned({
             shopAddress: existing.address || address || '',
             dlNumber: existing.dlNumber || dlNumber || '',
           }));
-          showToast(`Existing distributor "${existing.name}" matched by GSTIN`, 'success', 'Distributor Found');
+          showToast(`GSTIN se "${existing.name}" mil gaya`, 'success', 'Distributor Found');
           return;
         }
       } catch (err) {
@@ -447,11 +447,11 @@ export default function BillFormRedesigned({
       dlNumber: gstDistributor.dlNumber,
     }));
 
-    showToast(`Distributor info loaded from GST: ${gstDistributor.name}`, 'success', 'GST Lookup');
+    showToast(`GST se jaankari aa gayi: ${gstDistributor.name}`, 'success', 'GST Lookup');
   };
 
   const handleGstLookupError = (errorMsg) => {
-    showToast(errorMsg || 'GST lookup failed', 'error', 'Lookup Failed');
+    showToast(errorMsg || 'GST se jaankari nahi mili', 'error', 'Lookup Failed');
   };
 
   const handleDistributorModeChange = (mode) => {
@@ -470,7 +470,7 @@ export default function BillFormRedesigned({
     setRemoveDialog({ visible: false, itemIndex: null });
     
     // Show success toast
-    showToast('Item has been removed from the bill', 'success', 'Item Removed');
+    showToast('Item bill se hat gaya', 'success', 'Item Removed');
   };
 
   const cancelRemoveItem = () => {
@@ -503,7 +503,7 @@ export default function BillFormRedesigned({
     const { errors } = checkBillHeader(formData);
     const firstError = Object.values(errors)[0];
     if (firstError) {
-      showToast(firstError, 'error', 'Bill details');
+      showToast(firstError, 'error', 'Bill Details');
       return;
     }
 
@@ -555,11 +555,11 @@ export default function BillFormRedesigned({
 
       <ConfirmDialog
         visible={reviewDialog.visible}
-        title="Shak wali rows"
+        title="Check These Rows"
         message={`${reviewDialog.count} row${reviewDialog.count === 1 ? '' : 's'} me shak hai. Dekh liya?`}
         type="warning"
-        confirmText="Save karo"
-        cancelText="Dikhao"
+        confirmText="Save"
+        cancelText="Show Rows"
         onConfirm={() => {
           setReviewDialog({ visible: false, count: 0 });
           continueSubmit();
@@ -574,11 +574,11 @@ export default function BillFormRedesigned({
 
       <ConfirmDialog
         visible={oldDateDialog}
-        title="Purani date"
+        title="Old Date"
         message={DATE_MESSAGES.oldInvoice}
         type="warning"
-        confirmText="Haan, save karein"
-        cancelText="Date badlein"
+        confirmText="Save"
+        cancelText="Change Date"
         onConfirm={() => {
           setOldDateDialog(false);
           onSubmit(formData, { confirmOldDate: true });
@@ -589,9 +589,8 @@ export default function BillFormRedesigned({
       {/* Loading Overlay for AI parsing */}
       <LoadingOverlay
         visible={parseLoading}
-        message="Analyzing Invoice"
-        submessage="AI is extracting data from your bill..."
-        icon="sparkles"
+        message="Reading Bill"
+        submessage="Bill padha ja raha hai..."
       />
 
       {/* Toast Notifications */}
@@ -608,7 +607,7 @@ export default function BillFormRedesigned({
       <ConfirmDialog
         visible={removeDialog.visible}
         title="Remove Item?"
-        message="This item will be removed from the bill. This action cannot be undone."
+        message="Ye item bill se hat jayega. Ye wapas nahi hoga."
         type="danger"
         confirmText="Remove"
         cancelText="Keep"

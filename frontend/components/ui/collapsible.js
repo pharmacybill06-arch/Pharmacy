@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, TouchableOpacity, Text, View } from 'react-native';
 
 import { IconSymbol } from '@/components/ui/icon-symbol.js';
+import { Colors, FontSize } from '@/constants/theme';
 
 export function Collapsible({ children, title }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -14,9 +15,9 @@ export function Collapsible({ children, title }) {
         activeOpacity={0.8}>
         <IconSymbol
           name="chevron.right"
-          size={18}
+          size={20}
           weight="medium"
-          color="#687076"
+          color={Colors.light.textMuted}
           style={{ transform: [{ rotate: isOpen ? '90deg' : '0deg' }] }}
         />
 
@@ -34,9 +35,9 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   title: {
-    fontSize: 16,
+    fontSize: FontSize.heading,
     fontWeight: '600',
-    color: '#11181C',
+    color: Colors.light.text,
   },
   content: {
     marginTop: 6,

@@ -6,7 +6,7 @@ import QuickSellScreen from '@/components/screens/QuickSellScreen';
 import DailySaleRegisterScreen from '@/components/screens/DailySaleRegisterScreen';
 import PendingBillsScreen from '@/components/screens/PendingBillsScreen';
 import Toast from '@/components/ui/Toast';
-import { useHardwareBack, useHideTabBar } from '@/components/navigation/tabBar';
+import { useHideTabBar } from '@/components/navigation/tabBar';
 import ScreenTransition, { useTransitionDirection } from '@/components/ui/ScreenTransition';
 
 /**
@@ -90,15 +90,15 @@ function SalesFlowContent({ inTab }) {
 
       if (response.warnings?.length > 0) {
         // Stock mismatch is surfaced, never blocking — the sale is already saved
-        showToast(response.warnings[0], 'warning', 'Sale recorded · stock mismatch');
+        showToast(response.warnings[0], 'warning', 'Saved, Stock Mismatch');
       } else if (response.sale.status === 'billed') {
-        showToast(`Sale recorded and billed · ${summary}`, 'success', 'Schedule sale billed');
+        showToast(`Sale aur bill save ho gaye: ${summary}`, 'success', 'Billed');
       } else {
-        showToast(`Sale recorded · ${summary}`, 'success', 'Saved');
+        showToast(`Sale save ho gayi: ${summary}`, 'success', 'Saved');
       }
       setView('register');
     } catch (err) {
-      showToast(err.message || 'Failed to record sale', 'error', 'Save Failed');
+      showToast(err.message || 'Sale save nahi hui', 'error', 'Save Failed');
     }
   }, [createSale, userId, showToast]);
 
@@ -110,9 +110,9 @@ function SalesFlowContent({ inTab }) {
   const handleConvert = useCallback(async (saleId, data) => {
     try {
       await convertToBill(userId, saleId, data);
-      showToast('Bill created successfully', 'success', 'Billed');
+      showToast('Bill ban gaya', 'success', 'Billed');
     } catch (err) {
-      showToast(err.message || 'Failed to create bill', 'error', 'Error');
+      showToast(err.message || 'Bill nahi bana', 'error', 'Error');
     }
   }, [convertToBill, userId, showToast]);
 
@@ -129,9 +129,9 @@ function SalesFlowContent({ inTab }) {
       }
     }
     if (failures.length === 0) {
-      showToast(`${ok} sale${ok === 1 ? '' : 's'} billed`, 'success', 'Billed');
+      showToast(`${ok} sale ke bill ban gaye`, 'success', 'Billed');
     } else {
-      showToast(`${ok} billed, ${failures.length} failed: ${failures[0]}`, 'warning', 'Partially billed');
+      showToast(`${ok} bill bane, ${failures.length} nahi bane: ${failures[0]}`, 'warning', 'Partly Billed');
     }
   }, [convertToBill, userId, showToast]);
 

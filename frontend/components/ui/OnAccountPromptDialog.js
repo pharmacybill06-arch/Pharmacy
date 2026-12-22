@@ -32,15 +32,15 @@ export default function OnAccountPromptDialog({ prompt, onDone }) {
   return (
     <ConfirmDialog
       visible={!!prompt}
-      title="Advance pada hai"
+      title="Advance Available"
       message={`${prompt.message}${prompt.distributorName ? `\n${prompt.distributorName}` : ''}${
         prompt.adjustableAmount < prompt.onAccountAvailable
           ? `\nIs bill me ₹${Number(prompt.adjustableAmount).toLocaleString('en-IN')} lagega.`
           : ''
       }`}
       type="info"
-      confirmText={busy ? 'Adjust ho raha hai…' : 'Haan, adjust karein'}
-      cancelText="Na"
+      confirmText={busy ? 'Adjusting…' : 'Adjust'}
+      cancelText="No"
       onConfirm={handleYes}
       onCancel={() => onDone?.({ applied: 0 })}
     />

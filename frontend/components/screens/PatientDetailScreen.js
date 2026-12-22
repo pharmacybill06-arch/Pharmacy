@@ -15,7 +15,7 @@ import BottomInsetSpacer from '@/components/ui/BottomInsetSpacer';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppBar from '@/components/ui/AppBar';
 import Card from '@/components/ui/Card';
 import Chip from '@/components/ui/Chip';
@@ -30,18 +30,18 @@ import {
 } from '@/utils/dosageForms';
 import { callPatient, messagePatientOnWhatsApp, buildRefillReminderMessage } from '@/utils/contactActions';
 import { formatDDMMYYYYOr } from '@/utils/dateFormat';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 function formatDate(date) {
   return formatDDMMYYYYOr(date, '-');
 }
 
 function getRunOutStatus(daysLeft) {
-  if (daysLeft === null || daysLeft === undefined) return { color: '#64748B', label: 'Unknown' };
-  if (daysLeft < 0) return { color: '#DC2626', label: `${Math.abs(daysLeft)}d overdue` };
-  if (daysLeft === 0) return { color: '#DC2626', label: 'Runs out today' };
-  if (daysLeft <= 7) return { color: '#D97706', label: `${daysLeft}d left` };
-  return { color: '#059669', label: `${daysLeft}d left` };
+  if (daysLeft === null || daysLeft === undefined) return { color: Colors.light.textMuted, label: 'Unknown' };
+  if (daysLeft < 0) return { color: Colors.light.danger, label: `${Math.abs(daysLeft)}d overdue` };
+  if (daysLeft === 0) return { color: Colors.light.danger, label: 'Runs out today' };
+  if (daysLeft <= 7) return { color: Colors.light.warning, label: `${daysLeft}d left` };
+  return { color: Colors.light.success, label: `${daysLeft}d left` };
 }
 
 /**
@@ -53,7 +53,7 @@ const MedicineCard = ({ medicine }) => {
   return (
     <View style={styles.medicineCard}>
       <View style={styles.medicineCardTop}>
-        <ThemedText style={styles.medicineName} numberOfLines={1}>{medicine.name}</ThemedText>
+        <ThemedText style={styles.medicineName}>{medicine.name}</ThemedText>
         <View style={[styles.statusPill, { backgroundColor: status.color + '15' }]}>
           <ThemedText style={[styles.statusPillText, { color: status.color }]}>
             {status.label}
@@ -142,11 +142,11 @@ const ConfirmPickupModal = ({ visible, medicines, syncItems, onClose, onConfirm,
           <View style={styles.modalHeader}>
             <ThemedText style={styles.modalTitle}>Confirm Pickup</ThemedText>
             <Pressable onPress={onClose} hitSlop={8}>
-              <Ionicons name="close" size={22} color="#0F172A" />
+              <MaterialIcons name="close" size={24} color={Colors.light.text} />
             </Pressable>
           </View>
           <ThemedText style={styles.modalSubtitle}>
-            Enter the quantity actually dispensed today. The cycle resets from today's date.
+            Aaj jitni qty di wo bharein. Naya cycle aaj se shuru hoga.
           </ThemedText>
 
           <ScrollView style={styles.modalScroll}>
@@ -165,7 +165,7 @@ const ConfirmPickupModal = ({ visible, medicines, syncItems, onClose, onConfirm,
                     value={quantities[m.id] ?? ''}
                     onChangeText={(v) => setQuantities((prev) => ({ ...prev, [m.id]: v }))}
                     keyboardType="decimal-pad"
-                    placeholder="Quantity dispensed today"
+                    placeholder="Quantity given today"
                     placeholderTextColor={Colors.light.placeholder}
                   />
                 </View>
@@ -176,7 +176,7 @@ const ConfirmPickupModal = ({ visible, medicines, syncItems, onClose, onConfirm,
           <View style={styles.modalButtonRow}>
             <PrimaryButton
               title="Confirm Pickup"
-              icon="checkmark"
+              icon="check"
               onPress={handleConfirm}
               loading={isLoading}
               disabled={isLoading}
@@ -227,7 +227,7 @@ export default function PatientDetailScreen({
   const handleDelete = () => {
     Alert.alert(
       'Delete Patient',
-      `Are you sure you want to delete "${patient.name}"? This action cannot be undone.`,
+      `"${patient.name}" delete karein? Ye wapas nahi hoga.`,
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Delete', style: 'destructive', onPress: onDelete },
@@ -238,7 +238,7 @@ export default function PatientDetailScreen({
   const handleSendReminder = () => {
     Alert.alert(
       'Send Reminder',
-      `Send a refill reminder to ${patient.name}? (v1: this just logs the reminder — no WhatsApp/SMS is sent yet.)`,
+      `${patient.name} ka refill reminder note karein? Abhi WhatsApp ya SMS nahi jata.`,
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Send', onPress: onSendReminder },
@@ -280,7 +280,7 @@ export default function PatientDetailScreen({
           <View style={styles.actionButtons}>
             <SecondaryButton
               title="Call"
-              icon="call-outline"
+              icon="call"
               borderColor={Colors.light.primary}
               textColor={Colors.light.primary}
               onPress={() => callPatient(patient.phone)}
@@ -288,21 +288,21 @@ export default function PatientDetailScreen({
             />
             <SecondaryButton
               title="WhatsApp"
-              icon="logo-whatsapp"
-              borderColor="#25D366"
-              textColor="#25D366"
+              icon="chat"
+              borderColor={Colors.light.primary}
+              textColor={Colors.light.primary}
               onPress={() => messagePatientOnWhatsApp(patient.phone, buildRefillReminderMessage(patient))}
               style={styles.actionButton}
             />
           </View>
 
           <View style={styles.actionButtons}>
-            <SecondaryButton title="Edit" icon="create-outline" onPress={onEdit} style={styles.actionButton} />
+            <SecondaryButton title="Edit" icon="edit" onPress={onEdit} style={styles.actionButton} />
             <SecondaryButton
               title="Delete"
-              icon="trash-outline"
-              borderColor="#DC2626"
-              textColor="#DC2626"
+              icon="delete-outline"
+              borderColor={Colors.light.danger}
+              textColor={Colors.light.danger}
               onPress={handleDelete}
               style={styles.actionButton}
             />
@@ -311,7 +311,7 @@ export default function PatientDetailScreen({
           {sync.items.length > 0 && (
             <Card style={styles.syncCard}>
               <View style={styles.syncHeader}>
-                <Ionicons name="sync-circle" size={20} color={Colors.light.primary} />
+                <MaterialIcons name="sync" size={20} color={Colors.light.primary} />
                 <ThemedText style={styles.sectionTitle}>Medication Sync Recommendation</ThemedText>
               </View>
               <ThemedText style={styles.syncTargetText}>
@@ -335,9 +335,9 @@ export default function PatientDetailScreen({
 
           {activeMedicines.length === 0 ? (
             <View style={styles.emptyMedicines}>
-              <Ionicons name="medkit-outline" size={40} color="#CBD5E1" />
+              <MaterialIcons name="medical-services" size={40} color={Colors.light.textMuted} />
               <ThemedText style={styles.emptyMedicinesText}>
-                No medicines added. Tap Edit to add chronic medicines.
+                Koi medicine nahi hai. Edit dabakar jodein.
               </ThemedText>
             </View>
           ) : (
@@ -347,13 +347,13 @@ export default function PatientDetailScreen({
           <View style={styles.bottomActions}>
             <SecondaryButton
               title="Send Reminder"
-              icon="chatbox-ellipses-outline"
+              icon="sms"
               onPress={handleSendReminder}
               style={styles.bottomActionButton}
             />
             <PrimaryButton
               title="Confirm Pickup"
-              icon="checkmark-circle-outline"
+              icon="check-circle-outline"
               onPress={() => setPickupModalVisible(true)}
               disabled={activeMedicines.length === 0}
             />
@@ -374,59 +374,58 @@ export default function PatientDetailScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  container: { flex: 1, backgroundColor: Colors.light.surface },
   safeArea: { flex: 1 },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   scrollContent: { padding: 16, paddingBottom: 40 },
-  profileCard: { padding: 20, marginBottom: 16 },
+  profileCard: { padding: 20, marginBottom: 12 },
   profileHeader: { flexDirection: 'row', alignItems: 'center' },
   avatarLarge: {
     width: 64,
     height: 64,
-    borderRadius: 20,
+    borderRadius: Radius.sm,
     backgroundColor: Colors.light.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1.5,
     borderColor: Colors.light.primaryBorder,
   },
-  avatarTextLarge: { fontSize: 28, fontWeight: '700', color: Colors.light.primary },
+  avatarTextLarge: { fontSize: FontSize.title, fontWeight: '700', color: Colors.light.primary },
   profileInfo: { marginLeft: 16, flex: 1 },
-  profileName: { fontSize: 20, fontWeight: '700', color: '#0F172A' },
-  profilePhone: { fontSize: 14, color: '#64748B', marginTop: 4 },
+  profileName: { fontSize: FontSize.title, fontWeight: '700', color: Colors.light.text },
+  profilePhone: { fontSize: FontSize.body, color: Colors.light.textMuted, marginTop: 4 },
   notesSection: {
     marginTop: 16,
     padding: 14,
-    backgroundColor: '#FEF3C7',
-    borderRadius: 12,
+    backgroundColor: Colors.light.warningLight,
+    borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: Colors.light.warningBorder,
   },
-  notesLabel: { fontSize: 12, color: '#92400E', fontWeight: '600' },
-  notesText: { fontSize: 14, color: '#92400E', marginTop: 4 },
+  notesLabel: { fontSize: FontSize.small, color: Colors.light.warning, fontWeight: '600' },
+  notesText: { fontSize: FontSize.body, color: Colors.light.warning, marginTop: 4 },
   actionButtons: { flexDirection: 'row', gap: 12, marginBottom: 16 },
   actionButton: { flex: 1 },
   syncCard: {
     padding: 16,
-    marginBottom: 16,
+    marginBottom: 12,
     backgroundColor: Colors.light.primaryLight,
     borderColor: Colors.light.primaryBorder,
   },
   syncHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
-  syncTargetText: { fontSize: 13, fontWeight: '700', color: Colors.light.primary, marginBottom: 10 },
+  syncTargetText: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.primary, marginBottom: 10 },
   syncItemRow: {
     paddingVertical: 8,
     borderTopWidth: 1,
     borderTopColor: Colors.light.primaryBorder,
   },
-  syncItemName: { fontSize: 14, fontWeight: '700', color: '#0F172A' },
-  syncItemDetail: { fontSize: 12, color: Colors.light.primary, marginTop: 2 },
+  syncItemName: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.text },
+  syncItemDetail: { fontSize: FontSize.small, color: Colors.light.primary, marginTop: 2 },
   sectionTitle: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '700',
-    color: '#64748B',
+    color: Colors.light.textMuted,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
   },
   medicinesHeader: {
     flexDirection: 'row',
@@ -434,62 +433,62 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 12,
   },
-  medicinesCount: { fontSize: 14, color: '#64748B' },
+  medicinesCount: { fontSize: FontSize.body, color: Colors.light.textMuted },
   emptyMedicines: { alignItems: 'center', paddingVertical: 32 },
-  emptyMedicinesText: { fontSize: 13, color: '#64748B', marginTop: 12, textAlign: 'center' },
+  emptyMedicinesText: { fontSize: FontSize.body, color: Colors.light.textMuted, marginTop: 12, textAlign: 'center' },
   medicineCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radius.md,
     padding: 14,
-    marginBottom: 10,
+    marginBottom: 12,
     borderWidth: 1,
-    borderColor: 'rgba(226,232,240,0.6)',
+    borderColor: Colors.light.border,
   },
   medicineCardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  medicineName: { fontSize: 15, fontWeight: '700', color: '#0F172A', flex: 1, marginRight: 8 },
-  statusPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  statusPillText: { fontSize: 11, fontWeight: '700' },
-  medicineMeta: { fontSize: 12, color: '#64748B', marginTop: 6 },
+  medicineName: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.text, flex: 1, marginRight: 8 },
+  statusPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: Radius.sm },
+  statusPillText: { fontSize: FontSize.small, fontWeight: '700' },
+  medicineMeta: { fontSize: FontSize.small, color: Colors.light.textMuted, marginTop: 6 },
   medicineFooterRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginTop: 8,
   },
-  medicineRunOut: { fontSize: 12, color: '#334155', fontWeight: '600' },
+  medicineRunOut: { fontSize: FontSize.small, color: Colors.light.textMuted, fontWeight: '600' },
   bottomActions: { marginTop: 8, gap: 12 },
   bottomActionButton: {},
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(15,23,42,0.5)', justifyContent: 'flex-end' },
+  modalOverlay: { flex: 1, backgroundColor: Colors.light.overlay, justifyContent: 'flex-end' },
   modalContainer: {
-    backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    backgroundColor: Colors.light.card,
+    borderTopLeftRadius: Radius.md,
+    borderTopRightRadius: Radius.md,
     maxHeight: '85%',
     padding: 20,
   },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  modalTitle: { fontSize: 18, fontWeight: '700', color: '#0F172A' },
-  modalSubtitle: { fontSize: 13, color: '#64748B', marginTop: 8, marginBottom: 16, lineHeight: 18 },
+  modalTitle: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.text },
+  modalSubtitle: { fontSize: FontSize.body, color: Colors.light.textMuted, marginTop: 8, marginBottom: 16, },
   modalScroll: { maxHeight: 360 },
   modalMedicineRow: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: 14,
+    backgroundColor: Colors.light.surface,
+    borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.light.border,
     padding: 12,
     marginBottom: 12,
   },
-  modalMedicineName: { fontSize: 14, fontWeight: '700', color: '#0F172A' },
-  modalSyncHint: { fontSize: 11, color: Colors.light.primary, marginTop: 4, marginBottom: 8, lineHeight: 16 },
+  modalMedicineName: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.text },
+  modalSyncHint: { fontSize: FontSize.small, color: Colors.light.primary, marginTop: 4, marginBottom: 8, },
   modalInput: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.light.card,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    borderRadius: 12,
+    borderColor: Colors.light.border,
+    borderRadius: Radius.sm,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    fontSize: 14,
-    color: '#0F172A',
+    fontSize: FontSize.body,
+    color: Colors.light.text,
     marginTop: 8,
   },
   modalButtonRow: { marginTop: 12 },

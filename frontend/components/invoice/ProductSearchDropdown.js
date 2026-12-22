@@ -12,6 +12,7 @@ import {
 import { Colors } from '../../constants/theme';
 import { productApi } from '../../services/api';
 import { useToast } from '@/contexts/ToastContext';
+import { FontSize, Radius } from '@/constants/theme';
 
 /**
  * ProductSearchDropdown
@@ -174,14 +175,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderColor: Colors.light.gray,
-    borderRadius: 8,
+    borderRadius: Radius.sm,
     paddingHorizontal: 12,
     paddingVertical: 10,
     backgroundColor: Colors.light.white
   },
   input: {
     flex: 1,
-    fontSize: 14,
+    fontSize: FontSize.body,
     color: Colors.light.text,
     padding: 0
   },
@@ -194,7 +195,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.light.white,
     borderWidth: 1,
     borderColor: Colors.light.gray,
-    borderRadius: 8,
+    borderRadius: Radius.md,
     maxHeight: 250,
     zIndex: 20
   },
@@ -208,12 +209,12 @@ const styles = StyleSheet.create({
     gap: 4
   },
   productName: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '600',
     color: Colors.light.text
   },
   manufacturer: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     color: Colors.light.gray
   },
   priceStock: {
@@ -223,15 +224,15 @@ const styles = StyleSheet.create({
     marginTop: 4
   },
   price: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '600',
     color: Colors.light.primary
   },
   stock: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 4
+    borderRadius: Radius.sm
   },
   goodStock: {
     backgroundColor: Colors.light.success + '20',
@@ -250,14 +251,14 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.light.white,
     borderWidth: 1,
     borderColor: Colors.light.gray,
-    borderRadius: 8,
+    borderRadius: Radius.md,
     paddingVertical: 20,
     zIndex: 20
   },
   noResultsText: {
     textAlign: 'center',
     color: Colors.light.gray,
-    fontSize: 12
+    fontSize: FontSize.small
   }
 });
 

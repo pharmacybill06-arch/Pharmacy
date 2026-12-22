@@ -10,13 +10,13 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppBar from '@/components/ui/AppBar';
 import Card from '@/components/ui/Card';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import PressableScale from '@/components/ui/PressableScale';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * Distributor List Item Component
@@ -45,38 +45,34 @@ const DistributorListItem = React.memo(({ item, onPress }) => {
               </ThemedText>
             </View>
             <View style={styles.nameDetails}>
-              <ThemedText style={styles.distributorName} numberOfLines={1}>
+              <ThemedText style={styles.distributorName}>
                 {item.name}
               </ThemedText>
               {item.gstin && (
-                <ThemedText style={styles.gstinText} numberOfLines={1}>
+                <ThemedText style={styles.gstinText}>
                   GSTIN: {item.gstin}
                 </ThemedText>
               )}
+              <ThemedText style={styles.billCount}>
+                {item.totalBills || 0} bills • {item.totalProducts || 0} products
+              </ThemedText>
             </View>
           </View>
-          <View style={styles.amountContainer}>
-            <ThemedText style={styles.totalAmount}>
-              {formatAmount(item.totalAmount)}
-            </ThemedText>
-            <ThemedText style={styles.billCount}>
-              {item.totalBills || 0} bills • {item.totalProducts || 0} products
-            </ThemedText>
-          </View>
+          <ThemedText style={styles.totalAmount}>{formatAmount(item.totalAmount)}</ThemedText>
         </View>
 
         {/* Bottom Row: Contact Info */}
         <View style={styles.cardFooter}>
           {item.phone && (
             <View style={styles.infoChip}>
-              <Ionicons name="call-outline" size={12} color="#64748B" />
+              <MaterialIcons name="call" size={16} color={Colors.light.textMuted} />
               <ThemedText style={styles.infoText}>{item.phone}</ThemedText>
             </View>
           )}
           {item.address && (
             <View style={styles.infoChip}>
-              <Ionicons name="location-outline" size={12} color="#64748B" />
-              <ThemedText style={styles.infoText} numberOfLines={1}>
+              <MaterialIcons name="location-on" size={16} color={Colors.light.textMuted} />
+              <ThemedText style={styles.infoText}>
                 {item.address.substring(0, 30)}
               </ThemedText>
             </View>
@@ -94,10 +90,10 @@ DistributorListItem.displayName = 'DistributorListItem';
  */
 const EmptyState = ({ onAddPress }) => (
   <View style={styles.emptyContainer}>
-    <Ionicons name="business-outline" size={64} color="#C7C7CC" />
-    <ThemedText style={styles.emptyText}>No distributors yet</ThemedText>
+    <MaterialIcons name="business" size={48} color={Colors.light.textMuted} />
+    <ThemedText style={styles.emptyText}>No Distributors Yet</ThemedText>
     <ThemedText style={styles.emptySubtext}>
-      Add your first distributor to manage supplier data
+      Pehla distributor jodein
     </ThemedText>
     <PrimaryButton
       title="Add Distributor"
@@ -166,17 +162,14 @@ export default function DistributorsListScreen({
             <ThemedText style={styles.statValue}>{totalStats.count}</ThemedText>
             <ThemedText style={styles.statLabel}>Distributors</ThemedText>
           </View>
-          <View style={styles.statDivider} />
           <View style={styles.statItem}>
             <ThemedText style={styles.statValue}>{totalStats.totalBills}</ThemedText>
             <ThemedText style={styles.statLabel}>Total Bills</ThemedText>
           </View>
-          <View style={styles.statDivider} />
           <View style={styles.statItem}>
             <ThemedText style={styles.statValue}>{totalStats.totalProducts}</ThemedText>
             <ThemedText style={styles.statLabel}>Products</ThemedText>
           </View>
-          <View style={styles.statDivider} />
           <View style={styles.statItem}>
             <ThemedText style={styles.statValue}>
               ₹{(totalStats.totalAmount / 1000).toFixed(1)}K
@@ -188,7 +181,7 @@ export default function DistributorsListScreen({
         {/* Search Bar */}
         <View style={styles.searchContainer}>
           <View style={styles.searchBar}>
-            <Ionicons name="search" size={20} color={Colors.light.iconMuted} />
+            <MaterialIcons name="search" size={20} color={Colors.light.iconMuted} />
             <TextInput
               style={styles.searchInput}
               placeholder="Search distributors..."
@@ -200,7 +193,7 @@ export default function DistributorsListScreen({
             />
             {searchQuery.length > 0 && (
               <Pressable onPress={() => setSearchQuery('')}>
-                <Ionicons name="close-circle" size={20} color={Colors.light.iconMuted} />
+                <MaterialIcons name="cancel" size={20} color={Colors.light.iconMuted} />
               </Pressable>
             )}
           </View>
@@ -228,9 +221,9 @@ export default function DistributorsListScreen({
             }
             ListEmptyComponent={
               <View style={styles.noResultsContainer}>
-                <Ionicons name="search-outline" size={48} color="#C7C7CC" />
+                <MaterialIcons name="search" size={48} color={Colors.light.textMuted} />
                 <ThemedText style={styles.noResultsText}>
-                  No distributors found for "{searchQuery}"
+                  Koi distributor nahi mila: "{searchQuery}"
                 </ThemedText>
               </View>
             }
@@ -244,61 +237,54 @@ export default function DistributorsListScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.light.surface,
   },
   safeArea: {
     flex: 1,
   },
   statsBar: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    flexWrap: 'wrap',
+    gap: 12,
+    backgroundColor: Colors.light.card,
     paddingVertical: 16,
-    paddingHorizontal: 24,
+    paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: Colors.light.border,
   },
-  statItem: {
-    flex: 1,
-    alignItems: 'center',
-  },
+  statItem: { flexGrow: 1, alignItems: 'center' },
   statValue: {
-    fontSize: 18,
+    fontSize: FontSize.title,
     fontWeight: '700',
     color: Colors.light.primary,
   },
   statLabel: {
-    fontSize: 11,
-    color: '#64748B',
+    fontSize: FontSize.small,
+    color: Colors.light.textMuted,
     marginTop: 2,
-    textTransform: 'uppercase',
-    letterSpacing: 0.3,
-  },
-  statDivider: {
-    width: 1,
-    backgroundColor: '#E2E8F0',
-    marginHorizontal: 12,
+    textAlign: 'center',
   },
   searchContainer: {
     padding: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.light.card,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: Colors.light.border,
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
-    borderRadius: 16,
+    backgroundColor: Colors.light.surface,
+    borderRadius: Radius.sm,
     paddingHorizontal: 14,
-    height: 48,
+    minHeight: 48,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.light.border,
   },
   searchInput: {
     flex: 1,
     marginLeft: 10,
-    fontSize: 15,
-    color: '#0F172A',
+    fontSize: FontSize.body,
+    color: Colors.light.text,
     fontWeight: '500',
   },
   loadingContainer: {
@@ -308,8 +294,8 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: 12,
-    fontSize: 14,
-    color: '#64748B',
+    fontSize: FontSize.body,
+    color: Colors.light.textMuted,
   },
   listContent: {
     padding: 16,
@@ -322,7 +308,7 @@ const styles = StyleSheet.create({
   },
   distributorCardInner: {
     padding: 16,
-    borderRadius: 18,
+    borderRadius: Radius.md,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -337,7 +323,7 @@ const styles = StyleSheet.create({
   avatarCircle: {
     width: 44,
     height: 44,
-    borderRadius: 14,
+    borderRadius: Radius.sm,
     backgroundColor: Colors.light.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
@@ -345,7 +331,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.light.primaryBorder,
   },
   avatarText: {
-    fontSize: 18,
+    fontSize: FontSize.heading,
     fontWeight: '700',
     color: Colors.light.primary,
   },
@@ -354,26 +340,24 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   distributorName: {
-    fontSize: 16,
+    fontSize: FontSize.heading,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   gstinText: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: FontSize.small,
+    color: Colors.light.textMuted,
     marginTop: 2,
   },
-  amountContainer: {
-    alignItems: 'flex-end',
-  },
   totalAmount: {
-    fontSize: 16,
+    marginLeft: 8,
+    fontSize: FontSize.heading,
     fontWeight: '700',
-    color: '#059669',
+    color: Colors.light.success,
   },
   billCount: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: FontSize.small,
+    color: Colors.light.textMuted,
     marginTop: 2,
   },
   cardFooter: {
@@ -385,17 +369,17 @@ const styles = StyleSheet.create({
   infoChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.light.lightGray,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 10,
+    borderRadius: Radius.sm,
     gap: 5,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.light.border,
   },
   infoText: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: FontSize.small,
+    color: Colors.light.textMuted,
   },
   emptyContainer: {
     flex: 1,
@@ -404,17 +388,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
   },
   emptyText: {
-    fontSize: 18,
+    fontSize: FontSize.heading,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.light.text,
     marginTop: 16,
   },
   emptySubtext: {
-    fontSize: 14,
-    color: '#64748B',
+    fontSize: FontSize.body,
+    color: Colors.light.textMuted,
     textAlign: 'center',
     marginTop: 8,
-    lineHeight: 20,
   },
   emptyButton: {
     marginTop: 24,
@@ -424,8 +407,8 @@ const styles = StyleSheet.create({
     paddingVertical: 48,
   },
   noResultsText: {
-    fontSize: 14,
-    color: '#64748B',
+    fontSize: FontSize.body,
+    color: Colors.light.textMuted,
     marginTop: 12,
   },
 });

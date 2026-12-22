@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Colors } from '../../constants/theme';
 import { useInvoice } from '../../contexts/InvoiceContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -21,6 +21,7 @@ import ProductSearchDropdown from '../../components/invoice/ProductSearchDropdow
 import InvoiceItemsTable from '../../components/invoice/InvoiceItemsTable';
 import AppBar from '@/components/ui/AppBar';
 import { useToast } from '@/contexts/ToastContext';
+import { FontSize, Radius } from '@/constants/theme';
 
 /**
  * CreateInvoiceScreen
@@ -391,7 +392,7 @@ export default function CreateInvoiceScreen() {
         {/* Error Display */}
         {invoiceError && (
           <View style={styles.errorBox}>
-            <Ionicons name="alert-circle" size={16} color={Colors.light.danger} />
+            <MaterialIcons name="error" size={16} color={Colors.light.danger} />
             <Text style={styles.errorText}>{invoiceError}</Text>
           </View>
         )}
@@ -406,7 +407,7 @@ export default function CreateInvoiceScreen() {
             }}
             disabled={saving}
           >
-            <Ionicons name="close" size={18} color={Colors.light.primary} />
+            <MaterialIcons name="close" size={20} color={Colors.light.primary} />
             <Text style={styles.secondaryButtonText}>Cancel</Text>
           </TouchableOpacity>
 
@@ -419,7 +420,7 @@ export default function CreateInvoiceScreen() {
               <ActivityIndicator color={Colors.light.white} />
             ) : (
               <>
-                <Ionicons name="checkmark" size={18} color={Colors.light.white} />
+                <MaterialIcons name="check" size={20} color={Colors.light.white} />
                 <Text style={styles.primaryButtonText}>Save Invoice</Text>
               </>
             )}
@@ -449,14 +450,14 @@ const styles = StyleSheet.create({
     marginBottom: 20
   },
   sectionTitle: {
-    fontSize: 16,
+    fontSize: FontSize.heading,
     fontWeight: '700',
     color: Colors.light.text,
     marginBottom: 12
   },
   card: {
     backgroundColor: Colors.light.white,
-    borderRadius: 8,
+    borderRadius: Radius.md,
     padding: 16,
     borderWidth: 1,
     borderColor: Colors.light.lightGray
@@ -464,10 +465,10 @@ const styles = StyleSheet.create({
   input: {
     borderWidth: 1,
     borderColor: Colors.light.gray,
-    borderRadius: 6,
+    borderRadius: Radius.sm,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    fontSize: 14,
+    fontSize: FontSize.body,
     color: Colors.light.text,
     marginBottom: 12
   },
@@ -476,7 +477,7 @@ const styles = StyleSheet.create({
     minHeight: 60
   },
   label: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '600',
     color: Colors.light.text,
     marginBottom: 6
@@ -497,7 +498,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderWidth: 1,
     borderColor: Colors.light.gray,
-    borderRadius: 6,
+    borderRadius: Radius.sm,
     alignItems: 'center'
   },
   paymentTypeActive: {
@@ -505,7 +506,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.light.primary
   },
   paymentTypeText: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     color: Colors.light.text,
     fontWeight: '500'
   },
@@ -534,12 +535,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0
   },
   value: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '600',
     color: Colors.light.primary
   },
   grandTotalValue: {
-    fontSize: 18,
+    fontSize: FontSize.title,
     color: Colors.light.success
   },
   percentInput: {
@@ -555,12 +556,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between'
   },
   taxLabel: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     color: Colors.light.gray,
     fontWeight: '500'
   },
   taxValue: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     fontWeight: '600',
     color: Colors.light.text
   },
@@ -568,7 +569,7 @@ const styles = StyleSheet.create({
     fontWeight: '700'
   },
   largeText: {
-    fontSize: 16
+    fontSize: FontSize.heading
   },
   discountInput: {
     flexDirection: 'row',
@@ -581,14 +582,14 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.light.danger + '10',
     borderWidth: 1,
     borderColor: Colors.light.danger,
-    borderRadius: 6,
+    borderRadius: Radius.md,
     padding: 12,
     marginBottom: 12,
     alignItems: 'center'
   },
   errorText: {
     flex: 1,
-    fontSize: 12,
+    fontSize: FontSize.small,
     color: Colors.light.danger,
     fontWeight: '500'
   },
@@ -604,7 +605,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 12,
-    borderRadius: 8,
+    borderRadius: Radius.sm,
     borderWidth: 1
   },
   primaryButton: {
@@ -613,7 +614,7 @@ const styles = StyleSheet.create({
   },
   primaryButtonText: {
     color: Colors.light.white,
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '700'
   },
   secondaryButton: {
@@ -622,7 +623,7 @@ const styles = StyleSheet.create({
   },
   secondaryButtonText: {
     color: Colors.light.primary,
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '700'
   },
   disabledButton: {

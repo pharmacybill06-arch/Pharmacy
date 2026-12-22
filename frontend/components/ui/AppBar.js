@@ -1,18 +1,18 @@
 import React from 'react';
-import { View, StyleSheet, Pressable, Platform } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * Reusable AppBar Component
- * Follows design system: white bg, proper spacing, icon buttons
+ * White bar with the screen title, an optional back arrow and one optional action
  */
 export default function AppBar({
   title,
   onBack,
   rightIcon,
   onRightPress,
-  titleSize = 18,
 }) {
   return (
     <View style={styles.appBar}>
@@ -24,11 +24,11 @@ export default function AppBar({
           ]}
           onPress={onBack}
         >
-          <Ionicons name="chevron-back" size={22} color="#0F172A" />
+          <MaterialIcons name="chevron-left" size={24} color={Colors.light.text} />
         </Pressable>
       )}
       
-      <ThemedText style={[styles.title, { fontSize: titleSize }]}>
+      <ThemedText style={styles.title}>
         {title}
       </ThemedText>
       
@@ -40,7 +40,7 @@ export default function AppBar({
           ]}
           onPress={onRightPress}
         >
-          <Ionicons name={rightIcon} size={22} color="#0F172A" />
+          <MaterialIcons name={rightIcon} size={24} color={Colors.light.text} />
         </Pressable>
       )}
     </View>
@@ -49,51 +49,42 @@ export default function AppBar({
 
 const styles = StyleSheet.create({
   appBar: {
-    height: 60,
-    backgroundColor: '#FFFFFF',
+    minHeight: 60,
+    paddingVertical: 8,
+    backgroundColor: Colors.light.card,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#0F172A',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.03,
-        shadowRadius: 4,
-      },
-      android: {
-        elevation: 1,
-      },
-    }),
+    borderBottomColor: Colors.light.lightGray,
   },
   iconButton: {
     width: 40,
     height: 40,
-    borderRadius: 12,
+    borderRadius: Radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 8,
+    marginLeft: -8,
+    marginRight: 4,
   },
   iconButtonPressed: {
     opacity: 0.6,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.light.lightGray,
   },
   title: {
+    fontSize: FontSize.title,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.light.text,
     flex: 1,
-    letterSpacing: -0.3,
   },
   rightIconButton: {
     width: 38,
     height: 38,
-    borderRadius: 12,
-    backgroundColor: '#F1F5F9',
+    borderRadius: Radius.sm,
+    backgroundColor: Colors.light.lightGray,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.light.border,
   },
 });

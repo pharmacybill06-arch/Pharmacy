@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
 import AppBar from '@/components/ui/AppBar';
@@ -19,7 +19,7 @@ import PrimaryButton from '@/components/ui/PrimaryButton';
 import SecondaryButton from '@/components/ui/SecondaryButton';
 import { ledgerApi } from '@/services/api';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 const APP_LABEL = {
   phonepe: 'PhonePe',
@@ -40,10 +40,10 @@ function formatAmount(n) {
 function Row({ icon, label, value, missing }) {
   return (
     <View style={styles.row}>
-      <Ionicons name={icon} size={16} color="#64748B" style={{ marginTop: 2 }} />
+      <MaterialIcons name={icon} size={16} color={Colors.light.textMuted} style={{ marginTop: 2 }} />
       <ThemedText style={styles.rowLabel}>{label}</ThemedText>
       <ThemedText style={[styles.rowValue, missing && styles.rowMissing]} numberOfLines={2} selectable>
-        {value || 'Not found — enter on next step'}
+        {value || 'Nahi mila, agle step me bharein'}
       </ThemedText>
     </View>
   );
@@ -102,7 +102,7 @@ export default function ScanPaymentScreen({
       onScanned?.({ image: img, result: res, selected: res.match?.distributor || null });
     } catch (err) {
       if (seq !== scanSeq.current) return;
-      setErrorMessage(err.message || 'Could not read the screenshot.');
+      setErrorMessage(err.message || 'Screenshot padha nahi gaya.');
       setStatus('error');
     }
   }, [userId, onScanned]);
@@ -116,7 +116,7 @@ export default function ScanPaymentScreen({
   const pickScreenshot = useCallback(async () => {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) {
-      setErrorMessage('Photo library access is off. Allow it in settings to choose a screenshot.');
+      setErrorMessage('Gallery ki permission band hai. Settings me allow karein.');
       setStatus('error');
       return;
     }
@@ -177,16 +177,15 @@ export default function ScanPaymentScreen({
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         {status === 'idle' && (
           <Card style={styles.card}>
-            <View style={styles.introIcon}><Ionicons name="scan-outline" size={30} color={Colors.light.primary} /></View>
-            <ThemedText style={styles.introTitle}>Add a payment from a screenshot</ThemedText>
+            <View style={styles.introIcon}><MaterialIcons name="document-scanner" size={24} color={Colors.light.primary} /></View>
+            <ThemedText style={styles.introTitle}>Add Payment From Screenshot</ThemedText>
             <ThemedText style={styles.introText}>
-              Choose the payment receipt from PhonePe, Google Pay, Paytm or your bank app. We read the
-              amount, date, transaction ID and who you paid, then fill in the payment for you.
+              PhonePe, Google Pay, Paytm ya bank app ki receipt chunein. Amount, date, transaction ID aur naam apne aap bhar jayenge.
             </ThemedText>
             <ThemedText style={styles.introHint}>
-              Tip: you can also share the receipt straight from the UPI app into this app.
+              Receipt seedha UPI app se bhi share kar sakte hain.
             </ThemedText>
-            <PrimaryButton title="Choose Screenshot" icon="images-outline" onPress={pickScreenshot} />
+            <PrimaryButton title="Choose Screenshot" icon="photo-library" onPress={pickScreenshot} />
           </Card>
         )}
 
@@ -195,8 +194,8 @@ export default function ScanPaymentScreen({
             <Image source={{ uri: image.uri }} style={styles.preview} resizeMode="contain" />
             {status === 'scanning' && (
               <View style={styles.scanningOverlay}>
-                <ActivityIndicator color="#FFFFFF" />
-                <ThemedText style={styles.scanningText}>Reading screenshot…</ThemedText>
+                <ActivityIndicator color={Colors.light.white} />
+                <ThemedText style={styles.scanningText}>Screenshot padha ja raha hai…</ThemedText>
               </View>
             )}
           </View>
@@ -205,11 +204,11 @@ export default function ScanPaymentScreen({
         {status === 'error' && (
           <Card style={styles.card}>
             <View style={styles.bannerError}>
-              <Ionicons name="alert-circle" size={18} color="#B91C1C" />
+              <MaterialIcons name="error" size={20} color={Colors.light.danger} />
               <ThemedText style={styles.bannerErrorText}>{errorMessage}</ThemedText>
             </View>
             <View style={styles.buttonRow}>
-              <View style={{ flex: 1 }}><SecondaryButton title="Choose Another" icon="images-outline" onPress={pickScreenshot} /></View>
+              <View style={{ flex: 1 }}><SecondaryButton title="Choose Another" icon="photo-library" onPress={pickScreenshot} /></View>
               <View style={{ flex: 1 }}><PrimaryButton title="Enter Manually" onPress={continueManually} /></View>
             </View>
           </Card>
@@ -219,21 +218,21 @@ export default function ScanPaymentScreen({
           <>
             {duplicate && (
               <View style={styles.bannerError}>
-                <Ionicons name="copy-outline" size={18} color="#B91C1C" />
+                <MaterialIcons name="content-copy" size={20} color={Colors.light.danger} />
                 <ThemedText style={styles.bannerErrorText}>
                   Already recorded{duplicate.distributor ? ` for ${duplicate.distributor.name}` : ''}
                   {' '}— {formatAmount(duplicate.amount)} on {formatDDMMYYYY(duplicate.paymentDate)}
-                  {duplicate.isArchived ? ' (archived)' : ''}. It will not be added twice.
+                  {duplicate.isArchived ? ' (archived)' : ''}. Ye dobara nahi judega.
                 </ThemedText>
               </View>
             )}
             {(failed || pending) && (
               <View style={failed ? styles.bannerError : styles.bannerWarn}>
-                <Ionicons name="warning-outline" size={18} color={failed ? '#B91C1C' : '#B45309'} />
+                <MaterialIcons name="warning-amber" size={20} color={failed ? Colors.light.danger : Colors.light.warning} />
                 <ThemedText style={failed ? styles.bannerErrorText : styles.bannerWarnText}>
                   {failed
-                    ? 'This payment shows as FAILED in the screenshot, so it was not added.'
-                    : 'This payment shows as PENDING. Record it only once the money has gone through.'}
+                    ? 'Screenshot me ye payment FAILED hai, isliye nahi joda.'
+                    : 'Ye payment PENDING hai. Paisa pahunchne ke baad hi jodein.'}
                 </ThemedText>
               </View>
             )}
@@ -246,8 +245,8 @@ export default function ScanPaymentScreen({
                 )}
               </View>
               <Row icon="person-outline" label="Paid to" value={x.receiverName ? `${x.receiverName}${x.receiverUpiId ? `\n${x.receiverUpiId}` : ''}` : x.receiverUpiId} missing={!x.receiverName && !x.receiverUpiId} />
-              <Row icon="calendar-outline" label="Date" value={x.paymentDate ? `${formatDDMMYYYY(x.paymentDate)}${x.time ? ` · ${x.time}` : ''}` : null} missing={!x.paymentDate} />
-              <Row icon="barcode-outline" label="Transaction ID" value={x.transactionId} missing={!x.transactionId} />
+              <Row icon="event" label="Date" value={x.paymentDate ? `${formatDDMMYYYY(x.paymentDate)}${x.time ? ` · ${x.time}` : ''}` : null} missing={!x.paymentDate} />
+              <Row icon="qr-code" label="Transaction ID" value={x.transactionId} missing={!x.transactionId} />
             </Card>
 
             {!duplicate && !failed && (
@@ -260,7 +259,7 @@ export default function ScanPaymentScreen({
                       <ThemedText style={styles.selectedName}>{selected.name}</ThemedText>
                       {selected.id === result?.match?.distributor?.id && result?.match?.reason && (
                         <ThemedText style={styles.matchReason}>
-                          <Ionicons name="sparkles" size={11} color="#059669" /> {result.match.reason}
+                          <MaterialIcons name="auto-awesome" size={16} color={Colors.light.success} /> {result.match.reason}
                         </ThemedText>
                       )}
                     </View>
@@ -270,7 +269,7 @@ export default function ScanPaymentScreen({
                   </View>
                 ) : (
                   <ThemedText style={styles.helpText}>
-                    {x.receiverName ? `No distributor matches "${x.receiverName}". ` : ''}Who was this payment for?
+                    {x.receiverName ? `"${x.receiverName}" naam ka distributor nahi mila. ` : ''}Ye payment kiske liye tha?
                   </ThemedText>
                 )}
 
@@ -287,23 +286,23 @@ export default function ScanPaymentScreen({
                 {(pickerOpen || !selected) && (
                   <View style={{ marginTop: 10 }}>
                     <View style={styles.searchBar}>
-                      <Ionicons name="search" size={16} color={Colors.light.iconMuted} />
+                      <MaterialIcons name="search" size={16} color={Colors.light.iconMuted} />
                       <TextInput style={styles.searchInput} value={query} onChangeText={setQuery} placeholder="Search distributors…" placeholderTextColor={Colors.light.placeholder} />
                     </View>
                     {filteredDistributors.slice(0, 30).map((d) => (
                       <Pressable key={d.id} style={styles.pickRow} onPress={() => { setSelected(d); setPickerOpen(false); setQuery(''); }}>
-                        <ThemedText style={styles.pickRowText} numberOfLines={1}>{d.name}</ThemedText>
-                        {selected?.id === d.id && <Ionicons name="checkmark-circle" size={18} color={Colors.light.primary} />}
+                        <ThemedText style={styles.pickRowText}>{d.name}</ThemedText>
+                        {selected?.id === d.id && <MaterialIcons name="check-circle" size={20} color={Colors.light.primary} />}
                       </Pressable>
                     ))}
-                    {filteredDistributors.length === 0 && <ThemedText style={styles.helpText}>No distributors found</ThemedText>}
+                    {filteredDistributors.length === 0 && <ThemedText style={styles.helpText}>Koi distributor nahi mila</ThemedText>}
                   </View>
                 )}
               </Card>
             )}
 
             <View style={styles.buttonRow}>
-              <View style={{ flex: 1 }}><SecondaryButton title="Scan Another" icon="images-outline" onPress={pickScreenshot} /></View>
+              <View style={{ flex: 1 }}><SecondaryButton title="Scan Another" icon="photo-library" onPress={pickScreenshot} /></View>
               {!duplicate && !failed && (
                 <View style={{ flex: 1.3 }}><PrimaryButton title="Continue" icon="arrow-forward" onPress={handleContinue} disabled={!canContinue} /></View>
               )}
@@ -316,43 +315,43 @@ export default function ScanPaymentScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  container: { flex: 1, backgroundColor: Colors.light.surface },
   scroll: { padding: 16, paddingBottom: 40, gap: 12 },
   card: { padding: 16 },
-  introIcon: { width: 56, height: 56, borderRadius: 16, backgroundColor: Colors.light.primaryLight, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
-  introTitle: { fontSize: 17, fontWeight: '700', color: '#0F172A', marginBottom: 6 },
-  introText: { fontSize: 14, color: '#475569', lineHeight: 20, marginBottom: 8 },
-  introHint: { fontSize: 12, color: '#64748B', marginBottom: 16 },
-  previewWrap: { borderRadius: 14, overflow: 'hidden', backgroundColor: '#0F172A', height: 260 },
+  introIcon: { width: 56, height: 56, borderRadius: Radius.sm, backgroundColor: Colors.light.primaryLight, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  introTitle: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.text, marginBottom: 6 },
+  introText: { fontSize: FontSize.body, color: Colors.light.textMuted, marginBottom: 8 },
+  introHint: { fontSize: FontSize.small, color: Colors.light.textMuted, marginBottom: 16 },
+  previewWrap: { borderRadius: Radius.md, overflow: 'hidden', backgroundColor: Colors.light.text, height: 260 },
   preview: { width: '100%', height: '100%' },
-  scanningOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(15,23,42,0.55)', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  scanningText: { color: '#FFFFFF', fontWeight: '600' },
-  bannerError: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: '#FEF2F2', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#FECACA' },
-  bannerErrorText: { flex: 1, color: '#991B1B', fontSize: 13, lineHeight: 18 },
-  bannerWarn: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: '#FFFBEB', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#FDE68A' },
-  bannerWarnText: { flex: 1, color: '#92400E', fontSize: 13, lineHeight: 18 },
+  scanningOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: Colors.light.overlay, alignItems: 'center', justifyContent: 'center', gap: 8 },
+  scanningText: { color: Colors.light.white, fontWeight: '600' },
+  bannerError: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: Colors.light.dangerLight, borderRadius: Radius.md, padding: 12, borderWidth: 1, borderColor: Colors.light.dangerBorder },
+  bannerErrorText: { flex: 1, color: Colors.light.danger, fontSize: FontSize.body, },
+  bannerWarn: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: Colors.light.warningLight, borderRadius: Radius.md, padding: 12, borderWidth: 1, borderColor: Colors.light.warningBorder },
+  bannerWarnText: { flex: 1, color: Colors.light.warning, fontSize: FontSize.body, },
   amountRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-  amountText: { fontSize: 28, fontWeight: '800', color: '#0F172A' },
-  appPill: { backgroundColor: Colors.light.primaryLight, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  appPillText: { color: Colors.light.primaryDark, fontSize: 12, fontWeight: '600' },
-  row: { flexDirection: 'row', gap: 8, paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#F1F5F9' },
-  rowLabel: { width: 108, fontSize: 13, color: '#64748B' },
-  rowValue: { flex: 1, fontSize: 14, color: '#0F172A', fontWeight: '600' },
-  rowMissing: { color: '#B45309', fontWeight: '400', fontStyle: 'italic' },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: '#0F172A', marginBottom: 10 },
+  amountText: { fontSize: FontSize.title, fontWeight: '800', color: Colors.light.text },
+  appPill: { backgroundColor: Colors.light.primaryLight, borderRadius: Radius.sm, paddingHorizontal: 10, paddingVertical: 4 },
+  appPillText: { color: Colors.light.primaryDark, fontSize: FontSize.small, fontWeight: '600' },
+  row: { flexDirection: 'row', gap: 8, paddingVertical: 8, borderTopWidth: 1, borderTopColor: Colors.light.lightGray },
+  rowLabel: { width: 108, fontSize: FontSize.body, color: Colors.light.textMuted },
+  rowValue: { flex: 1, fontSize: FontSize.body, color: Colors.light.text, fontWeight: '600' },
+  rowMissing: { color: Colors.light.warning, fontWeight: '400', fontStyle: 'italic' },
+  sectionTitle: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.text, marginBottom: 10 },
   selectedRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.light.primaryLight, alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: Colors.light.primary, fontWeight: '700' },
-  selectedName: { fontSize: 15, fontWeight: '600', color: '#0F172A' },
-  matchReason: { fontSize: 12, color: '#059669', marginTop: 2 },
+  selectedName: { fontSize: FontSize.body, fontWeight: '600', color: Colors.light.text },
+  matchReason: { fontSize: FontSize.small, color: Colors.light.success, marginTop: 2 },
   changeLink: { color: Colors.light.primary, fontWeight: '600' },
-  helpText: { fontSize: 13, color: '#64748B' },
+  helpText: { fontSize: FontSize.body, color: Colors.light.textMuted },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
-  chip: { borderWidth: 1, borderColor: Colors.light.primaryBorder, backgroundColor: Colors.light.primaryLight, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
-  chipText: { color: Colors.light.primaryDark, fontSize: 13, fontWeight: '600' },
-  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 10, paddingHorizontal: 10, marginBottom: 6 },
-  searchInput: { flex: 1, paddingVertical: 9, fontSize: 14, color: '#0F172A' },
-  pickRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
-  pickRowText: { flex: 1, fontSize: 14, color: '#0F172A' },
+  chip: { borderWidth: 1, borderColor: Colors.light.primaryBorder, backgroundColor: Colors.light.primaryLight, borderRadius: Radius.sm, paddingHorizontal: 12, paddingVertical: 6 },
+  chipText: { color: Colors.light.primaryDark, fontSize: FontSize.body, fontWeight: '600' },
+  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: Colors.light.border, borderRadius: Radius.sm, paddingHorizontal: 10, marginBottom: 6 },
+  searchInput: { flex: 1, paddingVertical: 9, fontSize: FontSize.body, color: Colors.light.text },
+  pickRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: Colors.light.lightGray },
+  pickRowText: { flex: 1, fontSize: FontSize.body, color: Colors.light.text },
   buttonRow: { flexDirection: 'row', gap: 10, marginTop: 4 },
 });

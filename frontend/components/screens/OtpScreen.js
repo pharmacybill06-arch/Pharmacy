@@ -10,18 +10,15 @@ import {
   Platform,
   StatusBar,
   ActivityIndicator,
-  Animated,
-  Dimensions,
   ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { authApi } from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
-const { width, height } = Dimensions.get('window');
 const OTP_LENGTH = 6;
 
 export default function OtpScreen() {
@@ -39,8 +36,6 @@ export default function OtpScreen() {
   const [canResend, setCanResend] = useState(false);
   
   const inputRefs = useRef([]);
-  const shakeAnimation = useRef(new Animated.Value(0)).current;
-  const fadeAnim = useRef(new Animated.Value(0)).current;
 
   // Timer for resend OTP
   useEffect(() => {
@@ -55,30 +50,12 @@ export default function OtpScreen() {
     return () => clearInterval(interval);
   }, [resendTimer]);
 
-  // Fade in animation
-  useEffect(() => {
-    Animated.timing(fadeAnim, {
-      toValue: 1,
-      duration: 500,
-      useNativeDriver: true,
-    }).start();
-  }, []);
-
   // Auto-focus first input
   useEffect(() => {
     setTimeout(() => {
       inputRefs.current[0]?.focus();
     }, 500);
   }, []);
-
-  const shake = () => {
-    Animated.sequence([
-      Animated.timing(shakeAnimation, { toValue: 10, duration: 50, useNativeDriver: true }),
-      Animated.timing(shakeAnimation, { toValue: -10, duration: 50, useNativeDriver: true }),
-      Animated.timing(shakeAnimation, { toValue: 10, duration: 50, useNativeDriver: true }),
-      Animated.timing(shakeAnimation, { toValue: 0, duration: 50, useNativeDriver: true }),
-    ]).start();
-  };
 
   const handleOtpChange = (text, index) => {
     // Only allow numbers
@@ -113,21 +90,18 @@ export default function OtpScreen() {
     const fullOtp = otpString || otp.join('');
     
     if (fullOtp.length !== OTP_LENGTH) {
-      setError('Please enter the complete 6-digit OTP');
-      shake();
+      setError('Poora 6 digit ka OTP bharein');
       return;
     }
 
     // Check if name is needed for new users
     if (isNewUser === 'true' && !name.trim()) {
-      setError('Please enter your name');
-      shake();
+      setError('Apna naam bharein');
       return;
     }
 
     if (isNewUser === 'true' && !shopName.trim()) {
-      setError('Please enter your shop/pharmacy name');
-      shake();
+      setError('Shop ka naam bharein');
       return;
     }
 
@@ -139,14 +113,13 @@ export default function OtpScreen() {
       if (response.success) {
         // Store user in auth context
         const ok = await login(response.user, response.token);
-        if (!ok) throw new Error('Login failed. Please try again.');
+        if (!ok) throw new Error('Login nahi hua. Dobara try karein.');
         
         // Navigate to main app
         router.replace('/(tabs)');
       }
     } catch (err) {
-      setError(err.message || 'Invalid OTP. Please try again.');
-      shake();
+      setError(err.message || 'OTP galat hai. Dobara try karein.');
       // Clear OTP inputs on error
       setOtp(['', '', '', '', '', '']);
       inputRefs.current[0]?.focus();
@@ -175,7 +148,7 @@ export default function OtpScreen() {
         }
       }
     } catch (err) {
-      setError(err.message || 'Failed to resend OTP');
+      setError(err.message || 'OTP dobara nahi bheja gaya');
     } finally {
       setIsResending(false);
     }
@@ -187,14 +160,14 @@ export default function OtpScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['bottom']}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" />
-      <View style={styles.gradient}>
+      <View style={styles.body}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.keyboardView}
         >
-          <Animated.View style={[styles.content, { opacity: fadeAnim, flex: 1 }]}> 
+          <View style={styles.content}>
             <ScrollView
               contentContainerStyle={{ flexGrow: 1, minHeight: '100%', paddingBottom: 48 }}
               keyboardShouldPersistTaps="handled"
@@ -205,17 +178,17 @@ export default function OtpScreen() {
                 style={styles.backButton}
                 onPress={() => router.back()}
               >
-                <Ionicons name="arrow-back" size={24} color="#fff" />
+                <MaterialIcons name="arrow-back" size={24} color={Colors.light.white} />
               </TouchableOpacity>
 
               {/* Header Section */}
               <View style={styles.headerSection}>
                 <View style={styles.iconContainer}>
-                  <Ionicons name="chatbox-ellipses" size={40} color="#fff" />
+                  <MaterialIcons name="sms" size={40} color={Colors.light.white} />
                 </View>
                 <Text style={styles.title}>Verify OTP</Text>
                 <Text style={styles.subtitle}>
-                  Enter the 6-digit code sent to
+                  6 digit ka code yahan bheja hai:
                 </Text>
                 <Text style={styles.phoneNumber}>{formatPhone(phone)}</Text>
               </View>
@@ -226,7 +199,7 @@ export default function OtpScreen() {
                   {/* Dev OTP hint - only in development */}
                   {devOtp && (
                     <View style={styles.devHint}>
-                      <Ionicons name="information-circle" size={16} color={Colors.light.primary} />
+                      <MaterialIcons name="info" size={16} color={Colors.light.primary} />
                       <Text style={styles.devHintText}>Dev OTP: {devOtp}</Text>
                     </View>
                   )}
@@ -268,12 +241,7 @@ export default function OtpScreen() {
 
                 {/* OTP Input */}
                 <Text style={styles.otpLabel}>Enter OTP</Text>
-                <Animated.View 
-                  style={[
-                    styles.otpContainer,
-                    { transform: [{ translateX: shakeAnimation }] }
-                  ]}
-                >
+                <View style={styles.otpContainer}>
                   {otp.map((digit, index) => (
                     <TextInput
                       key={index}
@@ -292,11 +260,11 @@ export default function OtpScreen() {
                       selectTextOnFocus
                     />
                   ))}
-                </Animated.View>
+                </View>
 
                 {error ? (
                   <View style={styles.errorContainer}>
-                    <Ionicons name="alert-circle" size={16} color="#e74c3c" />
+                    <MaterialIcons name="error" size={16} color={Colors.light.danger} />
                     <Text style={styles.errorText}>{error}</Text>
                   </View>
                 ) : null}
@@ -312,18 +280,18 @@ export default function OtpScreen() {
                   disabled={isLoading}
                 >
                   {isLoading ? (
-                    <ActivityIndicator color="#fff" size="small" />
+                    <ActivityIndicator color={Colors.light.white} size="small" />
                   ) : (
                     <>
-                      <Text style={styles.verifyButtonText}>Verify & Continue</Text>
-                      <Ionicons name="checkmark-circle" size={20} color="#fff" />
+                      <Text style={styles.verifyButtonText}>Verify</Text>
+                      <MaterialIcons name="check-circle" size={20} color={Colors.light.white} />
                     </>
                   )}
                 </Pressable>
 
                 {/* Resend OTP */}
                 <View style={styles.resendContainer}>
-                  <Text style={styles.resendText}>Didn't receive the code? </Text>
+                  <Text style={styles.resendText}>Code nahi mila? </Text>
                   {canResend ? (
                     <TouchableOpacity 
                       onPress={handleResendOtp}
@@ -344,7 +312,7 @@ export default function OtpScreen() {
               </View>
             </View>
             </ScrollView>
-          </Animated.View>
+          </View>
         </KeyboardAvoidingView>
       </View>
     </SafeAreaView>
@@ -356,83 +324,75 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.light.primary,
   },
-  gradient: {
+  body: {
     flex: 1,
     backgroundColor: Colors.light.primary,
-    paddingTop: Platform.OS === 'android' ? 25 : 0,
   },
   keyboardView: {
     flex: 1,
   },
   content: {
     flex: 1,
-    paddingHorizontal: 24,
+    paddingHorizontal: 16,
   },
   backButton: {
     width: 44,
     height: 44,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    borderRadius: Radius.sm,
+    backgroundColor: Colors.light.onPrimaryTint,
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: Platform.OS === 'ios' ? 0 : 16,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: Colors.light.onPrimaryTint,
   },
   headerSection: {
     alignItems: 'center',
     marginTop: 24,
-    marginBottom: 40,
+    marginBottom: 24,
   },
   iconContainer: {
     width: 80,
     height: 80,
-    borderRadius: 24,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    borderRadius: Radius.sm,
+    backgroundColor: Colors.light.onPrimaryTint,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: Colors.light.onPrimaryTint,
   },
   title: {
-    fontSize: 28,
+    fontSize: FontSize.title,
     fontWeight: '800',
-    color: '#fff',
+    color: Colors.light.white,
     marginBottom: 8,
-    letterSpacing: -0.5,
   },
   subtitle: {
-    fontSize: 15,
-    color: 'rgba(255,255,255,0.7)',
+    fontSize: FontSize.body,
+    color: Colors.light.onPrimaryMuted,
     fontWeight: '500',
   },
   phoneNumber: {
-    fontSize: 18,
+    fontSize: FontSize.heading,
     fontWeight: '700',
-    color: '#fff',
+    color: Colors.light.white,
     marginTop: 4,
-    letterSpacing: 0.5,
   },
   formSection: {
     flex: 1,
   },
   card: {
-    backgroundColor: '#fff',
-    borderRadius: 28,
-    padding: 28,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.12,
-    shadowRadius: 32,
-    elevation: 12,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radius.md,
+    padding: 16,
   },
   devHint: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Colors.light.primaryLight,
     padding: 14,
-    borderRadius: 12,
+    borderRadius: Radius.md,
     marginBottom: 20,
     gap: 10,
     borderWidth: 1,
@@ -440,36 +400,34 @@ const styles = StyleSheet.create({
   },
   devHintText: {
     color: Colors.light.primary,
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '600',
   },
   nameInputContainer: {
     marginBottom: 20,
   },
   nameLabel: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#334155',
+    color: Colors.light.textMuted,
     marginBottom: 8,
-    letterSpacing: 0.2,
   },
   nameInput: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: 14,
+    backgroundColor: Colors.light.surface,
+    borderRadius: Radius.sm,
     paddingHorizontal: 16,
     paddingVertical: 14,
-    fontSize: 16,
-    color: '#0F172A',
+    fontSize: FontSize.heading,
+    color: Colors.light.text,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.light.border,
     fontWeight: '500',
   },
   otpLabel: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#334155',
+    color: Colors.light.textMuted,
     marginBottom: 12,
-    letterSpacing: 0.2,
   },
   otpContainer: {
     flexDirection: 'row',
@@ -480,38 +438,37 @@ const styles = StyleSheet.create({
     flex: 1,
     aspectRatio: 1,
     maxWidth: 52,
-    backgroundColor: '#F8FAFC',
-    borderRadius: 14,
+    backgroundColor: Colors.light.surface,
+    borderRadius: Radius.sm,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    fontSize: 24,
-    lineHeight: 10,
+    borderColor: Colors.light.border,
+    fontSize: FontSize.title,
     fontWeight: '800',
     textAlign: 'center',
     textAlignVertical: 'center',
     paddingVertical: 0,
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   otpInputFilled: {
     borderColor: Colors.light.primary,
     backgroundColor: Colors.light.primaryLight,
   },
   otpInputError: {
-    borderColor: '#EF4444',
-    backgroundColor: '#FEF2F2',
+    borderColor: Colors.light.danger,
+    backgroundColor: Colors.light.dangerLight,
   },
   errorContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: 12,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.light.dangerLight,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: Radius.md,
     paddingHorizontal: 12,
   },
   errorText: {
-    color: '#DC2626',
-    fontSize: 13,
+    color: Colors.light.danger,
+    fontSize: FontSize.body,
     marginLeft: 6,
     fontWeight: '500',
   },
@@ -520,29 +477,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.light.primary,
-    borderRadius: 16,
-    paddingVertical: 17,
+    borderRadius: Radius.sm,
+    paddingVertical: 14,
     marginTop: 24,
     gap: 8,
-    shadowColor: Colors.light.primary,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 14,
-    elevation: 6,
   },
   verifyButtonPressed: {
     backgroundColor: Colors.light.primaryDark,
   },
   verifyButtonDisabled: {
     backgroundColor: Colors.light.primaryDisabled,
-    shadowOpacity: 0,
-    elevation: 0,
   },
   verifyButtonText: {
-    color: '#fff',
-    fontSize: 17,
+    color: Colors.light.white,
+    fontSize: FontSize.heading,
     fontWeight: '700',
-    letterSpacing: 0.3,
   },
   resendContainer: {
     flexDirection: 'row',
@@ -551,17 +500,17 @@ const styles = StyleSheet.create({
     marginTop: 24,
   },
   resendText: {
-    fontSize: 14,
-    color: '#64748B',
+    fontSize: FontSize.body,
+    color: Colors.light.textMuted,
     fontWeight: '500',
   },
   resendLink: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '700',
     color: Colors.light.primary,
   },
   timerText: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '600',
     color: Colors.light.textMuted,
   },

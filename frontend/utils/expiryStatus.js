@@ -1,3 +1,5 @@
+import { Colors } from '@/constants/theme';
+
 /**
  * One colour rule for batch expiry, used by every screen that shows it.
  * Keep in step with the web copy: my-react-app/src/utils/expiryStatus.js
@@ -8,11 +10,11 @@
  * Not for patient refills: those have their own days rule.
  */
 export const EXPIRY_COLORS = {
-  expired: { text: '#FFFFFF', bg: '#B91C1C', accent: '#B91C1C' },
-  within30: { text: '#B91C1C', bg: '#FEF2F2', accent: '#B91C1C' },
-  within90: { text: '#92400E', bg: '#FEF3C7', accent: '#92400E' },
-  later: { text: '#475569', bg: '#F1F5F9', accent: '#475569' },
-  noDate: { text: '#475569', bg: '#F1F5F9', accent: '#475569' },
+  expired: { text: Colors.light.white, bg: Colors.light.danger, accent: Colors.light.danger },
+  within30: { text: Colors.light.danger, bg: Colors.light.dangerLight, accent: Colors.light.danger },
+  within90: { text: Colors.light.warning, bg: Colors.light.warningLight, accent: Colors.light.warning },
+  later: { text: Colors.light.textMuted, bg: Colors.light.lightGray, accent: Colors.light.textMuted },
+  noDate: { text: Colors.light.textMuted, bg: Colors.light.lightGray, accent: Colors.light.textMuted },
 };
 
 export const NO_DATE_LABEL = 'No date';

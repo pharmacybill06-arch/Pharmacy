@@ -1,5 +1,4 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import { billApi } from '@/services/api';
@@ -50,7 +49,7 @@ export default function BillsRoute() {
 
   useEffect(() => {
     if (billsQuery.error && !billsQuery.data) {
-      showToast(billsQuery.error.message || 'Failed to load bills', 'error', 'Error');
+      showToast(billsQuery.error.message || 'Bills load nahi hue', 'error', 'Error');
     }
   }, [billsQuery.error, billsQuery.data]);
 
@@ -84,7 +83,7 @@ export default function BillsRoute() {
         setEditFieldErrors({});
         const res = await billApi.updateBill(editingBill.id, { ...formData, confirmOldDate });
         setEditingBill(null);
-        showToast('Bill updated successfully', 'success', 'Updated');
+        showToast('Bill update ho gaya', 'success', 'Updated');
         await invalidateBillData(userId);
         // Completing a "Needs details" bill: ask about advance money, never auto-adjust
         if (res?.onAccountPrompt) setOnAccountPrompt(res.onAccountPrompt);
@@ -94,7 +93,7 @@ export default function BillsRoute() {
           for (const e of err.details?.errors || []) fe[e.field] = e.message;
           setEditFieldErrors(fe);
         }
-        showToast(err.message || 'Failed to save bill', 'error', 'Error');
+        showToast(err.message || 'Bill save nahi hua', 'error', 'Error');
       }
     },
     [editingBill, userId]

@@ -1,22 +1,13 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
-import {
-  View,
-  StyleSheet,
-  ScrollView,
-  TextInput,
-  Pressable,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-} from 'react-native';
+import { View, StyleSheet, ScrollView, TextInput, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppBar from '@/components/ui/AppBar';
 import Card from '@/components/ui/Card';
 import PrimaryButton from '@/components/ui/PrimaryButton';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * Form Input Component
@@ -65,7 +56,7 @@ const FormField = ({
     />
     {error && (
       <View style={styles.errorRow}>
-        <Ionicons name="alert-circle" size={14} color="#DC2626" />
+        <MaterialIcons name="error" size={16} color={Colors.light.danger} />
         <ThemedText style={styles.errorText}>{error}</ThemedText>
       </View>
     )}
@@ -132,19 +123,19 @@ export default function DistributorFormScreen({
     
     // Name is required
     if (!formData.name.trim()) {
-      newErrors.name = 'Distributor name is required';
+      newErrors.name = 'Distributor ka naam bharein';
     }
     
     // GSTIN format validation (if provided)
     if (formData.gstin && !validateGstin(formData.gstin)) {
-      newErrors.gstin = 'Invalid GSTIN format';
+      newErrors.gstin = 'GSTIN sahi nahi hai';
     }
     
     // Email format validation (if provided)
     if (formData.email) {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(formData.email)) {
-        newErrors.email = 'Invalid email format';
+        newErrors.email = 'Email sahi nahi hai';
       }
     }
     
@@ -280,9 +271,9 @@ export default function DistributorFormScreen({
             
             {/* Info Card */}
             <View style={styles.infoCard}>
-              <Ionicons name="information-circle-outline" size={20} color="#64748B" />
+              <MaterialIcons name="info-outline" size={20} color={Colors.light.textMuted} />
               <ThemedText style={styles.infoText}>
-                Distributors are automatically linked to bills based on name and GSTIN matching.
+                Naam aur GSTIN se bills apne aap distributor se jud jate hain.
               </ThemedText>
             </View>
           </ScrollView>
@@ -292,7 +283,7 @@ export default function DistributorFormScreen({
             <PrimaryButton
               title={isEditing ? 'Save Changes' : 'Add Distributor'}
               onPress={handleSubmit}
-              icon={isEditing ? 'checkmark' : 'add'}
+              icon={isEditing ? 'check' : 'add'}
               loading={isLoading}
               disabled={isLoading}
             />
@@ -306,7 +297,7 @@ export default function DistributorFormScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.light.surface,
   },
   safeArea: {
     flex: 1,
@@ -324,16 +315,15 @@ const styles = StyleSheet.create({
   },
   formCard: {
     padding: 18,
-    marginBottom: 16,
-    borderRadius: 18,
+    marginBottom: 12,
+    borderRadius: Radius.md,
   },
   sectionTitle: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '700',
-    color: '#64748B',
+    color: Colors.light.textMuted,
     marginBottom: 16,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
   },
   fieldContainer: {
     marginBottom: 16,
@@ -343,23 +333,23 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   label: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#334155',
+    color: Colors.light.textMuted,
   },
   required: {
-    color: '#DC2626',
+    color: Colors.light.danger,
     marginLeft: 4,
   },
   input: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.light.surface,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    borderRadius: 14,
+    borderColor: Colors.light.border,
+    borderRadius: Radius.sm,
     paddingHorizontal: 14,
     paddingVertical: 13,
-    fontSize: 15,
-    color: '#0F172A',
+    fontSize: FontSize.body,
+    color: Colors.light.text,
     minHeight: 48,
     fontWeight: '500',
   },
@@ -368,8 +358,8 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   inputError: {
-    borderColor: '#DC2626',
-    backgroundColor: '#FEF2F2',
+    borderColor: Colors.light.danger,
+    backgroundColor: Colors.light.dangerLight,
   },
   errorRow: {
     flexDirection: 'row',
@@ -378,14 +368,14 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   errorText: {
-    fontSize: 12,
-    color: '#DC2626',
+    fontSize: FontSize.small,
+    color: Colors.light.danger,
   },
   infoCard: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     backgroundColor: Colors.light.primaryLight,
-    borderRadius: 14,
+    borderRadius: Radius.md,
     padding: 14,
     gap: 10,
     borderWidth: 1,
@@ -393,14 +383,13 @@ const styles = StyleSheet.create({
   },
   infoText: {
     flex: 1,
-    fontSize: 13,
-    color: '#64748B',
-    lineHeight: 18,
+    fontSize: FontSize.body,
+    color: Colors.light.textMuted,
   },
   buttonContainer: {
     padding: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.light.card,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: Colors.light.border,
   },
 });
