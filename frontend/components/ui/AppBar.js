@@ -2,6 +2,7 @@ import React from 'react';
 import { View, StyleSheet, Pressable } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { useStatusBar } from '@/hooks/use-status-bar';
 import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
@@ -14,6 +15,7 @@ export default function AppBar({
   rightIcon,
   onRightPress,
 }) {
+  useStatusBar('dark');
   return (
     <View style={styles.appBar}>
       {onBack && (

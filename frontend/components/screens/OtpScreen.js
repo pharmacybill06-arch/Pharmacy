@@ -8,7 +8,6 @@ import {
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
-  StatusBar,
   ActivityIndicator,
   ScrollView,
 } from 'react-native';
@@ -17,11 +16,13 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { authApi } from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
+import { useStatusBar } from '@/hooks/use-status-bar';
 import { Colors, FontSize, Radius } from '@/constants/theme';
 
 const OTP_LENGTH = 6;
 
 export default function OtpScreen() {
+  useStatusBar('light');
   const router = useRouter();
   const { phone, isNewUser, devOtp } = useLocalSearchParams();
   const { login } = useAuth();
@@ -161,7 +162,6 @@ export default function OtpScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" />
       <View style={styles.body}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}

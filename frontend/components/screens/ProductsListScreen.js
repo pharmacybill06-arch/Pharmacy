@@ -1194,7 +1194,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.light.card,
     borderRadius: Radius.sm,
     paddingHorizontal: 14,
-    paddingVertical: 12,
+    minHeight: 48,
     marginTop: 16,
     marginBottom: 8,
     borderWidth: 1,

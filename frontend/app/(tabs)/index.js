@@ -11,6 +11,7 @@ import ScreenTransition from '@/components/ui/ScreenTransition';
 import { billApi, ledgerApi, expiryApi } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { buildReturnParams } from '@/components/expiry/ExpiryActionPanel';
+import { useStatusBar } from '@/hooks/use-status-bar';
 import { Colors, FontSize, Radius } from '@/constants/theme';
 import { getExpiryColors, NO_DATE_LABEL } from '@/utils/expiryStatus';
 
@@ -61,6 +62,7 @@ const AttentionRow = React.memo(({ item, onPress, onReturn }) => {
 AttentionRow.displayName = 'AttentionRow';
 
 export default function HomeScreen() {
+  useStatusBar('light');
   const router = useRouter();
   const { user } = useAuth();
   const userId = user?.id;

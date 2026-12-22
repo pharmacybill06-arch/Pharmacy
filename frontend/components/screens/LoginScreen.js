@@ -8,7 +8,6 @@ import {
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
-  StatusBar,
   ActivityIndicator,
   ScrollView,
 } from 'react-native';
@@ -17,9 +16,11 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter } from 'expo-router';
 import { authApi } from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
+import { useStatusBar } from '@/hooks/use-status-bar';
 import { Colors, FontSize, Radius } from '@/constants/theme';
 
 export default function LoginScreen() {
+  useStatusBar('light');
   const router = useRouter();
   const [phoneNumber, setPhoneNumber] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -83,7 +84,6 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" />
       <View style={styles.body}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -97,9 +97,7 @@ export default function LoginScreen() {
             {/* Logo/Header Section */}
             <View style={styles.headerSection}>
               <View style={styles.iconContainer}>
-                <View style={styles.iconInner}>
-                  <MaterialIcons name="local-pharmacy" size={40} color={Colors.light.white} />
-                </View>
+                <MaterialIcons name="local-pharmacy" size={40} color={Colors.light.white} />
               </View>
               <Text style={styles.appName}>Setu Pharma</Text>
               <Text style={styles.tagline}>Pharmacy bills, stock and khata</Text>
@@ -216,33 +214,25 @@ const styles = StyleSheet.create({
   },
   headerSection: {
     alignItems: 'center',
-    marginTop: 40,
-    marginBottom: 24,
+    marginTop: 24,
+    marginBottom: 16,
   },
   iconContainer: {
-    width: 100,
-    height: 100,
+    width: 64,
+    height: 64,
     borderRadius: Radius.sm,
     backgroundColor: Colors.light.onPrimaryTint,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 12,
     borderWidth: 1,
     borderColor: Colors.light.onPrimaryTint,
-  },
-  iconInner: {
-    width: 70,
-    height: 70,
-    borderRadius: Radius.sm,
-    backgroundColor: Colors.light.onPrimaryTint,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   appName: {
     fontSize: FontSize.title,
     fontWeight: '800',
     color: Colors.light.white,
-    marginBottom: 8,
+    marginBottom: 4,
   },
   tagline: {
     fontSize: FontSize.body,

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, View, Text, TouchableOpacity, StyleSheet, StatusBar, TextInput, ActivityIndicator, ScrollView } from 'react-native';
+import { Pressable, View, Text, TouchableOpacity, StyleSheet, TextInput, ActivityIndicator, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter } from 'expo-router';
@@ -8,9 +8,11 @@ import { authApi } from '../../services/api';
 import Toast from '../ui/Toast';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
+import { useStatusBar } from '@/hooks/use-status-bar';
 import { Colors, FontSize, Radius } from '@/constants/theme';
 
 export default function ProfileScreen() {
+  useStatusBar('light');
   const router = useRouter();
   const { user, logout, updateUser } = useAuth();
   
@@ -70,7 +72,6 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" />
       
       {/* Header */}
       <View style={styles.header}>
