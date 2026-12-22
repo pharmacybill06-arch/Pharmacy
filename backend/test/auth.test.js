@@ -9,7 +9,8 @@ const fs = require('fs');
 const path = require('path');
 const h = require('./helpers');
 const rateLimit = require('../src/middleware/rateLimit');
-const { signToken } = require('../src/middleware/auth');
+const jwt = require('jsonwebtoken');
+const { signToken, getSecret, resolveTtl } = require('../src/middleware/auth');
 
 const A = 'user_auth_a';
 const B = 'user_auth_b';
@@ -223,4 +224,80 @@ test('AUTH_MODE=transition lets old token-less builds through, but never a bad t
     assert.equal((await h.api('GET', `/bills/user/${B}`, undefined, { token: 'garbage' })).status, 401);
     assert.equal((await h.api('GET', `/bills/user/${B}`, undefined, { as: A })).status, 403);
   });
+});
+
+// ─── Renewal: a shop that keeps opening the app never sees OTP again ─────────────
+const DAY = 24 * 60 * 60;
+/** Token issued `days` ago, with the normal 180-day life. */
+function agedToken(user, days, secret = getSecret()) {
+  const iat = Math.floor(Date.now() / 1000) - days * DAY;
+  return jwt.sign({ sub: user.id, v: user.tokenVersion || 0, iat, exp: iat + 180 * DAY }, secret);
+}
+const me = (token) => h.api('GET', '/auth/me', undefined, { token });
+
+test('renewal: token older than 30 days gets a fresh 180-day one, both keep working', async () => {
+  const user = await h.createUser('user_renew_old');
+  for (const days of [31, 100, 179]) {
+    const old = agedToken(user, days);
+    const r = await me(old);
+    assert.equal(r.status, 200);
+    assert.ok(r.body.token, `${days} days old -> renewed`);
+    const p = jwt.verify(r.body.token, getSecret());
+    assert.equal(p.sub, user.id);
+    assert.equal(p.exp - p.iat, 180 * DAY);
+    assert.ok(Math.abs(p.iat - Date.now() / 1000) < 10, 'counted from today');
+    const next = await me(r.body.token);
+    assert.equal(next.status, 200);
+    assert.equal(next.body.token, undefined, 'fresh token is not renewed again');
+    assert.equal((await me(old)).status, 200, 'old one still works if the app could not save the new one');
+  }
+});
+
+test('renewal: token younger than 30 days is left alone', async () => {
+  const user = await h.createUser('user_renew_young');
+  for (const days of [0, 1, 29]) {
+    const r = await me(agedToken(user, days));
+    assert.equal(r.status, 200);
+    assert.equal(r.body.token, undefined, `${days} days old`);
+  }
+});
+
+test('renewal: never for expired, wrongly signed, archived or logged-out-everywhere tokens', async () => {
+  const user = await h.createUser('user_renew_never');
+  const old = agedToken(user, 60);
+  for (const bad of [agedToken(user, 181), agedToken(user, 60, 'some-other-secret-some-other-secret')]) {
+    const r = await me(bad);
+    assert.equal(r.status, 401);
+    assert.equal(r.body.token, undefined);
+  }
+
+  // logout-all, from another device
+  assert.equal((await h.api('POST', '/auth/logout-all', undefined, { token: signToken(user) })).status, 200);
+  const out = await me(old);
+  assert.equal(out.status, 401);
+  assert.equal(out.body.token, undefined);
+
+  const shop = await h.createUser('user_renew_archived');
+  await h.prisma.user.update({ where: { id: shop.id }, data: { isArchived: true } });
+  const arch = await me(agedToken(shop, 60));
+  assert.equal(arch.status, 401);
+  assert.equal(arch.body.token, undefined);
+});
+
+test('renewal: archive / logout-all done on another server instance is seen despite the user cache', async () => {
+  for (const [id, data] of [['user_renew_cache_a', { isArchived: true }], ['user_renew_cache_v', { tokenVersion: 1 }]]) {
+    const user = await h.createUser(id);
+    const old = agedToken(user, 60);
+    assert.ok((await me(old)).body.token, 'user is now cached');
+    await h.prisma.user.update({ where: { id }, data }); // cache not cleared
+    assert.equal((await me(old)).body.token, undefined, JSON.stringify(data));
+  }
+});
+
+test('JWT_TTL without a unit cannot shorten sessions to milliseconds', () => {
+  assert.equal(resolveTtl(undefined), '180d');
+  assert.equal(resolveTtl('90d'), '90d');
+  assert.equal(resolveTtl('180'), '180d');
+  assert.equal(resolveTtl('0d'), '180d');
+  assert.equal(resolveTtl('abc'), '180d');
 });

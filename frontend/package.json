@@ -11,6 +11,7 @@
     "build:android:apk": "eas build --platform android --profile preview",
     "build:android:store": "eas build --platform android --profile production",
     "lint": "expo lint",
+    "test": "node --test test/*.test.mjs",
     "server:dev": "nodemon server/index.js",
     "backend": "cd backend && npm run dev",
     "backend:install": "cd backend && npm install",

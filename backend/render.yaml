@@ -17,7 +17,9 @@ services:
       # DATABASE_URL  → your Neon PostgreSQL connection string
       # OPENAI_API_KEY
       # GROQ_API_KEY
-      # JWT_SECRET    → REQUIRED, random 64+ chars (server won't start without it)
+      # JWT_SECRET    → REQUIRED, random 64+ chars (server won't start without it).
+      #                 Set once and never change it: a new value logs every shop out.
+      # JWT_TTL       → leave unset (180d). If set, it needs a unit, e.g. 180d.
       # SMS_PROVIDER  → msg91 (+ MSG91_AUTH_KEY, MSG91_OTP_TEMPLATE_ID) or twilio (+ TWILIO_*)
       # CORS_ORIGINS  → web app URL(s), comma-separated
       # AUTH_MODE     → leave unset (enforce); 'transition' only while old APKs are in use

@@ -18,7 +18,21 @@
 const jwt = require('jsonwebtoken');
 const prisma = require('../models/prisma');
 
-const TOKEN_TTL = process.env.JWT_TTL || '180d';
+const DEFAULT_TTL = '180d';
+// JWT_TTL needs a unit ("180d"). jsonwebtoken reads a bare "180" as 180 MILLISECONDS, which
+// would log every shop out at once, so anything without a unit falls back to the default.
+function resolveTtl(raw = process.env.JWT_TTL) {
+  const value = String(raw || '').trim();
+  if (!value) return DEFAULT_TTL;
+  if (/^[1-9]\d*\s?(s|m|h|d|w|y)$/i.test(value)) return value;
+  console.warn(`[Auth] JWT_TTL "${value}" is not valid (use e.g. 180d). Using ${DEFAULT_TTL}.`);
+  return DEFAULT_TTL;
+}
+const TOKEN_TTL = resolveTtl();
+
+// A shop that keeps using the app never has to log in again: once its token is this old,
+// app start (GET /auth/me) hands out a fresh one.
+const RENEW_AFTER_SECONDS = 30 * 24 * 60 * 60;
 const DEV_SECRET = 'setu-dev-only-secret-do-not-use-in-production';
 
 function isProduction() {
@@ -44,6 +58,20 @@ function signToken(user) {
     expiresIn: TOKEN_TTL,
     algorithm: 'HS256',
   });
+}
+
+/**
+ * New token for a session that is due for renewal, else null. `payload` is the verified
+ * token of this request (so never an expired one); `user` must be read fresh from the DB,
+ * not from the cache, so an archive or logout-all that just happened is seen.
+ */
+function renewToken(payload, user) {
+  if (!payload?.iat || !user || user.isArchived) return null;
+  if ((user.tokenVersion || 0) !== (payload.v || 0)) return null;
+  // With a short JWT_TTL, renew at half its life so it still happens before expiry.
+  const lifetime = payload.exp ? payload.exp - payload.iat : Infinity;
+  const age = Math.floor(Date.now() / 1000) - payload.iat;
+  return age > Math.min(RENEW_AFTER_SECONDS, lifetime / 2) ? signToken(user) : null;
 }
 
 function readToken(req) {
@@ -91,11 +119,15 @@ async function requireAuth(req, res, next) {
   try {
     payload = jwt.verify(token, getSecret(), { algorithms: ['HS256'] });
   } catch (err) {
+    // The reason only, never the token. "invalid signature" on many requests right after a
+    // deploy means JWT_SECRET changed; "jwt expired" means JWT_TTL ran out.
+    console.warn(`[Auth] Token rejected: ${err.message}`);
     return unauthorized(res, 'Session expired. Please login again.', 'AUTH_INVALID');
   }
   try {
     const user = await loadUser(payload.sub);
     if (!user || (user.tokenVersion || 0) !== (payload.v || 0)) {
+      console.warn(`[Auth] Token rejected: ${user ? 'signed out of all devices' : 'user not found'}`);
       return unauthorized(res, 'Session expired. Please login again.', 'AUTH_INVALID');
     }
     if (user.isArchived) {
@@ -103,6 +135,7 @@ async function requireAuth(req, res, next) {
     }
     req.user = user;
     req.userId = user.id;
+    req.tokenPayload = payload;
     return next();
   } catch (err) {
     return next(err);
@@ -202,7 +235,10 @@ async function scopeRequest(req, res, next) {
 }
 
 module.exports = {
+  TOKEN_TTL,
+  resolveTtl,
   signToken,
+  renewToken,
   requireAuth,
   scopeRequest,
   protectRouter,

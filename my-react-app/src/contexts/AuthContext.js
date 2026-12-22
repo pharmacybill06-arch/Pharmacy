@@ -1,10 +1,23 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { authApi, setAuthToken, setUnauthorizedHandler } from '../services/api';
+import { authApi, setAuthToken, getAuthToken, setUnauthorizedHandler } from '../services/api';
 
 const AuthContext = createContext(null);
 
 const AUTH_STORAGE_KEY = 'pharmacy_auth_user';
 const TOKEN_STORAGE_KEY = 'setu_auth_token';
+
+// Server sent a fresh 180-day token (ours was over 30 days old). If the browser can't save it
+// the old one stays in use and the next visit tries again.
+function saveRenewedToken(oldToken, newToken) {
+  if (getAuthToken() !== oldToken) return; // logged out meanwhile
+  if (localStorage.getItem(TOKEN_STORAGE_KEY) !== oldToken) return; // changed in another tab
+  try {
+    localStorage.setItem(TOKEN_STORAGE_KEY, newToken);
+    setAuthToken(newToken);
+  } catch (e) {
+    console.warn('[Auth] Could not save the renewed login:', e.message);
+  }
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -33,15 +46,16 @@ export function AuthProvider({ children }) {
         } else if (stored && token) {
           setAuthToken(token);
           const profile = await authApi.getProfile();
+          if (profile?.token) saveRenewedToken(token, profile.token);
           if (profile?.user) {
             setUser(profile.user);
           } else {
-            clearSession();
+            setUser(JSON.parse(stored)); // odd answer from the server is not a logout
           }
         }
       } catch (err) {
         console.error('Auth load error:', err);
-        if (err?.status === 401 || err?.status === 404) {
+        if (err?.status === 401) {
           clearSession('Session expire ho gaya. Please dobara login karein.');
         } else {
           // Server unreachable: keep the stored user, requests will retry.
