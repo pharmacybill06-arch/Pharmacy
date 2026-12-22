@@ -2,6 +2,7 @@ import React from 'react';
 import { TextInput, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Ionicons } from '@expo/vector-icons';
+import { Colors } from '@/constants/theme';
 
 /**
  * FormInput Component
@@ -44,7 +45,7 @@ export default function FormInput({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor="#94A3B8"
+        placeholderTextColor={Colors.light.placeholder}
         keyboardType={keyboardType}
         multiline={multiline}
         numberOfLines={numberOfLines}
@@ -94,7 +95,7 @@ const styles = StyleSheet.create({
   },
   disabledInput: {
     backgroundColor: '#F9FAFB',
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
   },
   labelError: {
     color: '#B91C1C',

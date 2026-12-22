@@ -64,7 +64,7 @@ export default function LedgerPage() {
 
       <div className="stats-grid" style={{ marginBottom: 24 }}>
         <div className="stat-card">
-          <div className="stat-card-icon" style={{ background: '#eef2ff', color: '#4f46e5' }}><IndianRupee size={20} /></div>
+          <div className="stat-card-icon" style={{ background: 'var(--primary-light)', color: 'var(--primary)' }}><IndianRupee size={20} /></div>
           <div>
             <div className="stat-card-label">Total Outstanding</div>
             <div className="stat-card-value">{formatINRShort(summary.totalOutstanding)}</div>
@@ -134,7 +134,7 @@ export default function LedgerPage() {
                     <td style={{ textAlign: 'right' }}>
                       {(d.overdue || 0) > 0.005
                         ? <span className="badge badge-danger">{formatINR(d.overdue)}</span>
-                        : <span style={{ color: '#9ca3af' }}>—</span>}
+                        : <span style={{ color: 'var(--text-muted)' }}>—</span>}
                     </td>
                     <td>{formatDDMMYYYYOr(d.lastPaymentDate, 'No payments yet')}</td>
                     <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>

@@ -25,6 +25,7 @@ import ProductAutocomplete from '@/components/ui/ProductAutocomplete';
 import { billApi } from '@/services/api';
 import { ddmmyyyyToIso, formatDDMMYYYY, isoToDdmmyyyy } from '@/utils/dateFormat';
 import { useToast } from '@/contexts/ToastContext';
+import { Colors } from '@/constants/theme';
 
 
 
@@ -97,7 +98,7 @@ function HeaderEditModal({ visible, bill, userId, onClose, onSave, saving }) {
                 value={invoiceNumber}
                 onChangeText={setInvoiceNumber}
                 placeholder="Invoice #"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={Colors.light.placeholder}
               />
 
               <DateField label="Invoice Date" value={invoiceDate} onChange={setInvoiceDate} />
@@ -188,18 +189,18 @@ function ItemEditModal({ visible, item, userId, onClose, onSave, saving }) {
               />
               {productId && productId !== item.productId && (
                 <View style={styles.editWarningBox}>
-                  <Ionicons name="swap-horizontal-outline" size={14} color="#4F46E5" />
-                  <ThemedText style={[styles.editWarningText, { color: '#4F46E5' }]}>
+                  <Ionicons name="swap-horizontal-outline" size={14} color={Colors.light.primary} />
+                  <ThemedText style={[styles.editWarningText, { color: Colors.light.primary }]}>
                     This will move this line's stock onto the newly picked product.
                   </ThemedText>
                 </View>
               )}
 
               <ThemedText style={styles.fieldLabel}>Batch Number</ThemedText>
-              <TextInput style={styles.textInput} value={batchNumber} onChangeText={setBatchNumber} placeholder="Batch" placeholderTextColor="#94A3B8" />
+              <TextInput style={styles.textInput} value={batchNumber} onChangeText={setBatchNumber} placeholder="Batch" placeholderTextColor={Colors.light.placeholder} />
 
               <ThemedText style={styles.fieldLabel}>Expiry (MM/YY)</ThemedText>
-              <TextInput style={styles.textInput} value={expiryDate} onChangeText={setExpiryDate} placeholder="MM/YY" placeholderTextColor="#94A3B8" />
+              <TextInput style={styles.textInput} value={expiryDate} onChangeText={setExpiryDate} placeholder="MM/YY" placeholderTextColor={Colors.light.placeholder} />
 
               <View style={styles.row}>
                 <View style={{ flex: 1 }}>
@@ -503,7 +504,7 @@ export default function BillDetailsScreen({
                     setQuickDateModal({ visible: true, field: 'invoiceDate', label: 'Invoice Date' })
                   }
                 >
-                  <Ionicons name="pencil" size={13} color="#4F46E5" />
+                  <Ionicons name="pencil" size={13} color={Colors.light.primary} />
                 </Pressable>
               </View>
 
@@ -511,7 +512,7 @@ export default function BillDetailsScreen({
                   from the invoice date, so it gets its own labelled row rather than
                   standing in for one. */}
               <View style={styles.summaryRow}>
-                <Ionicons name="cloud-upload-outline" size={16} color="#94A3B8" />
+                <Ionicons name="cloud-upload-outline" size={16} color={Colors.light.iconMuted} />
                 <ThemedText style={styles.summaryMetaLabel}>Added to app</ThemedText>
                 <ThemedText style={[styles.summaryMeta, styles.summaryMetaSubtle]}>
                   {formatDDMMYYYY(currentBill.createdAt) || '—'}
@@ -530,7 +531,7 @@ export default function BillDetailsScreen({
                     style={styles.quickEditPencil}
                     onPress={() => setQuickDateModal({ visible: true, field: 'dueDate', label: 'Due Date' })}
                   >
-                    <Ionicons name="pencil" size={13} color="#4F46E5" />
+                    <Ionicons name="pencil" size={13} color={Colors.light.primary} />
                   </Pressable>
                 </View>
               )}
@@ -545,7 +546,7 @@ export default function BillDetailsScreen({
           {currentBill.items && currentBill.items.length > 0 && (
             <Card style={styles.itemsCard}>
               <View style={styles.cardHeaderRow}>
-                <Ionicons name="list-outline" size={20} color="#4F46E5" />
+                <Ionicons name="list-outline" size={20} color={Colors.light.primary} />
                 <ThemedText style={styles.cardTitle}>Items</ThemedText>
                 <ThemedText style={styles.cardHeaderHint}>Tap to edit</ThemedText>
               </View>
@@ -561,7 +562,7 @@ export default function BillDetailsScreen({
           {/* Totals Card */}
           <Card style={styles.totalsCard}>
             <View style={styles.cardHeaderRow}>
-              <Ionicons name="calculator-outline" size={20} color="#4F46E5" />
+              <Ionicons name="calculator-outline" size={20} color={Colors.light.primary} />
               <ThemedText style={styles.cardTitle}>Totals</ThemedText>
             </View>
 
@@ -700,7 +701,7 @@ const styles = StyleSheet.create({
   summaryMetaLabel: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
     width: 86,
   },
   // A missing invoice date is a prompt to fix it, not a neutral blank.
@@ -710,11 +711,11 @@ const styles = StyleSheet.create({
   },
   // The upload date is context, not the headline fact.
   summaryMetaSubtle: {
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
     fontWeight: '500',
   },
   quickEditPencil: {
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     borderRadius: 6,
     padding: 4,
   },
@@ -725,7 +726,7 @@ const styles = StyleSheet.create({
   editDetailsLinkText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#4F46E5',
+    color: Colors.light.primary,
   },
   itemsCard: {
     marginBottom: 16,
@@ -745,7 +746,7 @@ const styles = StyleSheet.create({
     marginLeft: 'auto',
     fontSize: 11,
     fontWeight: '600',
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
   },
   itemsList: {
     gap: 10,
@@ -872,13 +873,13 @@ const styles = StyleSheet.create({
   editWarningBox: {
     flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, marginBottom: 14,
   },
-  editWarningText: { fontSize: 11, color: '#94A3B8', flex: 1 },
+  editWarningText: { fontSize: 11, color: Colors.light.textMuted, flex: 1 },
 
-  emptyHistoryText: { fontSize: 13, color: '#94A3B8', textAlign: 'center', paddingVertical: 24 },
+  emptyHistoryText: { fontSize: 13, color: Colors.light.textMuted, textAlign: 'center', paddingVertical: 24 },
   historyRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
   historyRowTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  historyField: { fontSize: 12, fontWeight: '700', color: '#4F46E5', textTransform: 'capitalize' },
-  historyDate: { fontSize: 11, color: '#94A3B8' },
+  historyField: { fontSize: 12, fontWeight: '700', color: Colors.light.primary, textTransform: 'capitalize' },
+  historyDate: { fontSize: 11, color: Colors.light.textMuted },
   historyChange: { fontSize: 13, color: '#334155', marginTop: 3 },
   historyNote: { fontSize: 11, color: '#B45309', marginTop: 3 },
 });

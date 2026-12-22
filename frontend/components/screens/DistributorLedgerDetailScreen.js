@@ -13,6 +13,7 @@ import { getFileUrl } from '@/services/api';
 import { formatDDMMYYYYOr, billDisplayDateShort } from '@/utils/dateFormat';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import PressableScale from '@/components/ui/PressableScale';
+import { Colors } from '@/constants/theme';
 
 function formatAmount(amount) {
   const n = parseFloat(amount) || 0;
@@ -103,7 +104,7 @@ BillRow.displayName = 'BillRow';
 const PaymentRow = React.memo(({ payment, onPress }) => (
   <PressableScale onPress={() => onPress?.(payment)} style={({ pressed }) => [styles.paymentCard, pressed && styles.rowPressed]}>
     <View style={styles.paymentIconWrap}>
-      <Ionicons name={MODE_ICON[payment.paymentMethod] || 'cash-outline'} size={20} color="#4F46E5" />
+      <Ionicons name={MODE_ICON[payment.paymentMethod] || 'cash-outline'} size={20} color={Colors.light.primary} />
     </View>
     <View style={styles.paymentMain}>
       <View style={styles.paymentTopLine}>
@@ -183,7 +184,7 @@ export default function DistributorLedgerDetailScreen({
         <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
           <AppBar title="Distributor" onBack={onBack} />
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#4F46E5" />
+            <ActivityIndicator size="large" color={Colors.light.primary} />
           </View>
         </SafeAreaView>
       </ThemedView>
@@ -203,7 +204,7 @@ export default function DistributorLedgerDetailScreen({
                 <ThemedText style={styles.headerName}>{distributor.name}</ThemedText>
                 {distributor.phone && (
                   <Pressable onPress={() => Linking.openURL(`tel:${distributor.phone}`)} style={styles.phoneRow}>
-                    <Ionicons name="call-outline" size={14} color="#4F46E5" />
+                    <Ionicons name="call-outline" size={14} color={Colors.light.primary} />
                     <ThemedText style={styles.phoneText}>{distributor.phone}</ThemedText>
                   </Pressable>
                 )}
@@ -233,7 +234,7 @@ export default function DistributorLedgerDetailScreen({
                       ({formatAmount(distributor.openingBalanceRemaining)} remaining)
                     </ThemedText>
                   )}
-                  <Ionicons name="create-outline" size={14} color="#94A3B8" style={{ marginLeft: 6 }} />
+                  <Ionicons name="create-outline" size={14} color={Colors.light.iconMuted} style={{ marginLeft: 6 }} />
                 </View>
               </Pressable>
             )}
@@ -241,11 +242,11 @@ export default function DistributorLedgerDetailScreen({
             {/* Advance money sitting on account: ask before adjusting (never automatic) */}
             {distributor.onAccountAvailable > 0.005 && onAdjustAdvance && bills.some((b) => b.balance > 0.005 && !b.needsDetails) && (
               <Pressable onPress={onAdjustAdvance} style={styles.advanceBanner}>
-                <Ionicons name="wallet-outline" size={16} color="#4F46E5" />
+                <Ionicons name="wallet-outline" size={16} color={Colors.light.primary} />
                 <ThemedText style={styles.advanceBannerText}>
                   {formatAmount(distributor.onAccountAvailable)} advance pada hai — bill me adjust karein?
                 </ThemedText>
-                <Ionicons name="chevron-forward" size={16} color="#4F46E5" />
+                <Ionicons name="chevron-forward" size={16} color={Colors.light.primary} />
               </Pressable>
             )}
 
@@ -322,7 +323,7 @@ const styles = StyleSheet.create({
   headerTop: { flexDirection: 'row', alignItems: 'center', marginBottom: 16 },
   headerName: { fontSize: 19, fontWeight: '700', color: '#0F172A' },
   phoneRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
-  phoneText: { fontSize: 13, color: '#4F46E5', fontWeight: '600' },
+  phoneText: { fontSize: 13, color: Colors.light.primary, fontWeight: '600' },
 
   outstandingBlock: {
     backgroundColor: '#F8FAFC', borderRadius: 16, padding: 16, marginBottom: 12,
@@ -342,12 +343,12 @@ const styles = StyleSheet.create({
     borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1, marginTop: 3, overflow: 'hidden',
   },
   needsDetailsTag: { fontSize: 11, color: '#B45309', fontWeight: '600', marginTop: 2 },
-  postDatedTag: { fontSize: 11, color: '#6D28D9', fontWeight: '700', marginTop: 2 },
+  postDatedTag: { fontSize: 11, color: Colors.light.primaryDark, fontWeight: '700', marginTop: 2 },
   advanceBanner: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#EEF2FF',
-    borderRadius: 12, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: '#C7D2FE',
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: Colors.light.primaryLight,
+    borderRadius: 12, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: Colors.light.primaryBorder,
   },
-  advanceBannerText: { flex: 1, fontSize: 13, color: '#3730A3', fontWeight: '600' },
+  advanceBannerText: { flex: 1, fontSize: 13, color: Colors.light.primaryDark, fontWeight: '600' },
   openingBalanceRow: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     paddingVertical: 10, paddingHorizontal: 4, marginBottom: 12,
@@ -356,7 +357,7 @@ const styles = StyleSheet.create({
   openingBalanceLabel: { fontSize: 13, color: '#64748B', fontWeight: '600' },
   openingBalanceValueRow: { flexDirection: 'row', alignItems: 'center' },
   openingBalanceValue: { fontSize: 13, color: '#0F172A', fontWeight: '700' },
-  openingBalanceSettled: { fontSize: 11, color: '#94A3B8', marginLeft: 6 },
+  openingBalanceSettled: { fontSize: 11, color: Colors.light.textMuted, marginLeft: 6 },
 
   tabBar: {
     flexDirection: 'row', backgroundColor: '#F1F5F9', borderRadius: 14, padding: 4, marginBottom: 16,
@@ -370,7 +371,7 @@ const styles = StyleSheet.create({
   tabButtonTextActive: { color: '#0F172A' },
 
   tabContent: { minHeight: 100 },
-  emptyTabText: { fontSize: 13, color: '#94A3B8', textAlign: 'center', paddingVertical: 32 },
+  emptyTabText: { fontSize: 13, color: Colors.light.textMuted, textAlign: 'center', paddingVertical: 32 },
 
   // Bills
   billCard: {
@@ -381,10 +382,10 @@ const styles = StyleSheet.create({
   billCardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   billInvoice: { fontSize: 14, fontWeight: '700', color: '#0F172A', flex: 1, marginRight: 8 },
   billCardDates: { flexDirection: 'row', marginTop: 4 },
-  billDateText: { fontSize: 11, color: '#94A3B8', marginRight: 4 },
+  billDateText: { fontSize: 11, color: Colors.light.textMuted, marginRight: 4 },
   billCardAmounts: { flexDirection: 'row', marginTop: 12, borderTopWidth: 1, borderTopColor: '#F1F5F9', paddingTop: 10 },
   billAmountBox: { flex: 1 },
-  billAmountLabel: { fontSize: 10, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: 0.3 },
+  billAmountLabel: { fontSize: 10, color: Colors.light.textMuted, textTransform: 'uppercase', letterSpacing: 0.3 },
   billAmountValue: { fontSize: 14, fontWeight: '700', color: '#0F172A', marginTop: 2 },
 
   // Payments
@@ -393,15 +394,15 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(226,232,240,0.6)',
   },
   paymentIconWrap: {
-    width: 40, height: 40, borderRadius: 12, backgroundColor: '#EEF2FF',
+    width: 40, height: 40, borderRadius: 12, backgroundColor: Colors.light.primaryLight,
     justifyContent: 'center', alignItems: 'center', marginRight: 12,
   },
   paymentMain: { flex: 1 },
   paymentTopLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   paymentAmount: { fontSize: 15, fontWeight: '700', color: '#059669' },
-  paymentMode: { fontSize: 11, fontWeight: '700', color: '#4F46E5', textTransform: 'uppercase' },
+  paymentMode: { fontSize: 11, fontWeight: '700', color: Colors.light.primary, textTransform: 'uppercase' },
   paymentMeta: { fontSize: 12, color: '#64748B', marginTop: 2 },
-  paymentAllocations: { fontSize: 11, color: '#94A3B8', marginTop: 2 },
+  paymentAllocations: { fontSize: 11, color: Colors.light.textMuted, marginTop: 2 },
   paymentThumb: { width: 40, height: 40, borderRadius: 10, marginLeft: 10, backgroundColor: '#F1F5F9' },
   paymentThumbPlaceholder: {
     width: 40, height: 40, borderRadius: 10, marginLeft: 10, backgroundColor: '#F8FAFC',
@@ -410,16 +411,16 @@ const styles = StyleSheet.create({
 
   // Ledger statement
   ledgerHeaderRow: { flexDirection: 'row', paddingHorizontal: 4, paddingBottom: 8 },
-  ledgerHeaderText: { fontSize: 10, fontWeight: '700', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: 0.3 },
+  ledgerHeaderText: { fontSize: 10, fontWeight: '700', color: Colors.light.textMuted, textTransform: 'uppercase', letterSpacing: 0.3 },
   ledgerRow: {
     flexDirection: 'row', backgroundColor: '#FFFFFF', borderRadius: 12, padding: 12, marginBottom: 6,
     borderWidth: 1, borderColor: 'rgba(226,232,240,0.5)',
   },
   ledgerRowLeft: { flex: 1.4, marginRight: 8 },
   ledgerRowRight: { flex: 1.6, flexDirection: 'row', justifyContent: 'space-between' },
-  ledgerDate: { fontSize: 10, color: '#94A3B8', marginBottom: 2 },
+  ledgerDate: { fontSize: 10, color: Colors.light.textMuted, marginBottom: 2 },
   ledgerParticulars: { fontSize: 12, color: '#0F172A', fontWeight: '600' },
-  ledgerAmount: { fontSize: 11, color: '#CBD5E1', flex: 1, textAlign: 'right' },
+  ledgerAmount: { fontSize: 11, color: Colors.light.textMuted, flex: 1, textAlign: 'right' },
   ledgerDebit: { color: '#DC2626', fontWeight: '600' },
   ledgerCredit: { color: '#059669', fontWeight: '600' },
   ledgerRunning: { fontSize: 12, color: '#0F172A', fontWeight: '700', flex: 1, textAlign: 'right' },

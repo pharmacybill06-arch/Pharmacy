@@ -26,22 +26,16 @@ import { productApi, distributorApi } from '@/services/api';
 import { ddmmyyyyToIso } from '@/utils/dateFormat';
 import { useToast } from '@/contexts/ToastContext';
 import { useRouter } from 'expo-router';
+import { Colors } from '@/constants/theme';
+import { getExpiryColors, NO_DATE_LABEL } from '@/utils/expiryStatus';
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-function getExpiryColor(daysLeft) {
-  if (daysLeft === null || daysLeft === undefined) return '#94A3B8';
-  if (daysLeft < 90) return '#EF4444';
-  if (daysLeft < 180) return '#F59E0B';
-  return '#10B981';
-}
-
 
 /**
  * Batch row — used inside an expanded product card
  */
 function BatchRow({ batch, onReturn }) {
-  const color = getExpiryColor(batch.daysLeft);
+  const color = getExpiryColors(batch.daysLeft).accent;
   const canReturn = !!onReturn && !!batch.batchId && !batch.isArchived && Number(batch.quantity) > 0;
   return (
     <View style={[styles.batchRow, batch.isArchived && styles.batchRowArchived]}>
@@ -63,8 +57,8 @@ function BatchRow({ batch, onReturn }) {
             Exp: {batch.expiryDate} · {batch.daysLeft}d left
           </ThemedText>
         ) : (
-          <ThemedText style={[styles.batchMetaText, { color: '#94A3B8' }]}>
-            Exp: {batch.expiryDate || 'Unknown'}
+          <ThemedText style={[styles.batchMetaText, { color }]}>
+            {batch.expiryDate ? `Exp: ${batch.expiryDate}` : NO_DATE_LABEL}
           </ThemedText>
         )}
       </View>
@@ -95,7 +89,7 @@ function BatchRow({ batch, onReturn }) {
  * Product card — new redesigned layout with expand-in-place batch list
  */
 const ProductCard = React.memo(({ item, expanded, onToggleExpand, onEdit, onLongPress, onSell, onIdentify, onReturnBatch, mergeMode, selected, onToggleSelect }) => {
-  const color = getExpiryColor(item.daysToEarliestExpiry);
+  const color = getExpiryColors(item.daysToEarliestExpiry).accent;
   const searchMatch = item.batches.find((b) => b.matchedSearch);
 
   return (
@@ -110,7 +104,7 @@ const ProductCard = React.memo(({ item, expanded, onToggleExpand, onEdit, onLong
             <Ionicons
               name={selected ? 'checkbox' : 'square-outline'}
               size={22}
-              color={selected ? '#4F46E5' : '#94A3B8'}
+              color={selected ? Colors.light.primary : Colors.light.iconMuted}
               style={styles.mergeCheckbox}
             />
           )}
@@ -123,8 +117,8 @@ const ProductCard = React.memo(({ item, expanded, onToggleExpand, onEdit, onLong
                 Exp: {item.earliestExpiry} · {item.daysToEarliestExpiry}d left
               </ThemedText>
             ) : (
-              <ThemedText style={[styles.expiryLine, { color: '#94A3B8' }]} numberOfLines={1}>
-                Exp: {item.earliestExpiry || 'Unknown'}
+              <ThemedText style={[styles.expiryLine, { color }]} numberOfLines={1}>
+                {item.earliestExpiry ? `Exp: ${item.earliestExpiry}` : NO_DATE_LABEL}
               </ThemedText>
             )}
             <ThemedText style={styles.distributorLine} numberOfLines={1}>
@@ -151,16 +145,16 @@ const ProductCard = React.memo(({ item, expanded, onToggleExpand, onEdit, onLong
               <>
                 {/* Sell straight from the list — the counter path is never more than a tap away */}
                 <Pressable onPress={() => onSell?.(item)} hitSlop={8} style={styles.sellIconButton}>
-                  <Ionicons name="cart-outline" size={16} color="#4F46E5" />
+                  <Ionicons name="cart-outline" size={16} color={Colors.light.primary} />
                 </Pressable>
                 {/* "What is this?" — for products auto-created from a garbled OCR name */}
                 <Pressable onPress={() => onIdentify?.(item)} hitSlop={8} style={styles.identifyIconButton}>
-                  <Ionicons name="sparkles-outline" size={16} color="#7C3AED" />
+                  <Ionicons name="sparkles-outline" size={16} color={Colors.light.primary} />
                 </Pressable>
                 <Pressable onPress={() => onEdit(item)} hitSlop={8} style={styles.editIconButton}>
                   <Ionicons name="create-outline" size={16} color="#64748B" />
                 </Pressable>
-                <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={18} color="#94A3B8" />
+                <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={18} color={Colors.light.iconMuted} />
               </>
             )}
           </View>
@@ -205,11 +199,11 @@ function ExpiryMonthModal({ visible, value, onClose, onSelect }) {
           </View>
           <View style={styles.yearStepper}>
             <Pressable onPress={() => setYear((y) => y - 1)} hitSlop={8}>
-              <Ionicons name="chevron-back" size={20} color="#4F46E5" />
+              <Ionicons name="chevron-back" size={20} color={Colors.light.primary} />
             </Pressable>
             <ThemedText style={styles.yearText}>{year}</ThemedText>
             <Pressable onPress={() => setYear((y) => y + 1)} hitSlop={8}>
-              <Ionicons name="chevron-forward" size={20} color="#4F46E5" />
+              <Ionicons name="chevron-forward" size={20} color={Colors.light.primary} />
             </Pressable>
           </View>
           <View style={styles.monthGrid}>
@@ -336,7 +330,7 @@ function DistributorModal({ visible, distributors, selectedIds, onClose, onApply
                   <Ionicons
                     name={isSelected ? 'checkbox' : 'square-outline'}
                     size={20}
-                    color={isSelected ? '#4F46E5' : '#94A3B8'}
+                    color={isSelected ? Colors.light.primary : Colors.light.iconMuted}
                   />
                   <ThemedText style={styles.distributorRowText} numberOfLines={1}>
                     {d.name}
@@ -415,7 +409,7 @@ function MergeConfirmModal({ visible, products, onClose, onConfirm, isMerging })
                 <Ionicons
                   name={isSurvivor ? 'radio-button-on' : 'radio-button-off'}
                   size={20}
-                  color={isSurvivor ? '#4F46E5' : '#94A3B8'}
+                  color={isSurvivor ? Colors.light.primary : Colors.light.iconMuted}
                 />
                 <View style={{ flex: 1 }}>
                   <ThemedText style={styles.mergeOptionName} numberOfLines={2}>{p.name}</ThemedText>
@@ -503,7 +497,7 @@ function IdentifyProductModal({ visible, product, result, isLoading, error, isAp
 
             {isLoading && (
               <View style={styles.identifyLoading}>
-                <ActivityIndicator size="small" color="#7C3AED" />
+                <ActivityIndicator size="small" color={Colors.light.primary} />
                 <ThemedText style={styles.identifyLoadingText}>
                   Checking this against your catalog and its purchase history…
                 </ThemedText>
@@ -624,7 +618,7 @@ function IdentifyProductModal({ visible, product, result, isLoading, error, isAp
                   onPress={() => onSaveAsNew({ name: correctedName, salt: ai.salt, manufacturer: ai.manufacturer })}
                   disabled={isApplying}
                 >
-                  <Ionicons name="bookmark-outline" size={15} color="#4F46E5" />
+                  <Ionicons name="bookmark-outline" size={15} color={Colors.light.primary} />
                   <ThemedText style={styles.saveAsNewButtonText}>
                     {isApplying
                       ? 'Saving…'
@@ -924,7 +918,7 @@ export default function ProductsListScreen({ userId, onBack, onProductPress, onA
     if (!pagination.hasMore) return null;
     return (
       <View style={styles.footerLoader}>
-        <ActivityIndicator size="small" color="#4F46E5" />
+        <ActivityIndicator size="small" color={Colors.light.primary} />
       </View>
     );
   }, [pagination.hasMore]);
@@ -957,7 +951,7 @@ export default function ProductsListScreen({ userId, onBack, onProductPress, onA
             <TextInput
               style={styles.searchInput}
               placeholder="Search by name, batch or invoice #..."
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={Colors.light.placeholder}
               value={searchQuery}
               onChangeText={setSearchQuery}
               autoCapitalize="none"
@@ -965,7 +959,7 @@ export default function ProductsListScreen({ userId, onBack, onProductPress, onA
             />
             {searchQuery.length > 0 && (
               <Pressable onPress={() => setSearchQuery('')}>
-                <Ionicons name="close-circle" size={20} color="#94A3B8" />
+                <Ionicons name="close-circle" size={20} color={Colors.light.iconMuted} />
               </Pressable>
             )}
           </View>
@@ -1017,19 +1011,19 @@ export default function ProductsListScreen({ userId, onBack, onProductPress, onA
                   <ThemedText style={styles.activeChipText} numberOfLines={1}>
                     {distributorNameById.get(id) || id}
                   </ThemedText>
-                  <Ionicons name="close" size={12} color="#4F46E5" />
+                  <Ionicons name="close" size={12} color={Colors.light.primary} />
                 </Pressable>
               ))}
               {expiryMonth && (
                 <Pressable style={styles.activeChip} onPress={() => setExpiryMonth(null)}>
                   <ThemedText style={styles.activeChipText}>Exp {expiryMonth}</ThemedText>
-                  <Ionicons name="close" size={12} color="#4F46E5" />
+                  <Ionicons name="close" size={12} color={Colors.light.primary} />
                 </Pressable>
               )}
               {(receivedFrom || receivedTo) && (
                 <Pressable style={styles.activeChip} onPress={() => setReceivedRange(null, null)}>
                   <ThemedText style={styles.activeChipText}>Received range</ThemedText>
-                  <Ionicons name="close" size={12} color="#4F46E5" />
+                  <Ionicons name="close" size={12} color={Colors.light.primary} />
                 </Pressable>
               )}
               {activeFilterCount >= 2 && (
@@ -1046,7 +1040,7 @@ export default function ProductsListScreen({ userId, onBack, onProductPress, onA
               {pagination.total} {pagination.total === 1 ? 'product' : 'products'}
             </ThemedText>
             <Pressable onPress={toggleMergeMode} style={styles.mergeToggle} hitSlop={6}>
-              <Ionicons name="git-merge-outline" size={14} color={mergeMode ? '#4F46E5' : '#64748B'} />
+              <Ionicons name="git-merge-outline" size={14} color={mergeMode ? Colors.light.primary : '#64748B'} />
               <ThemedText style={[styles.mergeToggleText, mergeMode && styles.mergeToggleTextActive]}>
                 {mergeMode ? 'Cancel merge' : 'Merge duplicates'}
               </ThemedText>
@@ -1093,7 +1087,7 @@ export default function ProductsListScreen({ userId, onBack, onProductPress, onA
             onEndReached={loadMore}
             onEndReachedThreshold={0.5}
             refreshControl={
-              <RefreshControl refreshing={isRefreshing} onRefresh={refresh} colors={['#4F46E5']} tintColor="#4F46E5" />
+              <RefreshControl refreshing={isRefreshing} onRefresh={refresh} colors={[Colors.light.primary]} tintColor={Colors.light.primary} />
             }
           />
         </View>
@@ -1211,9 +1205,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
-  filterChipActive: { backgroundColor: '#EEF2FF', borderColor: '#4F46E5' },
+  filterChipActive: { backgroundColor: Colors.light.primaryLight, borderColor: Colors.light.primary },
   filterChipText: { fontSize: 12, fontWeight: '600', color: '#475569' },
-  filterChipTextActive: { color: '#4F46E5' },
+  filterChipTextActive: { color: Colors.light.primary },
   filterDivider: { width: 1, height: 20, backgroundColor: '#E2E8F0', marginHorizontal: 2 },
   sortChip: {
     paddingHorizontal: 12,
@@ -1232,15 +1226,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: '#C7D2FE',
+    borderColor: Colors.light.primaryBorder,
     maxWidth: 200,
   },
-  activeChipText: { fontSize: 11, fontWeight: '600', color: '#4F46E5' },
+  activeChipText: { fontSize: 11, fontWeight: '600', color: Colors.light.primary },
   clearAllChip: { paddingHorizontal: 10, paddingVertical: 5 },
   clearAllChipText: { fontSize: 11, fontWeight: '700', color: '#DC2626' },
 
@@ -1251,7 +1245,7 @@ const styles = StyleSheet.create({
 
   mergeToggle: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 4, paddingHorizontal: 6 },
   mergeToggleText: { fontSize: 12, fontWeight: '600', color: '#64748B' },
-  mergeToggleTextActive: { color: '#4F46E5' },
+  mergeToggleTextActive: { color: Colors.light.primary },
 
   duplicateBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FFFBEB',
@@ -1261,7 +1255,7 @@ const styles = StyleSheet.create({
   duplicateBannerText: { flex: 1, fontSize: 12, fontWeight: '600', color: '#92400E' },
 
   mergeModeHint: { paddingHorizontal: 4, paddingBottom: 8, flexShrink: 0 },
-  mergeModeHintText: { fontSize: 12, fontWeight: '600', color: '#4F46E5' },
+  mergeModeHintText: { fontSize: 12, fontWeight: '600', color: Colors.light.primary },
 
   mergeActionBar: {
     position: 'absolute', left: 16, right: 16, bottom: 16,
@@ -1269,7 +1263,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#0F172A', borderRadius: 16, paddingVertical: 12, paddingHorizontal: 16,
   },
   mergeActionBarText: { flex: 1, fontSize: 13, fontWeight: '600', color: '#E2E8F0' },
-  mergeActionButton: { backgroundColor: '#4F46E5', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 9 },
+  mergeActionButton: { backgroundColor: Colors.light.primary, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 9 },
   mergeActionButtonText: { fontSize: 13, fontWeight: '700', color: '#FFFFFF' },
 
   mergeHint: { fontSize: 13, color: '#64748B', marginBottom: 12 },
@@ -1277,10 +1271,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 12,
     borderWidth: 1.5, borderColor: '#E2E8F0', marginBottom: 8,
   },
-  mergeOptionRowSelected: { borderColor: '#4F46E5', backgroundColor: '#EEF2FF' },
+  mergeOptionRowSelected: { borderColor: Colors.light.primary, backgroundColor: Colors.light.primaryLight },
   mergeOptionName: { fontSize: 14, fontWeight: '700', color: '#0F172A' },
   mergeOptionMeta: { fontSize: 12, color: '#64748B', marginTop: 2 },
-  mergeKeepTag: { backgroundColor: '#4F46E5', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
+  mergeKeepTag: { backgroundColor: Colors.light.primary, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
   mergeKeepTagText: { fontSize: 10, fontWeight: '800', color: '#FFFFFF', textTransform: 'uppercase' },
   mergeWarningBox: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: '#FFFBEB',
@@ -1289,7 +1283,7 @@ const styles = StyleSheet.create({
   mergeWarningText: { flex: 1, fontSize: 12, color: '#92400E', lineHeight: 16 },
 
   // "What is this product?" — AI identification
-  identifyIconButton: { padding: 5, borderRadius: 8, backgroundColor: '#F5F3FF' },
+  identifyIconButton: { padding: 5, borderRadius: 8, backgroundColor: Colors.light.primaryLight },
   identifySubject: { fontSize: 15, fontWeight: '700', color: '#0F172A', marginBottom: 12 },
   identifyLoading: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 20 },
   identifyLoadingText: { flex: 1, fontSize: 13, color: '#64748B', lineHeight: 18 },
@@ -1302,7 +1296,7 @@ const styles = StyleSheet.create({
   verdictTitle: { flex: 1, fontSize: 13, fontWeight: '700' },
   aiReasoning: { fontSize: 13, color: '#475569', lineHeight: 19, marginTop: 10 },
   identifySectionLabel: {
-    fontSize: 11, fontWeight: '800', color: '#94A3B8', textTransform: 'uppercase',
+    fontSize: 11, fontWeight: '800', color: Colors.light.textMuted, textTransform: 'uppercase',
     letterSpacing: 0.5, marginTop: 18, marginBottom: 8,
   },
   identifyHint: { fontSize: 12, color: '#64748B', lineHeight: 17 },
@@ -1315,7 +1309,7 @@ const styles = StyleSheet.create({
   matchReason: { fontSize: 12, color: '#475569', lineHeight: 17, marginTop: 6 },
   mergeIntoButton: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    backgroundColor: '#4F46E5', borderRadius: 10, paddingVertical: 10, marginTop: 10,
+    backgroundColor: Colors.light.primary, borderRadius: 10, paddingVertical: 10, marginTop: 10,
   },
   mergeIntoButtonText: { fontSize: 13, fontWeight: '700', color: '#FFFFFF' },
   collisionBox: {
@@ -1334,13 +1328,13 @@ const styles = StyleSheet.create({
   suggestionValue: { fontWeight: '700', color: '#0F172A' },
   saveAsNewButton: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    borderWidth: 1.5, borderColor: '#4F46E5', borderRadius: 10, paddingVertical: 11, marginTop: 10,
+    borderWidth: 1.5, borderColor: Colors.light.primary, borderRadius: 10, paddingVertical: 11, marginTop: 10,
   },
-  saveAsNewButtonText: { fontSize: 13, fontWeight: '700', color: '#4F46E5' },
-  aiFootnote: { fontSize: 11, color: '#94A3B8', lineHeight: 15, marginTop: 14 },
+  saveAsNewButtonText: { fontSize: 13, fontWeight: '700', color: Colors.light.primary },
+  aiFootnote: { fontSize: 11, color: Colors.light.textMuted, lineHeight: 15, marginTop: 14 },
 
   productCardInner: { padding: 0, borderRadius: 18, marginBottom: 10, overflow: 'hidden' },
-  productCardSelected: { borderWidth: 2, borderColor: '#4F46E5' },
+  productCardSelected: { borderWidth: 2, borderColor: Colors.light.primary },
   mergeCheckbox: { marginRight: 10, marginTop: 2 },
   pressedOverlay: { opacity: 0.7 },
   cardTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', padding: 14 },
@@ -1372,7 +1366,7 @@ const styles = StyleSheet.create({
   sellIconButton: {
     padding: 5,
     borderRadius: 8,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
   },
 
   batchListContainer: { borderTopWidth: 1, borderTopColor: '#E2E8F0', backgroundColor: '#F8FAFC' },
@@ -1395,19 +1389,19 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 32,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 24,
     borderWidth: 1,
-    borderColor: '#C7D2FE',
+    borderColor: Colors.light.primaryBorder,
   },
   emptyTitle: { fontSize: 20, fontWeight: '700', color: '#0F172A', marginBottom: 8, textAlign: 'center' },
   emptySubtitle: { fontSize: 14, color: '#64748B', textAlign: 'center', lineHeight: 20, marginBottom: 24 },
   emptyAddButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#4F46E5',
+    backgroundColor: Colors.light.primary,
     paddingHorizontal: 24,
     paddingVertical: 14,
     borderRadius: 16,
@@ -1443,7 +1437,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F1F5F9',
   },
   modalClearButtonText: { fontSize: 14, fontWeight: '600', color: '#475569' },
-  modalApplyButton: { flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center', backgroundColor: '#4F46E5' },
+  modalApplyButton: { flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center', backgroundColor: Colors.light.primary },
   modalApplyButtonText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
 
   yearStepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 24, marginBottom: 16 },
@@ -1457,12 +1451,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#F1F5F9',
     marginBottom: 8,
   },
-  monthCellSelected: { backgroundColor: '#4F46E5' },
+  monthCellSelected: { backgroundColor: Colors.light.primary },
   monthCellText: { fontSize: 13, fontWeight: '600', color: '#334155' },
   monthCellTextSelected: { color: '#FFFFFF' },
 
   distributorList: { maxHeight: 320 },
   distributorRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
   distributorRowText: { fontSize: 14, color: '#0F172A', flex: 1 },
-  noDistributorsText: { fontSize: 13, color: '#94A3B8', textAlign: 'center', paddingVertical: 20 },
+  noDistributorsText: { fontSize: 13, color: Colors.light.textMuted, textAlign: 'center', paddingVertical: 20 },
 });

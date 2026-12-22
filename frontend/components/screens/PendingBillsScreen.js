@@ -15,6 +15,7 @@ import AppBar from '@/components/ui/AppBar';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
 import { SkeletonList } from '@/components/ui/Skeleton';
+import { Colors } from '@/constants/theme';
 
 /**
  * Pending Bills — the convert-to-bill queue.
@@ -104,7 +105,7 @@ function ConvertForm({ sale, onBack, onConfirm, isSaving }) {
                   onChangeText={(text) => setPrices((prev) => ({ ...prev, [item.id]: text }))}
                   keyboardType="decimal-pad"
                   placeholder="0.00"
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={Colors.light.placeholder}
                 />
               </View>
             </View>
@@ -118,7 +119,7 @@ function ConvertForm({ sale, onBack, onConfirm, isSaving }) {
             value={customerName}
             onChangeText={setCustomerName}
             placeholder="Walk-in customer"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={Colors.light.placeholder}
           />
           <ThemedText style={styles.fieldLabel}>Phone</ThemedText>
           <TextInput
@@ -127,7 +128,7 @@ function ConvertForm({ sale, onBack, onConfirm, isSaving }) {
             onChangeText={setCustomerPhone}
             keyboardType="phone-pad"
             placeholder="Contact number"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={Colors.light.placeholder}
           />
           <ThemedText style={styles.fieldLabel}>Invoice Number</ThemedText>
           <TextInput
@@ -135,7 +136,7 @@ function ConvertForm({ sale, onBack, onConfirm, isSaving }) {
             value={invoiceNumber}
             onChangeText={setInvoiceNumber}
             placeholder="Auto if left blank"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={Colors.light.placeholder}
           />
         </ScrollView>
 
@@ -204,7 +205,7 @@ export default function PendingBillsScreen({
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.introCard}>
-          <Ionicons name="time-outline" size={18} color="#4F46E5" />
+          <Ionicons name="time-outline" size={18} color={Colors.light.primary} />
           <ThemedText style={styles.introText}>
             Every sale is already recorded and stock is deducted. Bill them here whenever you have time.
           </ThemedText>
@@ -276,22 +277,22 @@ const styles = StyleSheet.create({
   scrollContent: { padding: 16, paddingBottom: 32 },
 
   introCard: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: '#EEF2FF',
+    flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: Colors.light.primaryLight,
     borderRadius: 14, padding: 13, marginBottom: 14,
   },
-  introText: { flex: 1, fontSize: 12.5, fontWeight: '600', color: '#3730A3', lineHeight: 18 },
+  introText: { flex: 1, fontSize: 12.5, fontWeight: '600', color: Colors.light.primaryDark, lineHeight: 18 },
 
   saleCard: {
     flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFFFFF',
     borderRadius: 16, padding: 14, marginBottom: 10, borderWidth: 1.5, borderColor: '#F1F5F9',
   },
-  saleCardSelected: { borderColor: '#4F46E5', backgroundColor: '#F5F7FF' },
+  saleCardSelected: { borderColor: Colors.light.primary, backgroundColor: Colors.light.primaryLight },
   checkboxArea: { padding: 2 },
   checkbox: {
     width: 22, height: 22, borderRadius: 7, borderWidth: 2, borderColor: '#CBD5E1',
     alignItems: 'center', justifyContent: 'center',
   },
-  checkboxChecked: { backgroundColor: '#4F46E5', borderColor: '#4F46E5' },
+  checkboxChecked: { backgroundColor: Colors.light.primary, borderColor: Colors.light.primary },
   saleDate: { fontSize: 12, fontWeight: '700', color: '#64748B', marginBottom: 4 },
   saleItemLine: { fontSize: 13.5, fontWeight: '600', color: '#0F172A', lineHeight: 19 },
   saleAmount: { fontSize: 14, fontWeight: '800', color: '#0F172A', marginTop: 4 },
@@ -332,7 +333,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: '#FFFFFF',
     paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderTopColor: '#E2E8F0',
   },
-  saveBarLabel: { fontSize: 11, color: '#94A3B8', fontWeight: '600' },
+  saveBarLabel: { fontSize: 11, color: Colors.light.textMuted, fontWeight: '600' },
   saveBarTotal: { fontSize: 17, fontWeight: '800', color: '#0F172A' },
 
   loadingBox: { paddingVertical: 48, alignItems: 'center' },
@@ -341,5 +342,5 @@ const styles = StyleSheet.create({
     borderRadius: 20, borderWidth: 1, borderColor: '#F1F5F9', borderStyle: 'dashed',
   },
   emptyTitle: { fontSize: 15, fontWeight: '700', color: '#334155' },
-  emptySubtitle: { fontSize: 13, color: '#94A3B8', textAlign: 'center', paddingHorizontal: 24 },
+  emptySubtitle: { fontSize: 13, color: Colors.light.textMuted, textAlign: 'center', paddingHorizontal: 24 },
 });

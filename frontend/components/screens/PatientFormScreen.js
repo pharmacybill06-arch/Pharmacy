@@ -24,6 +24,7 @@ import {
   buildDosageDetails,
   toNumber,
 } from '@/utils/dosageForms';
+import { Colors } from '@/constants/theme';
 
 let tempIdCounter = 0;
 function makeTempId() {
@@ -61,7 +62,7 @@ const FormField = ({
       value={value}
       onChangeText={onChangeText}
       placeholder={placeholder}
-      placeholderTextColor="#94A3B8"
+      placeholderTextColor={Colors.light.placeholder}
       keyboardType={keyboardType}
       autoFocus={autoFocus}
       autoCapitalize={autoCapitalize}
@@ -104,7 +105,7 @@ const DosageField = ({ field, value, onChangeText }) => (
       value={value}
       onChangeText={onChangeText}
       placeholder={field.placeholder}
-      placeholderTextColor="#94A3B8"
+      placeholderTextColor={Colors.light.placeholder}
       keyboardType={field.keyboardType || 'default'}
     />
   </View>
@@ -177,7 +178,7 @@ const MedicineRow = ({ medicine, onChange, onRemove, error }) => {
       value={medicine.name}
       onChangeText={(v) => onChange({ ...medicine, name: v })}
       placeholder="e.g., Telmisartan 40mg"
-      placeholderTextColor="#94A3B8"
+      placeholderTextColor={Colors.light.placeholder}
     />
 
     <View style={styles.dosageFormSection}>
@@ -400,7 +401,7 @@ export default function PatientFormScreen({
               <View style={styles.medicinesHeader}>
                 <ThemedText style={styles.sectionTitle}>Medicines</ThemedText>
                 <Pressable style={styles.addMedicineButton} onPress={addMedicineRow}>
-                  <Ionicons name="add-circle" size={18} color="#4F46E5" />
+                  <Ionicons name="add-circle" size={18} color={Colors.light.primary} />
                   <ThemedText style={styles.addMedicineText}>Add Medicine</ThemedText>
                 </Pressable>
               </View>
@@ -491,8 +492,8 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   addMedicineButton: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  addMedicineText: { fontSize: 13, fontWeight: '600', color: '#4F46E5' },
-  noMedicinesText: { fontSize: 13, color: '#94A3B8', paddingVertical: 8 },
+  addMedicineText: { fontSize: 13, fontWeight: '600', color: Colors.light.primary },
+  noMedicinesText: { fontSize: 13, color: Colors.light.textMuted, paddingVertical: 8 },
   medicineRow: {
     backgroundColor: '#F8FAFC',
     borderRadius: 14,
@@ -543,7 +544,7 @@ const styles = StyleSheet.create({
     borderColor: '#FFF2CF',
   },
   dosageChipPressed: { opacity: 0.85 },
-  dosageChipText: { fontSize: 12, fontWeight: '600', color: '#9CA3AF' },
+  dosageChipText: { fontSize: 12, fontWeight: '600', color: Colors.light.textMuted },
   dosageChipTextSelected: { color: '#4A3A12' },
   dosageDivider: {
     height: 1,
@@ -571,12 +572,12 @@ const styles = StyleSheet.create({
   infoCard: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     borderRadius: 14,
     padding: 14,
     gap: 10,
     borderWidth: 1,
-    borderColor: '#C7D2FE',
+    borderColor: Colors.light.primaryBorder,
   },
   infoText: { flex: 1, fontSize: 13, color: '#64748B', lineHeight: 18 },
   buttonContainer: {

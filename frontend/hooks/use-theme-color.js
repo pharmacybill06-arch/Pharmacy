@@ -1,11 +1,13 @@
+import { Colors } from '@/constants/theme';
+
 // Light theme colors only - no theme switching
 const LIGHT_COLORS = {
   text: '#11181C',
   background: '#fff',
-  tint: '#0a7ea4',
+  tint: Colors.light.primary,
   icon: '#687076',
   tabIconDefault: '#687076',
-  tabIconSelected: '#0a7ea4',
+  tabIconSelected: Colors.light.primary,
 };
 
 export function useThemeColor(props, colorName) {

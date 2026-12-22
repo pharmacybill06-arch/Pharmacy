@@ -5,6 +5,7 @@ import {
     Text,
 } from 'react-native';
 import EditableField from '../EditableField';
+import { Colors } from '@/constants/theme';
 
 export default function TaxTotalsSection({
   data,
@@ -129,7 +130,7 @@ const styles = StyleSheet.create({
   },
   roundOffHint: {
     fontSize: 12,
-    color: '#999',
+    color: Colors.light.textMuted,
     fontStyle: 'italic',
   },
   grandTotalRow: {
@@ -138,7 +139,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     borderTopWidth: 2,
-    borderTopColor: '#007AFF',
+    borderTopColor: Colors.light.primary,
   },
   grandTotalLabel: {
     fontSize: 16,
@@ -148,11 +149,11 @@ const styles = StyleSheet.create({
   grandTotalValue: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#007AFF',
+    color: Colors.light.primary,
   },
   infoText: {
     fontSize: 12,
-    color: '#999',
+    color: Colors.light.textMuted,
     marginTop: 8,
     fontStyle: 'italic',
   },

@@ -601,7 +601,7 @@ export default function BillFormPage() {
                         ))}
                       </div>
                     )}
-                    <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 2, paddingLeft: 2 }}>
+                    <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2, paddingLeft: 2 }}>
                       {item.batchNumber && <span>Batch: {item.batchNumber} </span>}
                       {item.expiryDate && <span>Exp: {item.expiryDate}</span>}
                     </div>
@@ -615,7 +615,7 @@ export default function BillFormPage() {
                   </td>
                   <td><input id={`input-${index}-quantity`} className="form-input" type="number" min="0" value={item.quantity} onChange={e => updateItem(index, 'quantity', e.target.value)} onKeyDown={e => handleKeyDown(e, index, 'quantity')} style={{ width: 60 }} /></td>
                   <td><input id={`input-${index}-freeQuantity`} className="form-input" type="number" min="0" value={item.freeQuantity ?? ''} onChange={e => updateItem(index, 'freeQuantity', e.target.value)} onKeyDown={e => handleKeyDown(e, index, 'freeQuantity')} placeholder="0" style={{ width: 55 }} /></td>
-                  <td style={{ color: '#4f46e5', fontWeight: 700, minWidth: 48 }}>
+                  <td style={{ color: 'var(--primary)', fontWeight: 700, minWidth: 48 }}>
                     {(parseFloat(item.quantity) || 0) + (parseFloat(item.freeQuantity) || 0)}
                   </td>
                   <td><input id={`input-${index}-rate`} className="form-input" type="number" min="0" value={item.rate} onChange={e => updateItem(index, 'rate', e.target.value)} onKeyDown={e => handleKeyDown(e, index, 'rate')} placeholder="0.00" style={{ width: 80 }} /></td>
@@ -674,7 +674,7 @@ export default function BillFormPage() {
                 )}
               </span>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontSize: 12, color: '#94a3b8' }}>₹</span>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>₹</span>
                 <input
                   className="form-input"
                   style={{ width: 90, textAlign: 'right' }}
@@ -698,7 +698,7 @@ export default function BillFormPage() {
                 )}
               </span>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontSize: 12, color: '#94a3b8' }}>₹</span>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>₹</span>
                 <input
                   className="form-input"
                   style={{ width: 90, textAlign: 'right' }}
@@ -730,7 +730,7 @@ export default function BillFormPage() {
             <div className="bill-summary-row total" style={{ alignItems: 'center' }}>
               <span>Grand Total</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontSize: 12, color: '#94a3b8' }}>₹</span>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>₹</span>
                 <input
                   className="form-input"
                   style={{ width: 110, textAlign: 'right', fontWeight: 700, fontSize: 15 }}
@@ -742,7 +742,7 @@ export default function BillFormPage() {
             </div>
 
             {/* Live calculation indicator */}
-            <div style={{ textAlign: 'right', fontSize: 11, color: '#94a3b8', marginTop: 4 }}>
+            <div style={{ textAlign: 'right', fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
               ⟳ Updates live as you edit items above
             </div>
           </div>

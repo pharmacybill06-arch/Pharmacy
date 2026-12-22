@@ -8,6 +8,7 @@ import {
   Easing,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Colors } from '@/constants/theme';
 
 /**
  * LoadingOverlay Component - A beautiful, animated loading overlay
@@ -97,7 +98,7 @@ export default function LoadingOverlay({
             ]}
           >
             <View style={styles.iconBackground}>
-              <Ionicons name={icon} size={32} color="#4F46E5" />
+              <Ionicons name={icon} size={32} color={Colors.light.primary} />
             </View>
           </Animated.View>
           
@@ -208,11 +209,11 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 3,
-    borderColor: '#C7D2FE',
+    borderColor: Colors.light.primaryBorder,
   },
   message: {
     fontSize: 16,
@@ -239,6 +240,6 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#4F46E5',
+    backgroundColor: Colors.light.primary,
   },
 });

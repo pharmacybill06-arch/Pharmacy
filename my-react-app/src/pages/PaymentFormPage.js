@@ -276,7 +276,7 @@ export default function PaymentFormPage() {
               <input className={`form-input ${fieldErrors.date ? 'form-input-error' : ''}`} value={dateStr}
                 onChange={(e) => setDateStr(e.target.value)} placeholder="DD-MM-YYYY" />
               {dateCheck.isPostDated && (
-                <div style={{ display: 'inline-block', marginTop: 6, fontSize: 12, fontWeight: 700, color: '#6d28d9', background: '#f5f3ff', border: '1px solid #ddd6fe', borderRadius: 999, padding: '2px 10px' }}>
+                <div style={{ display: 'inline-block', marginTop: 6, fontSize: 12, fontWeight: 700, color: 'var(--primary-dark)', background: 'var(--primary-light)', border: '1px solid var(--primary-border)', borderRadius: 999, padding: '2px 10px' }}>
                   {DATE_MESSAGES.postDatedCheque}
                 </div>
               )}

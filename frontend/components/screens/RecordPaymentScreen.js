@@ -22,6 +22,7 @@ import DateField from '@/components/ui/DateField';
 import { ddmmyyyyToIso, isoToDdmmyyyy, formatDDMMYYYY } from '@/utils/dateFormat';
 import { checkPaymentDate, todayIstDDMMYYYY, DATE_MESSAGES } from '@/utils/dateRules';
 import { ledgerApi } from '@/services/api';
+import { Colors } from '@/constants/theme';
 
 const MODES = [
   { key: 'upi', label: 'UPI', icon: 'phone-portrait-outline' },
@@ -358,7 +359,7 @@ export default function RecordPaymentScreen({
                   value={amount}
                   onChangeText={setAmount}
                   placeholder="0"
-                  placeholderTextColor="#CBD5E1"
+                  placeholderTextColor={Colors.light.placeholder}
                   keyboardType="decimal-pad"
                 />
               </View>
@@ -370,7 +371,7 @@ export default function RecordPaymentScreen({
               <DateField label="Payment Date" value={dateStr} onChange={setDateStr} required />
               {dateCheck.isPostDated && (
                 <View style={styles.postDatedBadge}>
-                  <Ionicons name="calendar-outline" size={13} color="#7C3AED" />
+                  <Ionicons name="calendar-outline" size={13} color={Colors.light.primary} />
                   <ThemedText style={styles.postDatedText}>{DATE_MESSAGES.postDatedCheque}</ThemedText>
                 </View>
               )}
@@ -389,7 +390,7 @@ export default function RecordPaymentScreen({
                     style={[styles.modeChip, mode === m.key && styles.modeChipActive]}
                     onPress={() => setMode(m.key)}
                   >
-                    <Ionicons name={m.icon} size={16} color={mode === m.key ? '#FFFFFF' : '#4F46E5'} />
+                    <Ionicons name={m.icon} size={16} color={mode === m.key ? '#FFFFFF' : Colors.light.primary} />
                     <ThemedText style={[styles.modeChipText, mode === m.key && styles.modeChipTextActive]}>
                       {m.label}
                     </ThemedText>
@@ -404,7 +405,7 @@ export default function RecordPaymentScreen({
                   value={referenceNumber}
                   onChangeText={setReferenceNumber}
                   placeholder={mode === 'credit_note' ? 'e.g., CN-1042' : 'Optional'}
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={Colors.light.placeholder}
                 />
               </View>
             </Card>
@@ -424,24 +425,24 @@ export default function RecordPaymentScreen({
                 <View style={styles.attachmentButtons}>
                   {(mode === 'upi' || mode === 'neft_rtgs') && (
                     <Pressable style={styles.attachmentButton} onPress={() => requestAttachment('gallery')}>
-                      <Ionicons name="image-outline" size={18} color="#4F46E5" />
+                      <Ionicons name="image-outline" size={18} color={Colors.light.primary} />
                       <ThemedText style={styles.attachmentButtonText}>Attach Screenshot</ThemedText>
                     </Pressable>
                   )}
                   {(mode === 'cash' || mode === 'cheque') && (
                     <Pressable style={styles.attachmentButton} onPress={() => requestAttachment('camera')}>
-                      <Ionicons name="camera-outline" size={18} color="#4F46E5" />
+                      <Ionicons name="camera-outline" size={18} color={Colors.light.primary} />
                       <ThemedText style={styles.attachmentButtonText}>Photograph Receipt</ThemedText>
                     </Pressable>
                   )}
                   {mode === 'credit_note' && (
                     <>
                       <Pressable style={styles.attachmentButton} onPress={() => requestAttachment('camera')}>
-                        <Ionicons name="camera-outline" size={18} color="#4F46E5" />
+                        <Ionicons name="camera-outline" size={18} color={Colors.light.primary} />
                         <ThemedText style={styles.attachmentButtonText}>Take Photo</ThemedText>
                       </Pressable>
                       <Pressable style={styles.attachmentButton} onPress={() => requestAttachment('gallery')}>
-                        <Ionicons name="image-outline" size={18} color="#4F46E5" />
+                        <Ionicons name="image-outline" size={18} color={Colors.light.primary} />
                         <ThemedText style={styles.attachmentButtonText}>From Gallery</ThemedText>
                       </Pressable>
                     </>
@@ -564,7 +565,7 @@ export default function RecordPaymentScreen({
                           <Ionicons
                             name={checked ? 'checkbox' : 'square-outline'}
                             size={20}
-                            color={checked ? '#4F46E5' : '#CBD5E1'}
+                            color={checked ? Colors.light.primary : '#CBD5E1'}
                           />
                         </Pressable>
                         <View style={styles.allocationLabelBlock}>
@@ -607,7 +608,7 @@ export default function RecordPaymentScreen({
                 value={notes}
                 onChangeText={setNotes}
                 placeholder="Add any notes..."
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={Colors.light.placeholder}
                 multiline
                 numberOfLines={3}
               />
@@ -673,11 +674,11 @@ const styles = StyleSheet.create({
   scrollContent: { padding: 16, paddingBottom: 24 },
 
   distributorBanner: {
-    backgroundColor: '#EEF2FF', borderRadius: 14, padding: 14, marginBottom: 16,
-    borderWidth: 1, borderColor: '#C7D2FE',
+    backgroundColor: Colors.light.primaryLight, borderRadius: 14, padding: 14, marginBottom: 16,
+    borderWidth: 1, borderColor: Colors.light.primaryBorder,
   },
-  distributorBannerLabel: { fontSize: 11, color: '#4F46E5', textTransform: 'uppercase', letterSpacing: 0.4 },
-  distributorBannerName: { fontSize: 16, fontWeight: '700', color: '#312E81', marginTop: 2 },
+  distributorBannerLabel: { fontSize: 11, color: Colors.light.primary, textTransform: 'uppercase', letterSpacing: 0.4 },
+  distributorBannerName: { fontSize: 16, fontWeight: '700', color: Colors.light.primaryDark, marginTop: 2 },
 
   card: { padding: 16, marginBottom: 12 },
   label: { fontSize: 12, fontWeight: '700', color: '#64748B', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 8 },
@@ -689,10 +690,10 @@ const styles = StyleSheet.create({
   modeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   modeChip: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    borderWidth: 1.5, borderColor: '#C7D2FE', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9,
+    borderWidth: 1.5, borderColor: Colors.light.primaryBorder, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9,
   },
-  modeChipActive: { backgroundColor: '#4F46E5', borderColor: '#4F46E5' },
-  modeChipText: { fontSize: 12, fontWeight: '600', color: '#4F46E5' },
+  modeChipActive: { backgroundColor: Colors.light.primary, borderColor: Colors.light.primary },
+  modeChipText: { fontSize: 12, fontWeight: '600', color: Colors.light.primary },
   modeChipTextActive: { color: '#FFFFFF' },
 
   textInput: {
@@ -707,18 +708,18 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8FAFC', borderWidth: 1.5, borderColor: '#E2E8F0', borderRadius: 14,
     paddingHorizontal: 14, paddingVertical: 12,
   },
-  attachmentButtonText: { fontSize: 13, fontWeight: '600', color: '#4F46E5' },
+  attachmentButtonText: { fontSize: 13, fontWeight: '600', color: Colors.light.primary },
   attachmentPreviewRow: { flexDirection: 'row', alignItems: 'center' },
   attachmentPreview: { width: 72, height: 72, borderRadius: 12, backgroundColor: '#F1F5F9' },
   attachmentRemove: { marginLeft: 12 },
 
   allocationHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  linkText: { fontSize: 12, fontWeight: '700', color: '#4F46E5' },
+  linkText: { fontSize: 12, fontWeight: '700', color: Colors.light.primary },
   laterNotice: { backgroundColor: '#FFFBEB', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#FDE68A', gap: 6 },
   laterNoticeText: { fontSize: 12, color: '#92400E', lineHeight: 17 },
-  noTargetsText: { fontSize: 12, color: '#94A3B8' },
+  noTargetsText: { fontSize: 12, color: Colors.light.textMuted },
   autoNotice: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  autoNoticeText: { fontSize: 11, color: '#94A3B8', fontStyle: 'italic' },
+  autoNoticeText: { fontSize: 11, color: Colors.light.textMuted, fontStyle: 'italic' },
 
   allocationRow: {
     flexDirection: 'row', alignItems: 'center', paddingVertical: 10,
@@ -727,21 +728,21 @@ const styles = StyleSheet.create({
   checkbox: { marginRight: 10 },
   allocationLabelBlock: { flex: 1 },
   allocationLabel: { fontSize: 13, fontWeight: '600', color: '#0F172A' },
-  allocationRemaining: { fontSize: 11, color: '#94A3B8', marginTop: 1 },
+  allocationRemaining: { fontSize: 11, color: Colors.light.textMuted, marginTop: 1 },
   allocationAutoAmount: { fontSize: 13, fontWeight: '700', color: '#059669' },
   allocationInput: {
     width: 90, backgroundColor: '#F8FAFC', borderWidth: 1.5, borderColor: '#E2E8F0', borderRadius: 10,
     paddingHorizontal: 10, paddingVertical: 8, fontSize: 13, color: '#0F172A', textAlign: 'right', fontWeight: '600',
   },
-  onAccountNotice: { marginTop: 8, backgroundColor: '#EEF2FF', borderRadius: 10, padding: 10 },
-  onAccountText: { fontSize: 11, color: '#4F46E5', fontWeight: '600' },
+  onAccountNotice: { marginTop: 8, backgroundColor: Colors.light.primaryLight, borderRadius: 10, padding: 10 },
+  onAccountText: { fontSize: 11, color: Colors.light.primary, fontWeight: '600' },
   afterDateNote: { fontSize: 11, color: '#B45309', fontWeight: '600', marginTop: 2 },
   postDatedBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', marginTop: 8,
-    backgroundColor: '#F5F3FF', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4,
-    borderWidth: 1, borderColor: '#DDD6FE',
+    backgroundColor: Colors.light.primaryLight, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4,
+    borderWidth: 1, borderColor: Colors.light.primaryBorder,
   },
-  postDatedText: { fontSize: 12, color: '#6D28D9', fontWeight: '700' },
+  postDatedText: { fontSize: 12, color: Colors.light.primaryDark, fontWeight: '700' },
   manualTotalText: { fontSize: 12, color: '#64748B', marginTop: 10, textAlign: 'right', fontWeight: '600' },
 
   buttonContainer: { padding: 16, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#E2E8F0' },

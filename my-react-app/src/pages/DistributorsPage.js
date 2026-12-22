@@ -67,11 +67,11 @@ export default function DistributorsPage() {
       <div className="stats-grid" style={{ marginBottom: 20 }}>
         <div className="stat-card"><div className="stat-card-icon" style={{ background: '#fef3c7', color: '#d97706' }}><Truck size={20} /></div>
           <div><div className="stat-card-label">Distributors</div><div className="stat-card-value">{distributors.length}</div></div></div>
-        <div className="stat-card"><div className="stat-card-icon" style={{ background: '#dbeafe', color: '#2563eb' }}><FileText size={20} /></div>
+        <div className="stat-card"><div className="stat-card-icon" style={{ background: 'var(--primary-light)', color: 'var(--primary)' }}><FileText size={20} /></div>
           <div><div className="stat-card-label">Total Bills</div><div className="stat-card-value">{totals.bills}</div></div></div>
         <div className="stat-card"><div className="stat-card-icon" style={{ background: '#dcfce7', color: '#16a34a' }}><Package size={20} /></div>
           <div><div className="stat-card-label">Products</div><div className="stat-card-value">{totals.products}</div></div></div>
-        <div className="stat-card"><div className="stat-card-icon" style={{ background: '#f3e8ff', color: '#7c3aed' }}><IndianRupee size={20} /></div>
+        <div className="stat-card"><div className="stat-card-icon" style={{ background: 'var(--primary-light)', color: 'var(--primary)' }}><IndianRupee size={20} /></div>
           <div><div className="stat-card-label">Total Value</div><div className="stat-card-value">{formatINRShort(totals.amount)}</div></div></div>
       </div>
 

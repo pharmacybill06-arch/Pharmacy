@@ -3,6 +3,7 @@ import { View, StyleSheet, Pressable, Platform } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Ionicons } from '@expo/vector-icons';
 import Card from './Card';
+import { Colors } from '@/constants/theme';
 
 /**
  * CollapsibleSection Component
@@ -25,7 +26,7 @@ export default function CollapsibleSection({
       >
         <View style={styles.headerLeft}>
           <View style={styles.iconContainer}>
-            <Ionicons name={icon} size={18} color="#4F46E5" />
+            <Ionicons name={icon} size={18} color={Colors.light.primary} />
           </View>
           <ThemedText style={styles.title}>{title}</ThemedText>
         </View>
@@ -60,12 +61,12 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 11,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
     borderWidth: 1,
-    borderColor: '#C7D2FE',
+    borderColor: Colors.light.primaryBorder,
   },
   title: {
     fontSize: 14,

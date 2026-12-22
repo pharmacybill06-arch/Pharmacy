@@ -144,7 +144,7 @@ export default function InvoicesPage() {
       {stats && (
         <div className="stats-grid" style={{ marginBottom: 24 }}>
           <div className="stat-card">
-            <div className="stat-card-icon" style={{ background: '#dbeafe', color: '#2563eb' }}><Receipt size={20} /></div>
+            <div className="stat-card-icon" style={{ background: 'var(--primary-light)', color: 'var(--primary)' }}><Receipt size={20} /></div>
             <div className="stat-card-value">{totalCount}</div>
             <div className="stat-card-label">Total Invoices</div>
           </div>

@@ -4,6 +4,7 @@ import { Download, ChevronDown, ChevronUp, CalendarClock } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../contexts/AuthContext';
 import { monthlyReportApi } from '../services/api';
+import { EXPIRY_COLORS } from '../utils/expiryStatus';
 
 /**
  * Monthly Expiry Report — web counterpart of mobile app/expiry-report.js.
@@ -11,12 +12,10 @@ import { monthlyReportApi } from '../services/api';
  * no rupee figures (rate data is not reliable yet). Excel is an optional download.
  */
 
-const TEAL = '#0F6E56';
+const TEAL = 'var(--primary)';
 const AMBER_DARK = '#9a5b05';
 const AMBER_TINT = '#fef4e4';
-const RED = '#c2410c';
-const RED_TINT = '#fff1eb';
-const TEAL_TINT = '#e7f3ef';
+const TEAL_TINT = 'var(--primary-light)';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const shortMonth = (key) => {
@@ -32,8 +31,8 @@ const qtyText = (r) => (r.qty == null ? `Qty nahi daali${r.billQty != null ? ` (
 
 function Section({ title, count, tone = 'teal', note, rows, rightLabel, right, defaultOpen = false, footer }) {
   const [open, setOpen] = useState(defaultOpen && count > 0);
-  const color = tone === 'red' ? RED : tone === 'amber' ? AMBER_DARK : TEAL;
-  const bg = tone === 'red' ? RED_TINT : tone === 'amber' ? AMBER_TINT : TEAL_TINT;
+  const { text: color, bg } = EXPIRY_COLORS[tone]
+    || (tone === 'amber' ? { text: AMBER_DARK, bg: AMBER_TINT } : { text: TEAL, bg: TEAL_TINT });
   return (
     <div className="card" style={{ marginBottom: 10 }}>
       <button
@@ -136,7 +135,7 @@ export default function ExpiryReportPage() {
   const acts = report?.actionsLastMonth;
   const tile = (n, label, color, bg) => (
     <div className="stat-card" style={bg ? { background: bg } : undefined}>
-      <div><div className="stat-card-label">{label}</div><div className="stat-card-value" style={color ? { color } : undefined}>{n}</div></div>
+      <div><div className="stat-card-label" style={bg ? { color } : undefined}>{label}</div><div className="stat-card-value" style={color ? { color } : undefined}>{n}</div></div>
     </div>
   );
 
@@ -164,15 +163,15 @@ export default function ExpiryReportPage() {
             Bani {ddmmyyyy(report.asOf)} ko · aage ki ginti us din se
           </p>
           <div className="stats-grid" style={{ marginBottom: 20 }}>
-            {tile(s.expiredCount, 'Pichhle mahine expire hue', RED, RED_TINT)}
-            {tile(s.expiringIn30, 'Agle 30 din mein', AMBER_DARK, AMBER_TINT)}
-            {tile(s.expiringIn31to60, '31-60 din')}
-            {tile(s.expiringIn61to90, '61-90 din')}
+            {tile(s.expiredCount, 'Pichhle mahine expire hue', EXPIRY_COLORS.expired.text, EXPIRY_COLORS.expired.bg)}
+            {tile(s.expiringIn30, 'Agle 30 din mein', EXPIRY_COLORS.within30.text, EXPIRY_COLORS.within30.bg)}
+            {tile(s.expiringIn31to60, '31-60 din', EXPIRY_COLORS.within90.accent)}
+            {tile(s.expiringIn61to90, '61-90 din', EXPIRY_COLORS.within90.accent)}
             {tile(s.qtyMissingCount, 'Qty nahi daali')}
           </div>
 
           <h3 style={{ fontSize: 16, fontWeight: 800, margin: '16px 0 8px' }}>Pichhle mahine ({report.monthLabel})</h3>
-          <Section title="Expire hue" count={s.expiredCount} tone="red" defaultOpen
+          <Section title="Expire hue" count={s.expiredCount} tone="expired" defaultOpen
             note={s.expiredQtyUnknown ? `${s.expiredQtyUnknown} ki qty nahi daali thi` : null}
             rows={report.expiredLastMonth} rightLabel="Expiry" right={(r) => ddmmyyyy(r.expiry)} />
           <Section title="Sold" count={s.soldCount} rows={acts.sold} rightLabel="Date" right={(r) => ddmmyyyy(r.actionDate)} />
@@ -181,11 +180,11 @@ export default function ExpiryReportPage() {
           <Section title="Written off" count={s.writtenOffCount} rows={acts.writtenOff} rightLabel="Date" right={(r) => ddmmyyyy(r.actionDate)} />
 
           <h3 style={{ fontSize: 16, fontWeight: 800, margin: '16px 0 8px' }}>Aage expire hone wale</h3>
-          <Section title="0-30 din" count={soon.d0_30.length} tone="red" defaultOpen rows={soon.d0_30} rightLabel="Expiry"
+          <Section title="0-30 din" count={soon.d0_30.length} tone="within30" defaultOpen rows={soon.d0_30} rightLabel="Expiry"
             right={(r) => `${ddmmyyyy(r.expiry)} · ${r.daysLeft}d`} />
-          <Section title="31-60 din" count={soon.d31_60.length} tone="amber" rows={soon.d31_60} rightLabel="Expiry"
+          <Section title="31-60 din" count={soon.d31_60.length} tone="within90" rows={soon.d31_60} rightLabel="Expiry"
             right={(r) => `${ddmmyyyy(r.expiry)} · ${r.daysLeft}d`} />
-          <Section title="61-90 din" count={soon.d61_90.length} rows={soon.d61_90} rightLabel="Expiry"
+          <Section title="61-90 din" count={soon.d61_90.length} tone="within90" rows={soon.d61_90} rightLabel="Expiry"
             right={(r) => `${ddmmyyyy(r.expiry)} · ${r.daysLeft}d`} />
 
           <h3 style={{ fontSize: 16, fontWeight: 800, margin: '16px 0 8px' }}>Qty nahi daali</h3>

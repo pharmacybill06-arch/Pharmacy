@@ -189,7 +189,7 @@ export default function ScanPaymentPage() {
           onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
           onDragLeave={() => setDragging(false)}
           onDrop={(e) => { e.preventDefault(); setDragging(false); scan(e.dataTransfer.files?.[0]); }}
-          style={{ padding: 16, borderStyle: 'dashed', borderWidth: 2, borderColor: dragging ? '#4f46e5' : '#e5e7eb', background: dragging ? '#eef2ff' : undefined }}
+          style={{ padding: 16, borderStyle: 'dashed', borderWidth: 2, borderColor: dragging ? 'var(--primary)' : '#e5e7eb', background: dragging ? 'var(--primary-light)' : undefined }}
         >
           {preview ? (
             <div style={{ position: 'relative' }}>
@@ -202,7 +202,7 @@ export default function ScanPaymentPage() {
             </div>
           ) : (
             <div style={{ textAlign: 'center', padding: '40px 12px', color: '#6b7280' }}>
-              <ScanLine size={40} style={{ color: '#4f46e5', marginBottom: 12 }} />
+              <ScanLine size={40} style={{ color: 'var(--primary)', marginBottom: 12 }} />
               <div style={{ fontWeight: 600, color: '#111827', marginBottom: 4 }}>Drop the screenshot here</div>
               <div style={{ fontSize: 13 }}>or press <kbd>Ctrl</kbd>+<kbd>V</kbd> to paste it</div>
             </div>
@@ -277,7 +277,7 @@ export default function ScanPaymentPage() {
                   <div className="card-body">
                     {selected ? (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-                        <Check size={18} style={{ color: '#4f46e5' }} />
+                        <Check size={18} style={{ color: 'var(--primary)' }} />
                         <div style={{ flex: 1 }}>
                           <div style={{ fontWeight: 600 }}>{selected.name}</div>
                           {selected.id === result?.match?.distributor?.id && result?.match?.reason && (
@@ -303,7 +303,7 @@ export default function ScanPaymentPage() {
                       <div style={{ maxHeight: 220, overflowY: 'auto', border: '1px solid #e5e7eb', borderRadius: 8 }}>
                         {shown.map((d) => (
                           <button key={d.id} type="button" onClick={() => { setSelected(d); setQuery(''); }}
-                            style={{ display: 'block', width: '100%', textAlign: 'left', padding: '8px 12px', border: 'none', borderBottom: '1px solid #f1f5f9', background: selected?.id === d.id ? '#eef2ff' : '#fff', cursor: 'pointer' }}>
+                            style={{ display: 'block', width: '100%', textAlign: 'left', padding: '8px 12px', border: 'none', borderBottom: '1px solid #f1f5f9', background: selected?.id === d.id ? 'var(--primary-light)' : '#fff', cursor: 'pointer' }}>
                             {d.name}
                           </button>
                         ))}

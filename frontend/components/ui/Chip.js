@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
+import { Colors } from '@/constants/theme';
 
 /**
  * Chip Component
@@ -11,7 +12,7 @@ export default function Chip({ label, variant = 'default', icon }) {
     default: { bg: '#F1F5F9', text: '#334155', border: '#E2E8F0' },
     credit: { bg: '#FEF3C7', text: '#92400E', border: '#FDE68A' },
     cash: { bg: '#D1FAE5', text: '#065F46', border: '#A7F3D0' },
-    primary: { bg: '#EEF2FF', text: '#4F46E5', border: '#C7D2FE' },
+    primary: { bg: Colors.light.primaryLight, text: Colors.light.primary, border: Colors.light.primaryBorder },
     warning: { bg: '#FEF3C7', text: '#B45309', border: '#FDE68A' },
     success: { bg: '#D1FAE5', text: '#047857', border: '#A7F3D0' },
     danger: { bg: '#FEE2E2', text: '#DC2626', border: '#FECACA' },

@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
+  Pressable,
   View,
   Text,
   TextInput,
@@ -18,6 +19,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { authApi } from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
+import { Colors } from '@/constants/theme';
 
 const { width, height } = Dimensions.get('window');
 const OTP_LENGTH = 6;
@@ -224,7 +226,7 @@ export default function OtpScreen() {
                   {/* Dev OTP hint - only in development */}
                   {devOtp && (
                     <View style={styles.devHint}>
-                      <Ionicons name="information-circle" size={16} color="#4F46E5" />
+                      <Ionicons name="information-circle" size={16} color={Colors.light.primary} />
                       <Text style={styles.devHintText}>Dev OTP: {devOtp}</Text>
                     </View>
                   )}
@@ -236,7 +238,7 @@ export default function OtpScreen() {
                     <TextInput
                       style={styles.nameInput}
                       placeholder="Enter your name"
-                      placeholderTextColor="#999"
+                      placeholderTextColor={Colors.light.placeholder}
                       value={name}
                       onChangeText={(text) => {
                         setName(text);
@@ -253,7 +255,7 @@ export default function OtpScreen() {
                     <TextInput
                       style={styles.nameInput}
                       placeholder="Enter your shop or pharmacy name"
-                      placeholderTextColor="#999"
+                      placeholderTextColor={Colors.light.placeholder}
                       value={shopName}
                       onChangeText={(text) => {
                         setShopName(text);
@@ -300,14 +302,14 @@ export default function OtpScreen() {
                 ) : null}
 
                 {/* Verify Button */}
-                <TouchableOpacity
-                  style={[
+                <Pressable
+                  style={({ pressed }) => [
                     styles.verifyButton,
+                    pressed && styles.verifyButtonPressed,
                     isLoading && styles.verifyButtonDisabled
                   ]}
                   onPress={() => handleVerifyOtp()}
                   disabled={isLoading}
-                  activeOpacity={0.8}
                 >
                   {isLoading ? (
                     <ActivityIndicator color="#fff" size="small" />
@@ -317,7 +319,7 @@ export default function OtpScreen() {
                       <Ionicons name="checkmark-circle" size={20} color="#fff" />
                     </>
                   )}
-                </TouchableOpacity>
+                </Pressable>
 
                 {/* Resend OTP */}
                 <View style={styles.resendContainer}>
@@ -328,7 +330,7 @@ export default function OtpScreen() {
                       disabled={isResending}
                     >
                       {isResending ? (
-                        <ActivityIndicator size="small" color="#4F46E5" />
+                        <ActivityIndicator size="small" color={Colors.light.primary} />
                       ) : (
                         <Text style={styles.resendLink}>Resend OTP</Text>
                       )}
@@ -352,11 +354,11 @@ export default function OtpScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#4F46E5',
+    backgroundColor: Colors.light.primary,
   },
   gradient: {
     flex: 1,
-    backgroundColor: '#4F46E5',
+    backgroundColor: Colors.light.primary,
     paddingTop: Platform.OS === 'android' ? 25 : 0,
   },
   keyboardView: {
@@ -428,16 +430,16 @@ const styles = StyleSheet.create({
   devHint: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     padding: 14,
     borderRadius: 12,
     marginBottom: 20,
     gap: 10,
     borderWidth: 1,
-    borderColor: '#C7D2FE',
+    borderColor: Colors.light.primaryBorder,
   },
   devHintText: {
-    color: '#4F46E5',
+    color: Colors.light.primary,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -491,8 +493,8 @@ const styles = StyleSheet.create({
     color: '#0F172A',
   },
   otpInputFilled: {
-    borderColor: '#4F46E5',
-    backgroundColor: '#EEF2FF',
+    borderColor: Colors.light.primary,
+    backgroundColor: Colors.light.primaryLight,
   },
   otpInputError: {
     borderColor: '#EF4444',
@@ -517,19 +519,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#4F46E5',
+    backgroundColor: Colors.light.primary,
     borderRadius: 16,
     paddingVertical: 17,
     marginTop: 24,
     gap: 8,
-    shadowColor: '#4F46E5',
+    shadowColor: Colors.light.primary,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 14,
     elevation: 6,
   },
+  verifyButtonPressed: {
+    backgroundColor: Colors.light.primaryDark,
+  },
   verifyButtonDisabled: {
-    backgroundColor: '#A5B4FC',
+    backgroundColor: Colors.light.primaryDisabled,
     shadowOpacity: 0,
     elevation: 0,
   },
@@ -553,11 +558,11 @@ const styles = StyleSheet.create({
   resendLink: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#4F46E5',
+    color: Colors.light.primary,
   },
   timerText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
   },
 });

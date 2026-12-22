@@ -16,6 +16,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { parseSpreadsheetFile, isSpreadsheetFile } from '@/components/bill-form/spreadsheet-parser';
+import { Colors } from '@/constants/theme';
 
 // Lazy-load expo-document-picker so the app doesn't crash if the native module is missing
 let DocumentPicker = null;
@@ -632,7 +633,7 @@ export default function ExploreScreen() {
             }}
             onPress={capturePhoto}
           >
-            <Ionicons name="camera" size={36} color="#4F46E5" />
+            <Ionicons name="camera" size={36} color={Colors.light.primary} />
           </Pressable>
 
           {/* Done button with photo count — shown after at least 1 photo */}

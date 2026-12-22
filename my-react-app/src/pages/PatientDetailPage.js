@@ -43,7 +43,7 @@ function PickupModal({ medicines, syncItems, onClose, onConfirm, saving }) {
             return (
               <div key={m.id} className="form-group">
                 <label className="form-label">{m.name} <span style={{ fontWeight: 400, color: '#6b7280' }}>({unit})</span></label>
-                {s && <div style={{ fontSize: 12, color: '#4f46e5', marginBottom: 4 }}>Sync recommends +{s.extraAmount ?? s.extraTablets} {s.quantityLabel || 'units'} to align refills</div>}
+                {s && <div style={{ fontSize: 12, color: 'var(--primary)', marginBottom: 4 }}>Sync recommends +{s.extraAmount ?? s.extraTablets} {s.quantityLabel || 'units'} to align refills</div>}
                 <input className="form-input" type="number" min="0" step="any" value={qty[m.id] ?? ''} onChange={(e) => setQty((q) => ({ ...q, [m.id]: e.target.value }))} />
               </div>
             );
@@ -135,7 +135,7 @@ export default function PatientDetailPage() {
     <div style={{ maxWidth: 900 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24, flexWrap: 'wrap' }}>
         <button className="btn btn-ghost btn-icon" onClick={() => navigate('/patients')} aria-label="Back"><ArrowLeft size={20} /></button>
-        <div style={{ width: 44, height: 44, borderRadius: '50%', background: '#eef2ff', color: '#4f46e5', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 18 }}>
+        <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'var(--primary-light)', color: 'var(--primary)', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 18 }}>
           {(patient.name || 'P').charAt(0).toUpperCase()}
         </div>
         <div style={{ flex: 1 }}>
@@ -155,8 +155,8 @@ export default function PatientDetailPage() {
       )}
 
       {sync.items.length > 0 && (
-        <div className="card" style={{ marginBottom: 20, borderColor: '#c7d2fe' }}>
-          <div className="card-header"><h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}><RefreshCw size={18} style={{ color: '#4f46e5' }} /> Medication Sync Recommendation</h3></div>
+        <div className="card" style={{ marginBottom: 20, borderColor: 'var(--primary-border)' }}>
+          <div className="card-header"><h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}><RefreshCw size={18} style={{ color: 'var(--primary)' }} /> Medication Sync Recommendation</h3></div>
           <div className="card-body">
             <p style={{ marginBottom: 8 }}>Target common refill date: <strong>{formatDDMMYYYYOr(sync.targetDate, '-')}</strong></p>
             {sync.items.map((i) => (

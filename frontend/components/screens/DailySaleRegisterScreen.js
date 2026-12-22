@@ -14,6 +14,7 @@ import AppBar from '@/components/ui/AppBar';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import PressableScale from '@/components/ui/PressableScale';
+import { Colors } from '@/constants/theme';
 
 /**
  * Daily Sale Register
@@ -161,13 +162,13 @@ export default function DailySaleRegisterScreen({
       {/* Cross-date medicine search */}
       <View style={styles.searchWrap}>
         <View style={styles.searchBar}>
-          <Ionicons name="search" size={18} color="#94A3B8" />
+          <Ionicons name="search" size={18} color={Colors.light.iconMuted} />
           <TextInput
             style={styles.searchInput}
             value={searchQuery}
             onChangeText={handleSearchChange}
             placeholder="Search a medicine across all days…"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={Colors.light.placeholder}
           />
           {searchQuery.length > 0 && (
             <Pressable onPress={clearSearch} hitSlop={8}>
@@ -229,7 +230,7 @@ export default function DailySaleRegisterScreen({
           {/* Date picker strip */}
           <View style={styles.dateStrip}>
             <Pressable style={styles.dateArrow} onPress={() => onChangeDate?.(shiftDate(registerDate, -1))}>
-              <Ionicons name="chevron-back" size={20} color="#4F46E5" />
+              <Ionicons name="chevron-back" size={20} color={Colors.light.primary} />
             </Pressable>
             <View style={styles.dateCenter}>
               <ThemedText style={styles.dateLabel}>{formatDayLabel(registerDate)}</ThemedText>
@@ -240,7 +241,7 @@ export default function DailySaleRegisterScreen({
               onPress={() => !isToday && onChangeDate?.(shiftDate(registerDate, 1))}
               disabled={isToday}
             >
-              <Ionicons name="chevron-forward" size={20} color={isToday ? '#CBD5E1' : '#4F46E5'} />
+              <Ionicons name="chevron-forward" size={20} color={isToday ? '#CBD5E1' : Colors.light.primary} />
             </Pressable>
           </View>
 
@@ -321,12 +322,12 @@ const styles = StyleSheet.create({
   },
   dateArrow: {
     width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
   },
   dateArrowDisabled: { backgroundColor: '#F8FAFC' },
   dateCenter: { flex: 1, alignItems: 'center' },
   dateLabel: { fontSize: 15, fontWeight: '700', color: '#0F172A' },
-  dateSub: { fontSize: 11, color: '#94A3B8', marginTop: 1 },
+  dateSub: { fontSize: 11, color: Colors.light.textMuted, marginTop: 1 },
 
   summaryStrip: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF',
@@ -337,7 +338,7 @@ const styles = StyleSheet.create({
   summaryDivider: { width: 1, height: 28, backgroundColor: '#F1F5F9' },
   summaryValue: { fontSize: 17, fontWeight: '800', color: '#0F172A' },
   summaryValueAmber: { color: '#D97706' },
-  summaryLabel: { fontSize: 11, color: '#94A3B8', marginTop: 2, fontWeight: '600' },
+  summaryLabel: { fontSize: 11, color: Colors.light.textMuted, marginTop: 2, fontWeight: '600' },
 
   pendingBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFFBEB',
@@ -358,7 +359,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     marginTop: 8, gap: 10,
   },
-  saleCustomer: { flex: 1, fontSize: 12, color: '#94A3B8', fontWeight: '600' },
+  saleCustomer: { flex: 1, fontSize: 12, color: Colors.light.textMuted, fontWeight: '600' },
   saleAmount: { fontSize: 15, fontWeight: '800', color: '#0F172A' },
 
   chip: { paddingHorizontal: 9, paddingVertical: 3, borderRadius: 8 },
@@ -380,14 +381,14 @@ const styles = StyleSheet.create({
   },
   searchGroupHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginBottom: 10 },
   searchGroupTitle: { fontSize: 14.5, fontWeight: '700', color: '#0F172A' },
-  searchGroupMeta: { fontSize: 12, color: '#4F46E5', marginTop: 2, fontWeight: '600' },
+  searchGroupMeta: { fontSize: 12, color: Colors.light.primary, marginTop: 2, fontWeight: '600' },
   searchRow: {
     flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9,
     borderTopWidth: 1, borderTopColor: '#F8FAFC',
   },
   searchRowDate: { flex: 1.2, fontSize: 12, color: '#64748B', fontWeight: '600' },
   searchRowQty: { flex: 1, fontSize: 12, color: '#0F172A', fontWeight: '700' },
-  searchRowBatch: { flex: 1, fontSize: 11.5, color: '#94A3B8', textAlign: 'right' },
+  searchRowBatch: { flex: 1, fontSize: 11.5, color: Colors.light.textMuted, textAlign: 'right' },
 
   loadingBox: { paddingVertical: 48, alignItems: 'center' },
   emptyBox: {
@@ -395,13 +396,13 @@ const styles = StyleSheet.create({
     borderRadius: 20, borderWidth: 1, borderColor: '#F1F5F9', borderStyle: 'dashed',
   },
   emptyTitle: { fontSize: 15, fontWeight: '700', color: '#334155' },
-  emptySubtitle: { fontSize: 13, color: '#94A3B8', textAlign: 'center', paddingHorizontal: 24 },
-  emptyHint: { textAlign: 'center', color: '#94A3B8', marginTop: 32, fontSize: 13 },
+  emptySubtitle: { fontSize: 13, color: Colors.light.textMuted, textAlign: 'center', paddingHorizontal: 24 },
+  emptyHint: { textAlign: 'center', color: Colors.light.textMuted, marginTop: 32, fontSize: 13 },
 
   fab: {
     position: 'absolute', right: 20, bottom: 28, flexDirection: 'row', alignItems: 'center',
-    gap: 6, backgroundColor: '#4F46E5', paddingHorizontal: 22, height: 56, borderRadius: 28,
-    shadowColor: '#4F46E5', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.4,
+    gap: 6, backgroundColor: Colors.light.primary, paddingHorizontal: 22, height: 56, borderRadius: 28,
+    shadowColor: Colors.light.primary, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.4,
     shadowRadius: 14, elevation: 8,
   },
   fabText: { fontSize: 16, fontWeight: '800', color: '#FFFFFF' },

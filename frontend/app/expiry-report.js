@@ -9,6 +9,8 @@ import AppBar from '@/components/ui/AppBar';
 import Toast from '@/components/ui/Toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { monthlyReportApi } from '@/services/api';
+import { Colors } from '@/constants/theme';
+import { EXPIRY_COLORS } from '@/utils/expiryStatus';
 
 /**
  * Monthly Expiry Report: made on the 1st (08:00 IST) for the previous month.
@@ -16,12 +18,10 @@ import { monthlyReportApi } from '@/services/api';
  * Excel is an optional download; the report itself lives here.
  */
 
-const TEAL = '#0F6E56';
-const TEAL_TINT = '#E7F3EF';
+const TEAL = Colors.light.primary;
+const TEAL_TINT = Colors.light.primaryLight;
 const AMBER_DARK = '#9A5B05';
-const AMBER_TINT = '#FEF4E4';
-const RED = '#C2410C';
-const RED_TINT = '#FFF1EB';
+const AMBER_TINT = Colors.light.accentLight;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 function shortMonth(key) {
@@ -55,8 +55,8 @@ function ItemRow({ r, right }) {
 /** Accordion section: header with count, tap to see the full list. */
 function Section({ title, count, tone = 'teal', note, children, defaultOpen = false }) {
   const [open, setOpen] = useState(defaultOpen && count > 0);
-  const color = tone === 'red' ? RED : tone === 'amber' ? AMBER_DARK : TEAL;
-  const bg = tone === 'red' ? RED_TINT : tone === 'amber' ? AMBER_TINT : TEAL_TINT;
+  const { text: color, bg } = EXPIRY_COLORS[tone]
+    || (tone === 'amber' ? { text: AMBER_DARK, bg: AMBER_TINT } : { text: TEAL, bg: TEAL_TINT });
   return (
     <View style={styles.section}>
       <Pressable style={styles.sectionHead} onPress={() => count > 0 && setOpen((v) => !v)}>
@@ -213,22 +213,22 @@ export default function ExpiryReportScreen() {
 
               {/* Headline numbers */}
               <View style={styles.tiles}>
-                <View style={[styles.tile, { backgroundColor: RED_TINT }]}>
-                  <ThemedText style={[styles.tileNum, { color: RED }]}>{s.expiredCount}</ThemedText>
-                  <ThemedText style={styles.tileLabel}>Pichhle mahine expire hue</ThemedText>
+                <View style={[styles.tile, { backgroundColor: EXPIRY_COLORS.expired.bg }]}>
+                  <ThemedText style={[styles.tileNum, { color: EXPIRY_COLORS.expired.text }]}>{s.expiredCount}</ThemedText>
+                  <ThemedText style={[styles.tileLabel, { color: EXPIRY_COLORS.expired.text }]}>Pichhle mahine expire hue</ThemedText>
                 </View>
-                <View style={[styles.tile, { backgroundColor: AMBER_TINT }]}>
-                  <ThemedText style={[styles.tileNum, { color: AMBER_DARK }]}>{s.expiringIn30}</ThemedText>
+                <View style={[styles.tile, { backgroundColor: EXPIRY_COLORS.within30.bg }]}>
+                  <ThemedText style={[styles.tileNum, { color: EXPIRY_COLORS.within30.text }]}>{s.expiringIn30}</ThemedText>
                   <ThemedText style={styles.tileLabel}>Agle 30 din mein</ThemedText>
                 </View>
               </View>
               <View style={styles.tiles}>
                 <View style={styles.tileSmall}>
-                  <ThemedText style={styles.tileSmallNum}>{s.expiringIn31to60}</ThemedText>
+                  <ThemedText style={[styles.tileSmallNum, { color: EXPIRY_COLORS.within90.accent }]}>{s.expiringIn31to60}</ThemedText>
                   <ThemedText style={styles.tileLabel}>31-60 din</ThemedText>
                 </View>
                 <View style={styles.tileSmall}>
-                  <ThemedText style={styles.tileSmallNum}>{s.expiringIn61to90}</ThemedText>
+                  <ThemedText style={[styles.tileSmallNum, { color: EXPIRY_COLORS.within90.accent }]}>{s.expiringIn61to90}</ThemedText>
                   <ThemedText style={styles.tileLabel}>61-90 din</ThemedText>
                 </View>
                 <View style={styles.tileSmall}>
@@ -241,7 +241,7 @@ export default function ExpiryReportScreen() {
               <Section
                 title="Expire hue"
                 count={s.expiredCount}
-                tone="red"
+                tone="expired"
                 note={s.expiredQtyUnknown ? `${s.expiredQtyUnknown} ki qty nahi daali thi` : null}
                 defaultOpen
               >
@@ -262,13 +262,13 @@ export default function ExpiryReportScreen() {
               </Section>
 
               <ThemedText style={styles.groupTitle}>Aage expire hone wale</ThemedText>
-              <Section title="0-30 din" count={soon.d0_30.length} tone="red" defaultOpen>
+              <Section title="0-30 din" count={soon.d0_30.length} tone="within30" defaultOpen>
                 {soon.d0_30.map((r) => <ItemRow key={r.billItemId} r={r} right={`${r.daysLeft}d`} />)}
               </Section>
-              <Section title="31-60 din" count={soon.d31_60.length} tone="amber">
+              <Section title="31-60 din" count={soon.d31_60.length} tone="within90">
                 {soon.d31_60.map((r) => <ItemRow key={r.billItemId} r={r} right={`${r.daysLeft}d`} />)}
               </Section>
-              <Section title="61-90 din" count={soon.d61_90.length}>
+              <Section title="61-90 din" count={soon.d61_90.length} tone="within90">
                 {soon.d61_90.map((r) => <ItemRow key={r.billItemId} r={r} right={`${r.daysLeft}d`} />)}
               </Section>
 
@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 20, fontWeight: '800', color: '#0F172A' },
   subtitle: { fontSize: 12, color: '#64748B', marginTop: 2 },
   excelBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: '#BFDCD3',
+    flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: Colors.light.primaryBorder,
     borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: '#FFFFFF',
   },
   excelBtnText: { fontSize: 12, fontWeight: '700', color: TEAL },

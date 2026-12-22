@@ -38,6 +38,7 @@ import {
   formatQty,
   rupees,
 } from '@/utils/purchaseReturn';
+import { Colors } from '@/constants/theme';
 
 /**
  * Purchase Return — one screen, three ways in:
@@ -162,10 +163,10 @@ function ReturnListView({ userId, distributorId, onBack, onNew, onOpen }) {
         {error ? (
           <ThemedText style={styles.errorText}>{error}</ThemedText>
         ) : !data && loading ? (
-          <ActivityIndicator color="#4F46E5" style={{ marginTop: 32 }} />
+          <ActivityIndicator color={Colors.light.primary} style={{ marginTop: 32 }} />
         ) : returns.length === 0 ? (
           <View style={styles.emptyBox}>
-            <Ionicons name="arrow-undo-circle-outline" size={40} color="#94A3B8" />
+            <Ionicons name="arrow-undo-circle-outline" size={40} color={Colors.light.iconMuted} />
             <ThemedText style={styles.empty}>Koi return nahi hai.</ThemedText>
             <PrimaryButton title="Return goods" icon="arrow-undo" onPress={onNew} fullWidth={false} />
           </View>
@@ -306,7 +307,7 @@ function NewReturnView({ userId, params, onBack, onSaved, showToast }) {
         <View style={[styles.rowBetween, { marginTop: 8 }]}>
           <ThemedText style={styles.sectionLabel}>Items *</ThemedText>
           <Pressable onPress={() => setPickerOpen(true)} hitSlop={8} style={styles.addBtn}>
-            <Ionicons name="add" size={16} color="#4F46E5" />
+            <Ionicons name="add" size={16} color={Colors.light.primary} />
             <ThemedText style={styles.addBtnText}>Batch add karein</ThemedText>
           </Pressable>
         </View>
@@ -322,7 +323,7 @@ function NewReturnView({ userId, params, onBack, onSaved, showToast }) {
                 </ThemedText>
               </View>
               <Pressable onPress={() => setLines((p) => p.filter((_, i) => i !== idx))} hitSlop={10}>
-                <Ionicons name="close-circle" size={20} color="#94A3B8" />
+                <Ionicons name="close-circle" size={20} color={Colors.light.iconMuted} />
               </Pressable>
             </View>
             <View style={styles.qtyRow}>
@@ -433,11 +434,11 @@ function BatchPicker({ visible, userId, distributorId, excludeIds, onClose, onPi
             value={q}
             onChangeText={setQ}
             placeholder="Medicine ka naam"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={Colors.light.placeholder}
             autoFocus
           />
           <ScrollView style={{ maxHeight: 420 }} keyboardShouldPersistTaps="handled">
-            {loading && <ActivityIndicator color="#4F46E5" style={{ marginVertical: 12 }} />}
+            {loading && <ActivityIndicator color={Colors.light.primary} style={{ marginVertical: 12 }} />}
             {!loading && shown.length === 0 && <ThemedText style={styles.empty}>Stock wala koi batch nahi mila</ThemedText>}
             {shown.map((b) => (
               <Pressable key={b.batchId} style={styles.pickRow} onPress={() => onPick(b)}>
@@ -469,7 +470,7 @@ function SelectSheet({ visible, title, options, onClose, onPick }) {
       <Pressable style={styles.sheetOverlay} onPress={onClose}>
         <Pressable style={styles.sheet} onPress={() => {}}>
           <ThemedText style={styles.sheetTitle}>{title}</ThemedText>
-          <TextInput style={styles.searchInput} value={q} onChangeText={setQ} placeholder="Search" placeholderTextColor="#94A3B8" />
+          <TextInput style={styles.searchInput} value={q} onChangeText={setQ} placeholder="Search" placeholderTextColor={Colors.light.placeholder} />
           <ScrollView style={{ maxHeight: 420 }} keyboardShouldPersistTaps="handled">
             {shown.map((o) => (
               <Pressable key={o.value} style={styles.pickRow} onPress={() => onPick(o.value)}>
@@ -536,7 +537,7 @@ function ReturnDetailView({ userId, returnId, onBack, showToast }) {
     return (
       <>
         <AppBar title="Return" onBack={onBack} />
-        <ActivityIndicator color="#4F46E5" style={{ marginTop: 32 }} />
+        <ActivityIndicator color={Colors.light.primary} style={{ marginTop: 32 }} />
       </>
     );
   }
@@ -725,7 +726,7 @@ function RejectSheet({ visible, busy, onClose, onSubmit }) {
         <Pressable style={styles.sheet} onPress={() => {}}>
           <ThemedText style={styles.sheetTitle}>Return reject hua</ThemedText>
           <Pressable style={styles.checkRow} onPress={() => setRestock((v) => !v)}>
-            <Ionicons name={restock ? 'checkbox' : 'square-outline'} size={22} color={restock ? '#4F46E5' : '#94A3B8'} />
+            <Ionicons name={restock ? 'checkbox' : 'square-outline'} size={22} color={restock ? Colors.light.primary : Colors.light.iconMuted} />
             <ThemedText style={styles.checkText}>Maal wapas aa gaya, stock me wapas daalo</ThemedText>
           </Pressable>
           <PrimaryButton title="Reject" icon="close" onPress={() => onSubmit(restock)} loading={busy} disabled={busy} />
@@ -748,7 +749,7 @@ const styles = StyleSheet.create({
   sectionLabel: { fontSize: 13, fontWeight: '700', color: '#334155', marginTop: 10, marginBottom: 6 },
   fieldError: { fontSize: 12, color: '#DC2626', marginBottom: 6 },
   hint: { fontSize: 12, color: '#64748B', marginVertical: 10, lineHeight: 17 },
-  empty: { fontSize: 13, color: '#94A3B8', textAlign: 'center', marginVertical: 12 },
+  empty: { fontSize: 13, color: Colors.light.textMuted, textAlign: 'center', marginVertical: 12 },
   emptyBox: { alignItems: 'center', marginTop: 40, gap: 6 },
   errorText: { fontSize: 13, color: '#DC2626', textAlign: 'center', marginTop: 32, paddingHorizontal: 16 },
   totalsRow: { flexDirection: 'row', gap: 10, marginBottom: 12 },
@@ -758,18 +759,18 @@ const styles = StyleSheet.create({
   filterRow: { gap: 8, paddingBottom: 12 },
   reasonWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
   filterChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16, backgroundColor: '#F1F5F9', borderWidth: 1, borderColor: '#E2E8F0' },
-  filterChipOn: { backgroundColor: '#EEF2FF', borderColor: '#A5B4FC' },
+  filterChipOn: { backgroundColor: Colors.light.primaryLight, borderColor: Colors.light.primary },
   filterChipText: { fontSize: 12, fontWeight: '600', color: '#334155' },
-  filterChipTextOn: { color: '#4338CA' },
+  filterChipTextOn: { color: Colors.light.primaryDark },
   selectBox: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 12, padding: 12, backgroundColor: '#fff', marginBottom: 6,
   },
   selectBoxError: { borderColor: '#FCA5A5' },
   selectText: { fontSize: 14, color: '#0F172A', fontWeight: '600' },
-  selectPlaceholder: { fontSize: 14, color: '#94A3B8' },
+  selectPlaceholder: { fontSize: 14, color: Colors.light.placeholder },
   addBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 4 },
-  addBtnText: { fontSize: 13, fontWeight: '700', color: '#4F46E5' },
+  addBtnText: { fontSize: 13, fontWeight: '700', color: Colors.light.primary },
   qtyRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
   sheetOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: '#fff', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 18, gap: 8 },

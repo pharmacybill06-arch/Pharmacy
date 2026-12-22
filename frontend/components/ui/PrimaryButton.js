@@ -1,12 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, Platform, ActivityIndicator } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Ionicons } from '@expo/vector-icons';
 import PressableScale from '@/components/ui/PressableScale';
+import { Colors } from '@/constants/theme';
 
 /**
  * Primary Button Component
- * Blue background, white text, optional icon.
+ * Teal background, darker while pressed, white text, optional icon.
  *
  * This is the app's "do the thing" button — save, confirm, record payment — so it gets a
  * scale-down and a light haptic tick: the feedback that tells you a commit-type tap
@@ -21,11 +22,14 @@ export default function PrimaryButton({
   fullWidth = true,
   loading = false,
 }) {
+  const [pressed, setPressed] = useState(false);
   const inactive = disabled || loading;
   return (
     <PressableScale
-      style={[styles.button, fullWidth && styles.fullWidth, disabled && styles.disabled]}
+      style={[styles.button, fullWidth && styles.fullWidth, pressed && styles.pressed, disabled && styles.disabled]}
       onPress={onPress}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
       disabled={inactive}
       haptic={inactive ? false : 'light'}
       accessibilityRole="button"
@@ -46,7 +50,7 @@ export default function PrimaryButton({
 const styles = StyleSheet.create({
   button: {
     height: 54,
-    backgroundColor: '#4F46E5',
+    backgroundColor: Colors.light.primary,
     borderRadius: 16,
     flexDirection: 'row',
     alignItems: 'center',
@@ -54,7 +58,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     ...Platform.select({
       ios: {
-        shadowColor: '#4F46E5',
+        shadowColor: Colors.light.primary,
         shadowOffset: { width: 0, height: 6 },
         shadowOpacity: 0.35,
         shadowRadius: 14,
@@ -68,11 +72,10 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   pressed: {
-    opacity: 0.85,
-    transform: [{ scale: 0.98 }],
+    backgroundColor: Colors.light.primaryDark,
   },
   disabled: {
-    backgroundColor: '#94A3B8',
+    backgroundColor: Colors.light.iconMuted,
     opacity: 0.5,
   },
   icon: {

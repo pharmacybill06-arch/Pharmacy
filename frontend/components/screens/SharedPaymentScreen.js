@@ -22,6 +22,7 @@ import SecondaryButton from '@/components/ui/SecondaryButton';
 import Toast from '@/components/ui/Toast';
 import { parseUpiPaymentText, getPaymentAppName, formatPaymentAmount } from '@/utils/paymentParser';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
+import { Colors } from '@/constants/theme';
 
 /**
  * Editable Field Component
@@ -37,7 +38,7 @@ const EditableField = ({ label, value, onChangeText, placeholder, icon, keyboard
       value={value}
       onChangeText={onChangeText}
       placeholder={placeholder}
-      placeholderTextColor="#94A3B8"
+      placeholderTextColor={Colors.light.placeholder}
       keyboardType={keyboardType || 'default'}
       multiline={multiline}
       numberOfLines={multiline ? 3 : 1}
@@ -83,7 +84,7 @@ const DistributorSelector = ({ distributors, selected, onSelect, matchedDistribu
             )}
           </View>
           <Pressable onPress={() => onSelect(null)} style={styles.clearButton}>
-            <Ionicons name="close-circle" size={22} color="#94A3B8" />
+            <Ionicons name="close-circle" size={22} color={Colors.light.iconMuted} />
           </Pressable>
         </View>
       )}
@@ -295,13 +296,13 @@ export default function SharedPaymentScreen({
                   value={amount}
                   onChangeText={setAmount}
                   placeholder="0.00"
-                  placeholderTextColor="#CBD5E1"
+                  placeholderTextColor={Colors.light.placeholder}
                   keyboardType="decimal-pad"
                 />
               </View>
               {paymentApp && (
                 <View style={styles.appBadge}>
-                  <MaterialIcons name="payment" size={14} color="#4F46E5" />
+                  <MaterialIcons name="payment" size={14} color={Colors.light.primary} />
                   <ThemedText style={styles.appBadgeText}>
                     {getPaymentAppName(paymentApp)}
                   </ThemedText>
@@ -512,14 +513,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 12,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     borderWidth: 1,
-    borderColor: '#C7D2FE',
+    borderColor: Colors.light.primaryBorder,
   },
   appBadgeText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#4F46E5',
+    color: Colors.light.primary,
   },
 
   // Details Card
@@ -612,23 +613,23 @@ const styles = StyleSheet.create({
   },
   selectHint: {
     fontSize: 12,
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
     marginBottom: 8,
   },
   selectedDistributor: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#C7D2FE',
+    borderColor: Colors.light.primaryBorder,
   },
   selectedAvatar: {
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: '#4F46E5',
+    backgroundColor: Colors.light.primary,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -648,7 +649,7 @@ const styles = StyleSheet.create({
   },
   selectedGstin: {
     fontSize: 12,
-    color: '#4F46E5',
+    color: Colors.light.primary,
     marginTop: 2,
   },
   clearButton: {
@@ -669,14 +670,14 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
   },
   distributorAvatarText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#4F46E5',
+    color: Colors.light.primary,
   },
   distributorOptionInfo: {
     flex: 1,
@@ -693,14 +694,14 @@ const styles = StyleSheet.create({
   },
   showMoreText: {
     fontSize: 13,
-    color: '#4F46E5',
+    color: Colors.light.primary,
     fontWeight: '600',
     textAlign: 'center',
     paddingVertical: 8,
   },
   noDistributors: {
     fontSize: 13,
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
     textAlign: 'center',
     paddingVertical: 12,
   },

@@ -19,6 +19,7 @@ import NonGstBillScreen from '@/components/screens/NonGstBillScreen';
 import Toast from '@/components/ui/Toast';
 import { ddmmyyyyToIso, isoToDdmmyyyy } from '@/utils/dateFormat';
 import ScreenTransition, { useTransitionDirection } from '@/components/ui/ScreenTransition';
+import { Colors } from '@/constants/theme';
 
 
 
@@ -34,13 +35,13 @@ function DistributorPickerModal({ visible, distributors, onSelect, onClose }) {
       <SafeAreaView style={styles.modalContainer} edges={['top', 'bottom']}>
         <AppBar title="Select Distributor" onBack={onClose} />
         <View style={styles.pickerSearchRow}>
-          <Ionicons name="search" size={18} color="#94A3B8" />
+          <Ionicons name="search" size={18} color={Colors.light.iconMuted} />
           <TextInput
             style={styles.pickerSearchInput}
             value={query}
             onChangeText={setQuery}
             placeholder="Search distributors..."
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={Colors.light.placeholder}
             autoFocus
           />
         </View>
@@ -94,7 +95,7 @@ function OpeningBalanceModal({ visible, distributor, onSave, onClose }) {
             value={note}
             onChangeText={setNote}
             placeholder="e.g., Corrected from printed CURRANT BAL"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={Colors.light.placeholder}
             multiline
           />
           <View style={styles.dialogButtons}>
@@ -645,12 +646,12 @@ const styles = StyleSheet.create({
     padding: 14, marginBottom: 8, borderWidth: 1, borderColor: '#E2E8F0',
   },
   pickerAvatar: {
-    width: 36, height: 36, borderRadius: 12, backgroundColor: '#EEF2FF',
+    width: 36, height: 36, borderRadius: 12, backgroundColor: Colors.light.primaryLight,
     justifyContent: 'center', alignItems: 'center', marginRight: 12,
   },
-  pickerAvatarText: { fontSize: 14, fontWeight: '700', color: '#4F46E5' },
+  pickerAvatarText: { fontSize: 14, fontWeight: '700', color: Colors.light.primary },
   pickerRowText: { fontSize: 14, fontWeight: '600', color: '#0F172A' },
-  pickerEmptyText: { textAlign: 'center', color: '#94A3B8', marginTop: 32 },
+  pickerEmptyText: { textAlign: 'center', color: Colors.light.textMuted, marginTop: 32 },
 
   overlay: { flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.6)', justifyContent: 'center', alignItems: 'center', padding: 24 },
   dialogCard: { backgroundColor: '#FFFFFF', borderRadius: 20, padding: 22, width: '100%', maxWidth: 380 },
@@ -663,6 +664,6 @@ const styles = StyleSheet.create({
   dialogButtons: { flexDirection: 'row', gap: 12, marginTop: 4 },
   dialogCancel: { flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center', backgroundColor: '#F1F5F9' },
   dialogCancelText: { fontSize: 14, fontWeight: '600', color: '#475569' },
-  dialogConfirm: { flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center', backgroundColor: '#4F46E5' },
+  dialogConfirm: { flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center', backgroundColor: Colors.light.primary },
   dialogConfirmText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
 });

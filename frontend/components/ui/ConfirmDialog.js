@@ -8,6 +8,7 @@ import {
   Pressable,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Colors } from '@/constants/theme';
 
 /**
  * ConfirmDialog Component - A beautiful confirmation dialog
@@ -70,7 +71,7 @@ export default function ConfirmDialog({
           icon: 'warning-outline',
           iconBg: '#FEF3C7',
           iconColor: '#D97706',
-          confirmBg: '#D97706',
+          confirmBg: '#92400E',
           confirmTextColor: '#FFFFFF',
         };
       case 'success':
@@ -85,9 +86,9 @@ export default function ConfirmDialog({
       default:
         return {
           icon: 'information-circle-outline',
-          iconBg: '#EEF2FF',
-          iconColor: '#2563EB',
-          confirmBg: '#2563EB',
+          iconBg: Colors.light.primaryLight,
+          iconColor: Colors.light.primary,
+          confirmBg: Colors.light.primary,
           confirmTextColor: '#FFFFFF',
         };
     }

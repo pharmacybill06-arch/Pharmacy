@@ -19,6 +19,7 @@ import PrimaryButton from '@/components/ui/PrimaryButton';
 import SecondaryButton from '@/components/ui/SecondaryButton';
 import { ledgerApi } from '@/services/api';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
+import { Colors } from '@/constants/theme';
 
 const APP_LABEL = {
   phonepe: 'PhonePe',
@@ -176,7 +177,7 @@ export default function ScanPaymentScreen({
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         {status === 'idle' && (
           <Card style={styles.card}>
-            <View style={styles.introIcon}><Ionicons name="scan-outline" size={30} color="#4F46E5" /></View>
+            <View style={styles.introIcon}><Ionicons name="scan-outline" size={30} color={Colors.light.primary} /></View>
             <ThemedText style={styles.introTitle}>Add a payment from a screenshot</ThemedText>
             <ThemedText style={styles.introText}>
               Choose the payment receipt from PhonePe, Google Pay, Paytm or your bank app. We read the
@@ -286,13 +287,13 @@ export default function ScanPaymentScreen({
                 {(pickerOpen || !selected) && (
                   <View style={{ marginTop: 10 }}>
                     <View style={styles.searchBar}>
-                      <Ionicons name="search" size={16} color="#94A3B8" />
-                      <TextInput style={styles.searchInput} value={query} onChangeText={setQuery} placeholder="Search distributors…" placeholderTextColor="#94A3B8" />
+                      <Ionicons name="search" size={16} color={Colors.light.iconMuted} />
+                      <TextInput style={styles.searchInput} value={query} onChangeText={setQuery} placeholder="Search distributors…" placeholderTextColor={Colors.light.placeholder} />
                     </View>
                     {filteredDistributors.slice(0, 30).map((d) => (
                       <Pressable key={d.id} style={styles.pickRow} onPress={() => { setSelected(d); setPickerOpen(false); setQuery(''); }}>
                         <ThemedText style={styles.pickRowText} numberOfLines={1}>{d.name}</ThemedText>
-                        {selected?.id === d.id && <Ionicons name="checkmark-circle" size={18} color="#4F46E5" />}
+                        {selected?.id === d.id && <Ionicons name="checkmark-circle" size={18} color={Colors.light.primary} />}
                       </Pressable>
                     ))}
                     {filteredDistributors.length === 0 && <ThemedText style={styles.helpText}>No distributors found</ThemedText>}
@@ -318,7 +319,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F8FAFC' },
   scroll: { padding: 16, paddingBottom: 40, gap: 12 },
   card: { padding: 16 },
-  introIcon: { width: 56, height: 56, borderRadius: 16, backgroundColor: '#EEF2FF', alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  introIcon: { width: 56, height: 56, borderRadius: 16, backgroundColor: Colors.light.primaryLight, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   introTitle: { fontSize: 17, fontWeight: '700', color: '#0F172A', marginBottom: 6 },
   introText: { fontSize: 14, color: '#475569', lineHeight: 20, marginBottom: 8 },
   introHint: { fontSize: 12, color: '#64748B', marginBottom: 16 },
@@ -332,23 +333,23 @@ const styles = StyleSheet.create({
   bannerWarnText: { flex: 1, color: '#92400E', fontSize: 13, lineHeight: 18 },
   amountRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
   amountText: { fontSize: 28, fontWeight: '800', color: '#0F172A' },
-  appPill: { backgroundColor: '#EEF2FF', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  appPillText: { color: '#4338CA', fontSize: 12, fontWeight: '600' },
+  appPill: { backgroundColor: Colors.light.primaryLight, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  appPillText: { color: Colors.light.primaryDark, fontSize: 12, fontWeight: '600' },
   row: { flexDirection: 'row', gap: 8, paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#F1F5F9' },
   rowLabel: { width: 108, fontSize: 13, color: '#64748B' },
   rowValue: { flex: 1, fontSize: 14, color: '#0F172A', fontWeight: '600' },
   rowMissing: { color: '#B45309', fontWeight: '400', fontStyle: 'italic' },
   sectionTitle: { fontSize: 15, fontWeight: '700', color: '#0F172A', marginBottom: 10 },
   selectedRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#EEF2FF', alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: '#4F46E5', fontWeight: '700' },
+  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.light.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { color: Colors.light.primary, fontWeight: '700' },
   selectedName: { fontSize: 15, fontWeight: '600', color: '#0F172A' },
   matchReason: { fontSize: 12, color: '#059669', marginTop: 2 },
-  changeLink: { color: '#4F46E5', fontWeight: '600' },
+  changeLink: { color: Colors.light.primary, fontWeight: '600' },
   helpText: { fontSize: 13, color: '#64748B' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
-  chip: { borderWidth: 1, borderColor: '#C7D2FE', backgroundColor: '#EEF2FF', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
-  chipText: { color: '#4338CA', fontSize: 13, fontWeight: '600' },
+  chip: { borderWidth: 1, borderColor: Colors.light.primaryBorder, backgroundColor: Colors.light.primaryLight, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  chipText: { color: Colors.light.primaryDark, fontSize: 13, fontWeight: '600' },
   searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 10, paddingHorizontal: 10, marginBottom: 6 },
   searchInput: { flex: 1, paddingVertical: 9, fontSize: 14, color: '#0F172A' },
   pickRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },

@@ -1,4 +1,5 @@
 import { StyleSheet, Text } from 'react-native';
+import { Colors } from '@/constants/theme';
 
 export function ThemedText({
   style,
@@ -47,7 +48,7 @@ const styles = StyleSheet.create({
   link: {
     lineHeight: 30,
     fontSize: 16,
-    color: '#0a7ea4',
+    color: Colors.light.primary,
   },
 });
 

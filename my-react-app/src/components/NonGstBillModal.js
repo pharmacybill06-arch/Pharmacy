@@ -139,7 +139,7 @@ export default function NonGstBillModal({ userId, distributor, bill = null, onCl
               <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 6 }}>Edit history</div>
               {history.map((h) => (
                 <div key={h.id} style={{ fontSize: 12, color: '#374151', padding: '4px 0' }}>
-                  <span style={{ color: '#9ca3af' }}>{formatDDMMYYYYOr(h.editedAt, '')} · </span>
+                  <span style={{ color: 'var(--text-muted)' }}>{formatDDMMYYYYOr(h.editedAt, '')} · </span>
                   {FIELD_LABEL[h.field] || h.field}: {historyValue(h.field, h.oldValue)} → {historyValue(h.field, h.newValue)}
                   {h.note && <div style={{ color: '#b45309' }}>{h.note}</div>}
                 </div>

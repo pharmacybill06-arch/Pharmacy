@@ -6,16 +6,15 @@ import { CalendarClock, CheckCircle2, Undo2, Trash2, AlertTriangle, Search, Shie
 import toast from 'react-hot-toast';
 import { formatDDMMYYYY } from '../utils/dateFormat';
 import { parseExpiryDate } from '../utils/expiry';
+import { EXPIRY_COLORS, getExpiryColors, NO_DATE_LABEL } from '../utils/expiryStatus';
 
 const STOCK_PAGE = 50;
 
 function daysLabel(days) {
-  if (days == null) return { text: '—', color: '#9ca3af' };
-  if (days < 0) return { text: `${Math.abs(days)}d expired`, color: '#b91c1c' };
-  if (days === 0) return { text: 'Expires today', color: '#b91c1c' };
-  if (days <= 30) return { text: `${days}d left`, color: '#b91c1c' };
-  if (days <= 90) return { text: `${days}d left`, color: '#b45309' };
-  return { text: `${days}d left`, color: '#047857' };
+  if (days == null) return NO_DATE_LABEL;
+  if (days < 0) return `${Math.abs(days)}d expired`;
+  if (days === 0) return 'Expires today';
+  return `${days}d left`;
 }
 
 /**
@@ -160,7 +159,7 @@ export default function ExpiryPage() {
           <div><div className="stat-card-label">Action Required</div><div className="stat-card-value">{windowData.items.length}</div></div>
         </div>
         <div className="stat-card">
-          <div className="stat-card-icon" style={{ background: '#fff7ed', color: '#c2410c' }}><CalendarClock size={20} /></div>
+          <div className="stat-card-icon" style={{ background: EXPIRY_COLORS.within30.bg, color: EXPIRY_COLORS.within30.text }}><CalendarClock size={20} /></div>
           <div><div className="stat-card-label">Expiring in 30 days</div><div className="stat-card-value">{windowData.items.filter((i) => i.daysUntilExpiry <= 30).length}</div></div>
         </div>
         <div className="stat-card">
@@ -206,7 +205,6 @@ export default function ExpiryPage() {
               </thead>
               <tbody>
                 {displayed.map((item) => {
-                  const d = daysLabel(item.daysUntilExpiry);
                   const qty = item.remainingQty;
                   const busy = busyId === item.id;
                   return (
@@ -218,7 +216,7 @@ export default function ExpiryPage() {
                       <td style={{ fontFamily: 'monospace', fontSize: 13 }}>{item.batchNumber || '—'}</td>
                       <td>
                         <div>{formatDDMMYYYY(item.expiryDateParsed) || item.expiryDate}</div>
-                        <div style={{ fontSize: 12, color: d.color, fontWeight: 600 }}>{d.text}</div>
+                        <div style={{ fontSize: 12, color: getExpiryColors(item.daysUntilExpiry).accent, fontWeight: 600 }}>{daysLabel(item.daysUntilExpiry)}</div>
                       </td>
                       <td style={{ textAlign: 'right' }}>
                         {qtyEdit?.id === item.id ? (
@@ -236,7 +234,7 @@ export default function ExpiryPage() {
                       </td>
                       <td style={{ whiteSpace: 'nowrap', textAlign: 'right' }}>
                         {/* Actions need a known quantity first, as on mobile */}
-                        {qty == null || qty <= 0 ? <span style={{ fontSize: 12, color: '#9ca3af' }}>Enter qty first</span> : (<>
+                        {qty == null || qty <= 0 ? <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Enter qty first</span> : (<>
                         <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => act(item, 'sold')} title="Sold / finished"><CheckCircle2 size={14} style={{ color: '#047857' }} /> Sold</button>
                         <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => openReturn(item)}
                           title="Return to distributor (Purchase Return)"><Undo2 size={14} style={{ color: '#1d4ed8' }} /> Return</button>
@@ -276,7 +274,6 @@ export default function ExpiryPage() {
                 <thead><tr><th>Medicine</th><th>Batch</th><th>Distributor</th><th style={{ textAlign: 'right' }}>Qty</th><th>Expiry</th><th>Status</th></tr></thead>
                 <tbody>
                   {filteredStock.slice(0, visible).map((i) => {
-                    const d = daysLabel(i.days);
                     return (
                       <tr key={i.id}>
                         <td style={{ fontWeight: 500 }}>{i.name}</td>
@@ -286,7 +283,7 @@ export default function ExpiryPage() {
                         </td>
                         <td style={{ textAlign: 'right' }}>{i.quantity}</td>
                         <td>{i.expiryParsed ? formatDDMMYYYY(i.expiryParsed) : i.expiryDate}</td>
-                        <td style={{ color: d.color, fontWeight: 600, fontSize: 13 }}>{d.text}</td>
+                        <td style={{ color: getExpiryColors(i.days).accent, fontWeight: 600, fontSize: 13 }}>{daysLabel(i.days)}</td>
                       </tr>
                     );
                   })}

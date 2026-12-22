@@ -20,27 +20,13 @@ import { ThemedText } from '@/components/themed-text';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { expiryApi } from '@/services/api';
+import { Colors } from '@/constants/theme';
+import { EXPIRY_COLORS, getExpiryColors, NO_DATE_LABEL } from '@/utils/expiryStatus';
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
-function urgencyColor(days) {
-  if (days == null) return '#64748B';
-  if (days < 0) return '#DC2626';
-  if (days <= 30) return '#DC2626';
-  if (days <= 60) return '#D97706';
-  return '#059669';
-}
-
-function urgencyBg(days) {
-  if (days == null) return '#F1F5F9';
-  if (days < 0) return '#FEF2F2';
-  if (days <= 30) return '#FEF2F2';
-  if (days <= 60) return '#FFFBEB';
-  return '#F0FDF4';
-}
-
 function daysLabel(days) {
-  if (days == null) return 'No date';
+  if (days == null) return NO_DATE_LABEL;
   if (days < 0) return `${Math.abs(days)}d expired`;
   if (days === 0) return 'Expires today';
   return `${days}d left`;
@@ -93,7 +79,7 @@ function QtyModal({ item, onConfirm, onClose }) {
             onChangeText={setVal}
             keyboardType="decimal-pad"
             placeholder="Enter quantity"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={Colors.light.placeholder}
             autoFocus
             selectTextOnFocus
           />
@@ -162,16 +148,15 @@ function ActionRow({ item, onAction, onReturn, loading }) {
 // ─── Single batch card ────────────────────────────────────────────────────────
 
 const BatchCard = React.memo(({ item, onQtyTap, onAction, onReturn, actionLoading }) => {
-  const color = urgencyColor(item.daysUntilExpiry);
-  const bg = urgencyBg(item.daysUntilExpiry);
+  const expiry = getExpiryColors(item.daysUntilExpiry);
   const hasQty = item.remainingQty != null;
 
   return (
-    <View style={[styles.card, { borderLeftColor: color }]}>
+    <View style={[styles.card, { borderLeftColor: expiry.accent }]}>
       {/* Top row */}
       <View style={styles.cardTop}>
-        <View style={[styles.urgencyBadge, { backgroundColor: bg }]}>
-          <ThemedText style={[styles.urgencyText, { color }]}>
+        <View style={[styles.urgencyBadge, { backgroundColor: expiry.bg }]}>
+          <ThemedText style={[styles.urgencyText, { color: expiry.text }]}>
             {daysLabel(item.daysUntilExpiry)}
           </ThemedText>
         </View>
@@ -190,11 +175,11 @@ const BatchCard = React.memo(({ item, onQtyTap, onAction, onReturn, actionLoadin
       <View style={styles.cardQtyRow}>
         <Pressable style={styles.qtyTapZone} onPress={() => onQtyTap(item)}>
           <View style={styles.qtyBubble}>
-            <Ionicons name="layers-outline" size={14} color="#4F46E5" />
+            <Ionicons name="layers-outline" size={14} color={Colors.light.primary} />
             <ThemedText style={styles.qtyBubbleText}>
               {hasQty ? `${item.remainingQty} remaining` : 'Tap to enter qty'}
             </ThemedText>
-            <Ionicons name="pencil" size={11} color="#818CF8" />
+            <Ionicons name="pencil" size={11} color={Colors.light.primary} />
           </View>
         </Pressable>
       </View>
@@ -311,7 +296,7 @@ export default function ExpiryActionPanel({ userId, onScanPress, initialShowAll 
           )}
         </View>
         <Pressable onPress={fetch} hitSlop={12}>
-          <Ionicons name="refresh" size={18} color="#4F46E5" />
+          <Ionicons name="refresh" size={18} color={Colors.light.primary} />
         </Pressable>
       </View>
 
@@ -319,8 +304,8 @@ export default function ExpiryActionPanel({ userId, onScanPress, initialShowAll 
       {summary && summary.totalItems > 0 && (
         <View style={styles.summaryRow}>
           {[
-            { label: '0-30 din', n: items.filter((i) => i.daysUntilExpiry <= 30).length, color: '#DC2626' },
-            { label: '31-60 din', n: items.filter((i) => i.daysUntilExpiry > 30 && i.daysUntilExpiry <= 60).length, color: '#D97706' },
+            { label: '0-30 din', n: items.filter((i) => i.daysUntilExpiry <= 30).length, color: EXPIRY_COLORS.within30.accent },
+            { label: '31-60 din', n: items.filter((i) => i.daysUntilExpiry > 30 && i.daysUntilExpiry <= 60).length, color: EXPIRY_COLORS.within90.accent },
             { label: 'Qty nahi daali', n: items.filter((i) => i.remainingQty == null).length, color: '#0F172A' },
           ].map((t, idx) => (
             <React.Fragment key={t.label}>
@@ -337,7 +322,7 @@ export default function ExpiryActionPanel({ userId, onScanPress, initialShowAll 
       {/* List */}
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator color="#4F46E5" />
+          <ActivityIndicator color={Colors.light.primary} />
           <ThemedText style={styles.loadingText}>Checking expiry window…</ThemedText>
         </View>
       ) : error ? (
@@ -390,7 +375,7 @@ export default function ExpiryActionPanel({ userId, onScanPress, initialShowAll 
               <Ionicons
                 name={showAll ? 'chevron-up' : 'chevron-down'}
                 size={14}
-                color="#4F46E5"
+                color={Colors.light.primary}
               />
               <ThemedText style={styles.showAllText}>
                 {showAll
@@ -440,7 +425,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.3,
   },
   headerBadge: {
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     borderRadius: 10,
     paddingHorizontal: 7,
     paddingVertical: 2,
@@ -448,7 +433,7 @@ const styles = StyleSheet.create({
   headerBadgeText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#4F46E5',
+    color: Colors.light.primary,
   },
 
   // Money summary
@@ -563,7 +548,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     alignSelf: 'flex-start',
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     borderRadius: 10,
     paddingHorizontal: 10,
     paddingVertical: 5,
@@ -571,7 +556,7 @@ const styles = StyleSheet.create({
   qtyBubbleText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#4F46E5',
+    color: Colors.light.primary,
   },
   valueText: {
     fontSize: 12,
@@ -608,7 +593,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   actionBtnTextReturn: { fontSize: 12, fontWeight: '700', color: '#1D4ED8' },
-  actionBtnTextDisabled: { fontSize: 12, fontWeight: '600', color: '#94A3B8' },
+  actionBtnTextDisabled: { fontSize: 12, fontWeight: '600', color: Colors.light.textMuted },
   actionBtnWriteoff: {
     backgroundColor: '#FFFBEB',
     borderColor: '#FDE68A',
@@ -623,13 +608,13 @@ const styles = StyleSheet.create({
     gap: 5,
     marginTop: 10,
     paddingVertical: 10,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     borderRadius: 12,
   },
   showAllText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#4F46E5',
+    color: Colors.light.primary,
   },
 
   // Empty state
@@ -657,7 +642,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     paddingHorizontal: 20,
     paddingVertical: 9,
-    backgroundColor: '#4F46E5',
+    backgroundColor: Colors.light.primary,
     borderRadius: 10,
   },
   scanCtaText: { fontSize: 13, fontWeight: '700', color: '#fff' },
@@ -673,7 +658,7 @@ const styles = StyleSheet.create({
   retryBtn: {
     paddingHorizontal: 20,
     paddingVertical: 8,
-    backgroundColor: '#4F46E5',
+    backgroundColor: Colors.light.primary,
     borderRadius: 10,
   },
   retryBtnText: { fontSize: 13, fontWeight: '700', color: '#fff' },
@@ -715,13 +700,13 @@ const styles = StyleSheet.create({
   qtyInput: {
     height: 52,
     borderWidth: 1.5,
-    borderColor: '#C7D2FE',
+    borderColor: Colors.light.primaryBorder,
     borderRadius: 12,
     paddingHorizontal: 16,
     fontSize: 22,
     fontWeight: '700',
     color: '#0F172A',
-    backgroundColor: '#F8FAFF',
+    backgroundColor: Colors.light.surface,
     marginBottom: 8,
   },
   modalHint: {
@@ -746,9 +731,9 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 13,
     borderRadius: 12,
-    backgroundColor: '#4F46E5',
+    backgroundColor: Colors.light.primary,
     alignItems: 'center',
   },
-  modalConfirmBtnDisabled: { backgroundColor: '#C7D2FE' },
+  modalConfirmBtnDisabled: { backgroundColor: Colors.light.primaryBorder },
   modalConfirmText: { fontSize: 15, fontWeight: '700', color: '#fff' },
 });

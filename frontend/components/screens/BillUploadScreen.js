@@ -5,6 +5,7 @@ import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
 import { Ionicons } from '@expo/vector-icons';
 import AppBar from '@/components/ui/AppBar';
+import { Colors } from '@/constants/theme';
 
 /**
  * BillUploadScreen
@@ -33,7 +34,7 @@ export default function BillUploadScreen({
           {/* Header Section */}
           <View style={styles.headerSection}>
             <View style={styles.headerIconContainer}>
-              <Ionicons name="document-text" size={48} color="#4F46E5" />
+              <Ionicons name="document-text" size={48} color={Colors.light.primary} />
             </View>
             <ThemedText style={styles.headerTitle}>
               Upload Distributor Bill
@@ -56,7 +57,7 @@ export default function BillUploadScreen({
           >
             <View style={styles.uploadCardContent}>
               <View style={styles.uploadIconContainer}>
-                <Ionicons name="cloud-upload-outline" size={48} color="#4F46E5" />
+                <Ionicons name="cloud-upload-outline" size={48} color={Colors.light.primary} />
               </View>
               <ThemedText style={styles.uploadTitle}>
                 Bill Photos
@@ -104,12 +105,12 @@ export default function BillUploadScreen({
               ]}
               onPress={onPickImage}
             >
-              <Ionicons name="image" size={24} color="#4F46E5" />
+              <Ionicons name="image" size={24} color={Colors.light.primary} />
               <View style={styles.buttonTextContainer}>
                 <ThemedText style={styles.galleryButtonTitle}>Choose from Gallery</ThemedText>
                 <ThemedText style={styles.galleryButtonSubtitle}>Select multiple photos</ThemedText>
               </View>
-              <Ionicons name="chevron-forward" size={20} color="#4F46E5" />
+              <Ionicons name="chevron-forward" size={20} color={Colors.light.primary} />
             </Pressable>
 
             <View style={styles.dividerContainer}>
@@ -205,12 +206,12 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 22,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#C7D2FE',
+    borderColor: Colors.light.primaryBorder,
   },
   headerTitle: {
     fontSize: 24,
@@ -235,7 +236,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 2,
     borderStyle: 'dashed',
-    borderColor: '#C7D2FE',
+    borderColor: Colors.light.primaryBorder,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 40,
@@ -253,8 +254,8 @@ const styles = StyleSheet.create({
     }),
   },
   uploadCardPressed: {
-    backgroundColor: '#EEF2FF',
-    borderColor: '#818CF8',
+    backgroundColor: Colors.light.primaryLight,
+    borderColor: Colors.light.primary,
     transform: [{ scale: 0.98 }],
   },
   uploadCardContent: {
@@ -303,7 +304,7 @@ const styles = StyleSheet.create({
   cameraButton: {
     width: '100%',
     height: 66,
-    backgroundColor: '#4F46E5',
+    backgroundColor: Colors.light.primary,
     borderRadius: 18,
     flexDirection: 'row',
     alignItems: 'center',
@@ -311,7 +312,7 @@ const styles = StyleSheet.create({
     gap: 16,
     ...Platform.select({
       ios: {
-        shadowColor: '#4F46E5',
+        shadowColor: Colors.light.primary,
         shadowOffset: { width: 0, height: 6 },
         shadowOpacity: 0.3,
         shadowRadius: 14,
@@ -322,7 +323,7 @@ const styles = StyleSheet.create({
     }),
   },
   cameraButtonPressed: {
-    opacity: 0.9,
+    backgroundColor: Colors.light.primaryDark,
     transform: [{ scale: 0.98 }],
   },
   buttonTextContainer: {
@@ -356,7 +357,7 @@ const styles = StyleSheet.create({
   dividerText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
   },
 
   // Gallery Button
@@ -366,25 +367,25 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 18,
     borderWidth: 1.5,
-    borderColor: '#C7D2FE',
+    borderColor: Colors.light.primaryBorder,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 20,
     gap: 16,
   },
   galleryButtonPressed: {
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     transform: [{ scale: 0.98 }],
   },
   galleryButtonTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#4F46E5',
+    color: Colors.light.primary,
   },
   galleryButtonSubtitle: {
     fontSize: 12,
     fontWeight: '500',
-    color: '#A5B4FC',
+    color: Colors.light.textMuted,
     marginTop: 2,
   },
 

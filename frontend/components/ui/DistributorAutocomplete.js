@@ -12,6 +12,7 @@ import {
 import { ThemedText } from '@/components/themed-text';
 import { Ionicons } from '@expo/vector-icons';
 import { distributorApi } from '@/services/api';
+import { Colors } from '@/constants/theme';
 
 /**
  * Debounce hook
@@ -74,7 +75,7 @@ SuggestionItem.displayName = 'SuggestionItem';
 const AddNewItem = React.memo(({ query, onPress }) => (
   <Pressable style={styles.addNewItem} onPress={onPress}>
     <View style={styles.addNewIcon}>
-      <Ionicons name="add" size={20} color="#4F46E5" />
+      <Ionicons name="add" size={20} color={Colors.light.primary} />
     </View>
     <ThemedText style={styles.addNewText}>
       Add "{query}" as new distributor
@@ -192,13 +193,13 @@ export default function DistributorAutocomplete({
           onFocus={handleFocus}
           onBlur={handleBlur}
           placeholder={placeholder}
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={Colors.light.placeholder}
           editable={!disabled}
         />
         {isSearching && (
           <ActivityIndicator 
             size="small" 
-            color="#4F46E5" 
+            color={Colors.light.primary} 
             style={styles.spinner}
           />
         )}
@@ -279,7 +280,7 @@ const styles = StyleSheet.create({
   },
   inputDisabled: {
     backgroundColor: '#F1F5F9',
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
   },
   spinner: {
     marginRight: 12,
@@ -318,13 +319,13 @@ const styles = StyleSheet.create({
     borderBottomColor: '#F1F5F9',
   },
   suggestionItemSelected: {
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
   },
   avatarContainer: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -332,7 +333,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#4F46E5',
+    color: Colors.light.primary,
   },
   suggestionContent: {
     flex: 1,
@@ -349,7 +350,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   billCountBadge: {
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
@@ -357,7 +358,7 @@ const styles = StyleSheet.create({
   billCountText: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#4F46E5',
+    color: Colors.light.primary,
   },
   addNewItem: {
     flexDirection: 'row',
@@ -372,7 +373,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -380,13 +381,13 @@ const styles = StyleSheet.create({
   addNewText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#4F46E5',
+    color: Colors.light.primary,
     flex: 1,
   },
   emptyText: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
     textAlign: 'center',
     paddingVertical: 16,
   },

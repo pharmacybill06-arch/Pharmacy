@@ -30,6 +30,7 @@ import {
 } from '@/utils/dosageForms';
 import { callPatient, messagePatientOnWhatsApp, buildRefillReminderMessage } from '@/utils/contactActions';
 import { formatDDMMYYYYOr } from '@/utils/dateFormat';
+import { Colors } from '@/constants/theme';
 
 function formatDate(date) {
   return formatDDMMYYYYOr(date, '-');
@@ -165,7 +166,7 @@ const ConfirmPickupModal = ({ visible, medicines, syncItems, onClose, onConfirm,
                     onChangeText={(v) => setQuantities((prev) => ({ ...prev, [m.id]: v }))}
                     keyboardType="decimal-pad"
                     placeholder="Quantity dispensed today"
-                    placeholderTextColor="#94A3B8"
+                    placeholderTextColor={Colors.light.placeholder}
                   />
                 </View>
               );
@@ -216,7 +217,7 @@ export default function PatientDetailScreen({
         <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
           <AppBar title="Patient" onBack={onBack} />
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#4F46E5" />
+            <ActivityIndicator size="large" color={Colors.light.primary} />
           </View>
         </SafeAreaView>
       </ThemedView>
@@ -280,8 +281,8 @@ export default function PatientDetailScreen({
             <SecondaryButton
               title="Call"
               icon="call-outline"
-              borderColor="#4F46E5"
-              textColor="#4F46E5"
+              borderColor={Colors.light.primary}
+              textColor={Colors.light.primary}
               onPress={() => callPatient(patient.phone)}
               style={styles.actionButton}
             />
@@ -310,7 +311,7 @@ export default function PatientDetailScreen({
           {sync.items.length > 0 && (
             <Card style={styles.syncCard}>
               <View style={styles.syncHeader}>
-                <Ionicons name="sync-circle" size={20} color="#4F46E5" />
+                <Ionicons name="sync-circle" size={20} color={Colors.light.primary} />
                 <ThemedText style={styles.sectionTitle}>Medication Sync Recommendation</ThemedText>
               </View>
               <ThemedText style={styles.syncTargetText}>
@@ -383,13 +384,13 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 20,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1.5,
-    borderColor: '#C7D2FE',
+    borderColor: Colors.light.primaryBorder,
   },
-  avatarTextLarge: { fontSize: 28, fontWeight: '700', color: '#4F46E5' },
+  avatarTextLarge: { fontSize: 28, fontWeight: '700', color: Colors.light.primary },
   profileInfo: { marginLeft: 16, flex: 1 },
   profileName: { fontSize: 20, fontWeight: '700', color: '#0F172A' },
   profilePhone: { fontSize: 14, color: '#64748B', marginTop: 4 },
@@ -408,18 +409,18 @@ const styles = StyleSheet.create({
   syncCard: {
     padding: 16,
     marginBottom: 16,
-    backgroundColor: '#EEF2FF',
-    borderColor: '#C7D2FE',
+    backgroundColor: Colors.light.primaryLight,
+    borderColor: Colors.light.primaryBorder,
   },
   syncHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
-  syncTargetText: { fontSize: 13, fontWeight: '700', color: '#4F46E5', marginBottom: 10 },
+  syncTargetText: { fontSize: 13, fontWeight: '700', color: Colors.light.primary, marginBottom: 10 },
   syncItemRow: {
     paddingVertical: 8,
     borderTopWidth: 1,
-    borderTopColor: '#C7D2FE',
+    borderTopColor: Colors.light.primaryBorder,
   },
   syncItemName: { fontSize: 14, fontWeight: '700', color: '#0F172A' },
-  syncItemDetail: { fontSize: 12, color: '#4F46E5', marginTop: 2 },
+  syncItemDetail: { fontSize: 12, color: Colors.light.primary, marginTop: 2 },
   sectionTitle: {
     fontSize: 13,
     fontWeight: '700',
@@ -479,7 +480,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   modalMedicineName: { fontSize: 14, fontWeight: '700', color: '#0F172A' },
-  modalSyncHint: { fontSize: 11, color: '#4F46E5', marginTop: 4, marginBottom: 8, lineHeight: 16 },
+  modalSyncHint: { fontSize: 11, color: Colors.light.primary, marginTop: 4, marginBottom: 8, lineHeight: 16 },
   modalInput: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,

@@ -4,6 +4,7 @@ import { ThemedText } from '@/components/themed-text';
 import BottomInsetSpacer from '@/components/ui/BottomInsetSpacer';
 import { Ionicons } from '@expo/vector-icons';
 import { capitalize } from '@/constants/units';
+import { Colors } from '@/constants/theme';
 
 /**
  * UnitPickerField — label + tappable pill showing the current value, opens a bottom
@@ -16,11 +17,11 @@ export default function UnitPickerField({ label, value, options, onChange, place
   return (
     <View style={styles.container}>
       <ThemedText style={styles.label}>{label}</ThemedText>
-      <Pressable style={styles.field} onPress={() => setVisible(true)} android_ripple={{ color: '#E0E7FF' }}>
+      <Pressable style={styles.field} onPress={() => setVisible(true)} android_ripple={{ color: Colors.light.primaryLight }}>
         <ThemedText style={[styles.fieldText, !value && styles.fieldTextPlaceholder]}>
           {value ? capitalize(value) : placeholder}
         </ThemedText>
-        <Ionicons name="chevron-down" size={16} color="#94A3B8" />
+        <Ionicons name="chevron-down" size={16} color={Colors.light.iconMuted} />
       </Pressable>
 
       <Modal visible={visible} transparent animationType="fade" onRequestClose={() => setVisible(false)}>
@@ -42,7 +43,7 @@ export default function UnitPickerField({ label, value, options, onChange, place
                     <ThemedText style={[styles.optionText, selected && styles.optionTextSelected]}>
                       {capitalize(opt)}
                     </ThemedText>
-                    {selected && <Ionicons name="checkmark" size={18} color="#4F46E5" />}
+                    {selected && <Ionicons name="checkmark" size={18} color={Colors.light.primary} />}
                   </Pressable>
                 );
               })}
@@ -67,7 +68,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5, borderColor: '#E2E8F0',
   },
   fieldText: { fontSize: 14, fontWeight: '700', color: '#0F172A' },
-  fieldTextPlaceholder: { color: '#94A3B8', fontWeight: '500' },
+  fieldTextPlaceholder: { color: Colors.light.placeholder, fontWeight: '500' },
 
   overlay: { flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.5)', justifyContent: 'flex-end' },
   sheet: {
@@ -79,7 +80,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingVertical: 13, paddingHorizontal: 8, borderRadius: 10,
   },
-  optionRowSelected: { backgroundColor: '#EEF2FF' },
+  optionRowSelected: { backgroundColor: Colors.light.primaryLight },
   optionText: { fontSize: 14, fontWeight: '600', color: '#334155' },
-  optionTextSelected: { color: '#4F46E5', fontWeight: '700' },
+  optionTextSelected: { color: Colors.light.primary, fontWeight: '700' },
 });

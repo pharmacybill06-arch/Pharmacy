@@ -16,6 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import AppBar from '@/components/ui/AppBar';
 import Card from '@/components/ui/Card';
 import PrimaryButton from '@/components/ui/PrimaryButton';
+import { Colors } from '@/constants/theme';
 
 /**
  * Form Input Component
@@ -51,7 +52,7 @@ const FormField = ({
       value={value}
       onChangeText={onChangeText}
       placeholder={placeholder}
-      placeholderTextColor="#94A3B8"
+      placeholderTextColor={Colors.light.placeholder}
       keyboardType={keyboardType}
       autoFocus={autoFocus}
       autoCapitalize={autoCapitalize}
@@ -383,12 +384,12 @@ const styles = StyleSheet.create({
   infoCard: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     borderRadius: 14,
     padding: 14,
     gap: 10,
     borderWidth: 1,
-    borderColor: '#C7D2FE',
+    borderColor: Colors.light.primaryBorder,
   },
   infoText: {
     flex: 1,

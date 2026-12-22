@@ -12,7 +12,7 @@ import { formatDDMMYYYY, formatDDMMYYYYOr } from '../utils/dateFormat';
  */
 const EXPORT_TYPES = [
   { key: 'purchases', title: 'Purchase Entries', subtitle: 'For import into Marg, Logic, Tally',
-    detail: 'One row per bill line, plus a GST summary sheet for your accountant.', Icon: Receipt, color: '#4f46e5', bg: '#eef2ff',
+    detail: 'One row per bill line, plus a GST summary sheet for your accountant.', Icon: Receipt, color: 'var(--primary)', bg: 'var(--primary-light)',
     hasDateRange: true, hasDistributor: true },
   { key: 'expiry', title: 'Expiry Report', subtitle: 'The return list for your distributor',
     detail: 'Product, batch, expiry and quantity — optionally one sheet per distributor.', Icon: AlertCircle, color: '#d97706', bg: '#fef3c7',
@@ -180,7 +180,7 @@ export default function ExportsPage() {
                   {history.map((h) => (
                     <tr key={h.id}>
                       <td>{formatDDMMYYYYOr(h.createdAt, '—')}</td>
-                      <td>{EXPORT_TYPES.find((t) => t.key === h.exportType)?.title || h.exportType}<span style={{ color: "#9ca3af", fontSize: 12 }}> · {(h.format || "").toUpperCase()}</span></td>
+                      <td>{EXPORT_TYPES.find((t) => t.key === h.exportType)?.title || h.exportType}<span style={{ color: "var(--text-muted)", fontSize: 12 }}> · {(h.format || "").toUpperCase()}</span></td>
                       <td style={{ fontSize: 13 }}>{h.fileName || '—'}</td>
                       <td style={{ textAlign: 'right' }}>{h.rowCount ?? '—'}</td>
                     </tr>
@@ -241,7 +241,7 @@ export default function ExportsPage() {
               <div style={{ maxHeight: 220, overflowY: 'auto', border: '1px solid #e5e7eb', borderRadius: 8 }}>
                 {shownDistributors.map((d) => (
                   <label key={d.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderBottom: '1px solid #f1f5f9', cursor: 'pointer',
-                    background: distributorIds.includes(d.id) ? '#eef2ff' : undefined }}>
+                    background: distributorIds.includes(d.id) ? 'var(--primary-light)' : undefined }}>
                     <input type={config.requiresDistributor ? 'radio' : 'checkbox'} name="export-distributor" checked={distributorIds.includes(d.id)} onChange={() => toggleDistributor(d.id)} />
                     {d.name}
                   </label>

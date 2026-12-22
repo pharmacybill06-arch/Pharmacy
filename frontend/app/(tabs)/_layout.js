@@ -3,6 +3,7 @@ import { Tabs, useRouter, useSegments } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import { useEffect } from 'react';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { Colors } from '@/constants/theme';
 
 function TabLayout() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -26,7 +27,7 @@ function TabLayout() {
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#4F46E5" />
+        <ActivityIndicator size="large" color={Colors.light.primary} />
       </View>
     );
   }
@@ -34,7 +35,7 @@ function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: '#4F46E5',
+        tabBarActiveTintColor: Colors.light.primary,
         headerShown: false,
         lazy: true,
         tabBarStyle: { display: 'none' }, // Hide the tab bar

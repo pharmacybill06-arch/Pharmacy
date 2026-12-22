@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Pressable,
   View,
   Text,
   TouchableOpacity,
@@ -18,6 +19,7 @@ import { authApi } from '../../services/api';
 import Toast from '../ui/Toast';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
+import { Colors } from '@/constants/theme';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -122,7 +124,7 @@ export default function ProfileScreen() {
           {/* Name Field */}
           <View style={styles.fieldContainer}>
             <View style={styles.fieldIcon}>
-              <Ionicons name="person-outline" size={20} color="#4F46E5" />
+              <Ionicons name="person-outline" size={20} color={Colors.light.primary} />
             </View>
             <View style={styles.fieldContent}>
               <Text style={styles.fieldLabel}>Name</Text>
@@ -132,7 +134,7 @@ export default function ProfileScreen() {
                   value={name}
                   onChangeText={setName}
                   placeholder="Enter your name"
-                  placeholderTextColor="#999"
+                  placeholderTextColor={Colors.light.placeholder}
                 />
               ) : (
                 <Text style={styles.fieldValue}>{user?.name || 'Not set'}</Text>
@@ -143,7 +145,7 @@ export default function ProfileScreen() {
           {/* Phone Field */}
           <View style={styles.fieldContainer}>
             <View style={styles.fieldIcon}>
-              <Ionicons name="call-outline" size={20} color="#4F46E5" />
+              <Ionicons name="call-outline" size={20} color={Colors.light.primary} />
             </View>
             <View style={styles.fieldContent}>
               <Text style={styles.fieldLabel}>Mobile Number</Text>
@@ -155,7 +157,7 @@ export default function ProfileScreen() {
           {/* Email Field */}
           <View style={[styles.fieldContainer, styles.lastField]}>
             <View style={styles.fieldIcon}>
-              <Ionicons name="mail-outline" size={20} color="#4F46E5" />
+              <Ionicons name="mail-outline" size={20} color={Colors.light.primary} />
             </View>
             <View style={styles.fieldContent}>
               <Text style={styles.fieldLabel}>Email (Optional)</Text>
@@ -165,7 +167,7 @@ export default function ProfileScreen() {
                   value={email}
                   onChangeText={setEmail}
                   placeholder="Enter your email"
-                  placeholderTextColor="#999"
+                  placeholderTextColor={Colors.light.placeholder}
                   keyboardType="email-address"
                   autoCapitalize="none"
                 />
@@ -177,8 +179,8 @@ export default function ProfileScreen() {
 
           {/* Save Button */}
           {isEditing && (
-            <TouchableOpacity
-              style={[styles.saveButton, isSaving && styles.saveButtonDisabled]}
+            <Pressable
+              style={({ pressed }) => [styles.saveButton, pressed && styles.saveButtonPressed, isSaving && styles.saveButtonDisabled]}
               onPress={handleSave}
               disabled={isSaving}
             >
@@ -190,7 +192,7 @@ export default function ProfileScreen() {
                   <Text style={styles.saveButtonText}>Save Changes</Text>
                 </>
               )}
-            </TouchableOpacity>
+            </Pressable>
           )}
         </View>
 
@@ -266,7 +268,7 @@ const styles = StyleSheet.create({
     paddingBottom: 44,
     borderBottomLeftRadius: 32,
     borderBottomRightRadius: 32,
-    backgroundColor: '#4F46E5',
+    backgroundColor: Colors.light.primary,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -367,12 +369,12 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 13,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.light.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 14,
     borderWidth: 1,
-    borderColor: '#C7D2FE',
+    borderColor: Colors.light.primaryBorder,
   },
   fieldContent: {
     flex: 1,
@@ -380,7 +382,7 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     fontSize: 11,
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
     marginBottom: 4,
     fontWeight: '600',
     textTransform: 'uppercase',
@@ -398,11 +400,11 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 0,
     borderBottomWidth: 2,
-    borderBottomColor: '#4F46E5',
+    borderBottomColor: Colors.light.primary,
   },
   fieldHint: {
     fontSize: 11,
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
     marginTop: 3,
     fontStyle: 'italic',
   },
@@ -410,19 +412,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#4F46E5',
+    backgroundColor: Colors.light.primary,
     borderRadius: 14,
     paddingVertical: 15,
     marginTop: 18,
     gap: 8,
-    shadowColor: '#4F46E5',
+    shadowColor: Colors.light.primary,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 14,
     elevation: 6,
   },
+  saveButtonPressed: {
+    backgroundColor: Colors.light.primaryDark,
+  },
   saveButtonDisabled: {
-    backgroundColor: '#A5B4FC',
+    backgroundColor: Colors.light.primaryDisabled,
     shadowOpacity: 0,
     elevation: 0,
   },
@@ -449,12 +454,12 @@ const styles = StyleSheet.create({
   statNumber: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#4F46E5',
+    color: Colors.light.primary,
     marginBottom: 6,
   },
   statLabel: {
     fontSize: 12,
-    color: '#94A3B8',
+    color: Colors.light.textMuted,
     fontWeight: '500',
   },
   logoutButton: {

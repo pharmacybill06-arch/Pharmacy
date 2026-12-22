@@ -60,8 +60,8 @@ export default function ProfilePage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20 }}>
             <div style={{
               width: 64, height: 64, borderRadius: '50%',
-              background: '#dbeafe', display: 'flex', alignItems: 'center',
-              justifyContent: 'center', color: '#2563eb',
+              background: 'var(--primary-light)', display: 'flex', alignItems: 'center',
+              justifyContent: 'center', color: 'var(--primary)',
             }}>
               <User size={28} />
             </div>

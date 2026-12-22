@@ -86,7 +86,7 @@ export default function PaymentsPage() {
             <div><div className="stat-card-label">Total Paid</div><div className="stat-card-value">{formatINRShort(stats.totalPaid)}</div></div>
           </div>
           <div className="stat-card">
-            <div className="stat-card-icon" style={{ background: '#eef2ff', color: '#4f46e5' }}><Hash size={20} /></div>
+            <div className="stat-card-icon" style={{ background: 'var(--primary-light)', color: 'var(--primary)' }}><Hash size={20} /></div>
             <div><div className="stat-card-label">Payments</div><div className="stat-card-value">{stats.totalPayments}</div></div>
           </div>
           {stats.topDistributors?.[0] && (

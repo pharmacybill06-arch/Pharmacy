@@ -8,6 +8,7 @@ import {
     View
 } from 'react-native';
 import ItemRowEditor from '../ItemRowEditor';
+import { Colors } from '@/constants/theme';
 
 export default function ItemListSection({
   items,
@@ -224,24 +225,24 @@ const styles = StyleSheet.create({
   },
   totalCell: {
     fontWeight: '600',
-    color: '#007AFF',
+    color: Colors.light.primary,
   },
   expandIcon: {
     marginLeft: 8,
     fontSize: 12,
-    color: '#999',
+    color: Colors.light.textMuted,
   },
   addButton: {
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#007AFF',
+    borderColor: Colors.light.primary,
     alignItems: 'center',
     marginTop: 8,
   },
   addButtonText: {
-    color: '#007AFF',
+    color: Colors.light.primary,
     fontWeight: '600',
     fontSize: 14,
   },
