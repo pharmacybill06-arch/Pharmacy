@@ -12,6 +12,7 @@ import BillDetailsScreen from '@/components/screens/BillDetailsScreen';
 import BillFormRedesigned from '@/components/bill-form/BillFormRedesigned';
 import Toast from '@/components/ui/Toast';
 import ScreenTransition, { useTransitionDirection } from '@/components/ui/ScreenTransition';
+import { useHardwareBack } from '@/components/navigation/tabBar';
 
 /**
  * Distributors Screen Content
@@ -369,6 +370,8 @@ function DistributorsScreenContent() {
   // Render based on current view
   // How deep the current in-place view is: list 0, detail 1, edit 2+.
   const transition = useTransitionDirection(editingBill ? 3 : viewingBill ? 2 : currentView === 'form' ? 2 : currentView === 'detail' ? 1 : 0);
+  // Phone back does what the back arrow on screen does, instead of leaving the whole route
+  useHardwareBack(editingBill ? handleCancelBillEdit : viewingBill ? () => setViewingBill(null) : currentView !== 'list' ? handleBack : null);
 
   if (editingBill) {
     return (

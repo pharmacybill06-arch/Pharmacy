@@ -7,6 +7,7 @@ import PatientFormScreen from '@/components/screens/PatientFormScreen';
 import PatientDetailScreen from '@/components/screens/PatientDetailScreen';
 import Toast from '@/components/ui/Toast';
 import ScreenTransition, { useTransitionDirection } from '@/components/ui/ScreenTransition';
+import { useHardwareBack } from '@/components/navigation/tabBar';
 
 /**
  * Patients (Refill Reminders) Screen Content
@@ -166,6 +167,8 @@ function PatientsScreenContent() {
 
   // How deep the current in-place view is: list 0, detail 1, edit 2+.
   const transition = useTransitionDirection(currentView === 'form' ? 2 : currentView === 'detail' ? 1 : 0);
+  // Phone back does what the back arrow on screen does, instead of leaving the whole route
+  useHardwareBack(currentView !== 'list' ? handleBack : null);
 
   if (currentView === 'form') {
     return (

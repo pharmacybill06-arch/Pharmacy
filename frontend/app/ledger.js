@@ -20,6 +20,7 @@ import Toast from '@/components/ui/Toast';
 import { ddmmyyyyToIso, isoToDdmmyyyy } from '@/utils/dateFormat';
 import ScreenTransition, { useTransitionDirection } from '@/components/ui/ScreenTransition';
 import { Colors, FontSize, Radius } from '@/constants/theme';
+import { useHardwareBack } from '@/components/navigation/tabBar';
 
 
 
@@ -507,6 +508,8 @@ function LedgerScreenContent() {
 
   // How deep the current in-place view is: list 0, detail 1, edit 2+.
   const transition = useTransitionDirection((view === 'edit-payment' && editingPayment) || view === 'record' || view === 'non-gst' ? 2 : view === 'detail' || view === 'scan' ? 1 : 0);
+  // Phone back does what the back arrow on screen does, instead of leaving the whole route
+  useHardwareBack(['detail', 'scan', 'record', 'edit-payment'].includes(view) ? handleBack : null);
 
   if (view === 'edit-payment' && editingPayment) {
     return (

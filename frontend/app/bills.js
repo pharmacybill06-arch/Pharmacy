@@ -10,6 +10,7 @@ import BillFormRedesigned from '@/components/bill-form/BillFormRedesigned';
 import Toast from '@/components/ui/Toast';
 import OnAccountPromptDialog from '@/components/ui/OnAccountPromptDialog';
 import ScreenTransition, { useTransitionDirection } from '@/components/ui/ScreenTransition';
+import { useHardwareBack } from '@/components/navigation/tabBar';
 
 /**
  * All purchase bills, searchable by invoice number.
@@ -101,6 +102,8 @@ export default function BillsRoute() {
 
   // How deep the current in-place view is: list 0, detail 1, edit 2+.
   const transition = useTransitionDirection(editingBill ? 2 : viewingBill ? 1 : 0);
+  // Phone back does what the back arrow on screen does, instead of leaving the whole route
+  useHardwareBack(editingBill ? () => setEditingBill(null) : viewingBill ? () => setViewingBill(null) : null);
 
   if (editingBill) {
     return (
