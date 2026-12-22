@@ -17,6 +17,10 @@ export function setAuthToken(token) {
   authToken = token || null;
 }
 
+export function getAuthToken() {
+  return authToken;
+}
+
 export function setUnauthorizedHandler(fn) {
   unauthorizedHandler = fn;
 }
@@ -25,15 +29,20 @@ function authHeaders() {
   return authToken ? { Authorization: `Bearer ${authToken}` } : {};
 }
 
-function handleUnauthorized(endpoint, status) {
-  if (status === 401 && unauthorizedHandler && !/^\/auth\/(send|verify|resend)-otp/.test(endpoint)) {
+/**
+ * `sentToken` is the token that request carried. A 401 for a request sent without a token,
+ * or with one that has been replaced since, says nothing about the current login.
+ */
+function handleUnauthorized(endpoint, status, sentToken) {
+  if (status === 401 && sentToken && sentToken === authToken && unauthorizedHandler && !/^\/auth\/(send|verify|resend)-otp/.test(endpoint)) {
     try { unauthorizedHandler(); } catch (e) { /* ignore */ }
   }
 }
 
 async function authedFetch(url, options = {}) {
+  const sentToken = authToken;
   const response = await fetch(url, { ...options, headers: { ...(options.headers || {}), ...authHeaders() } });
-  handleUnauthorized(url.replace(API_BASE_URL, ''), response.status);
+  handleUnauthorized(url.replace(API_BASE_URL, ''), response.status, sentToken);
   return response;
 }
 
@@ -49,6 +58,7 @@ export function getFileUrl(relativePath) {
 async function apiFetch(endpoint, options = {}) {
   const url = `${API_BASE_URL}${endpoint}`;
 
+  const sentToken = authToken;
   try {
     const response = await fetch(url, {
       ...options,
@@ -58,7 +68,7 @@ async function apiFetch(endpoint, options = {}) {
         ...authHeaders(),
       },
     });
-    handleUnauthorized(endpoint, response.status);
+    handleUnauthorized(endpoint, response.status, sentToken);
 
     const data = await response.json();
 
@@ -83,13 +93,14 @@ async function apiFetch(endpoint, options = {}) {
 async function apiUpload(endpoint, formData) {
   const url = `${API_BASE_URL}${endpoint}`;
 
+  const sentToken = authToken;
   try {
     const response = await fetch(url, {
       method: 'POST',
       body: formData,
       headers: authHeaders(),
     });
-    handleUnauthorized(endpoint, response.status);
+    handleUnauthorized(endpoint, response.status, sentToken);
 
     const data = await response.json();
 

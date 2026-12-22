@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { APP_NAME } from '../constants/brand';
 import { useAuth } from '../contexts/AuthContext';
 import {
   LayoutDashboard, ScanLine, FileText, Package, Truck,
@@ -47,7 +48,7 @@ export default function Layout() {
 
       <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
         <div className="sidebar-header">
-          <h1><Pill size={22} /> Setu</h1>
+          <h1><Pill size={22} /> {APP_NAME}</h1>
           <p>{user?.shopName || 'Pharmacy Management'}</p>
         </div>
 

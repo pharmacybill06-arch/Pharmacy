@@ -13,9 +13,9 @@ try {
   console.error(`[Auth] ${err.message}. Set JWT_SECRET in the Render dashboard.`);
   process.exit(1);
 }
-const { authMode } = require("./middleware/auth");
+const { authMode, TOKEN_TTL } = require("./middleware/auth");
 const { providerName } = require('./services/smsService');
-console.log(`[Auth] mode=${authMode()} sms=${providerName()} cors=${process.env.CORS_ORIGINS || '(dev defaults)'}`);
+console.log(`[Auth] mode=${authMode()} tokenTtl=${TOKEN_TTL} sms=${providerName()} cors=${process.env.CORS_ORIGINS || '(dev defaults)'}`);
 if (authMode() === 'transition') {
   console.warn('[Auth] AUTH_MODE=transition: requests WITHOUT a token are still allowed. Switch back to enforce once old app builds are gone.');
 }

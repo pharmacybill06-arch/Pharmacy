@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { authApi, setAuthToken } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
+import { APP_NAME } from '../constants/brand';
 import { Pill, ArrowRight, Loader } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -113,7 +114,7 @@ export default function LoginPage() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <h1><Pill size={28} style={{ marginRight: 8 }} /> Setu</h1>
+        <h1><Pill size={28} style={{ marginRight: 8 }} /> {APP_NAME}</h1>
         <p className="subtitle">Pharmacy Management System</p>
 
         {step === 'phone' && (

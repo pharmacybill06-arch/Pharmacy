@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const prisma = require('../models/prisma');
-const { signToken, clearUserCache, ARCHIVED_MESSAGE } = require('../middleware/auth');
+const { signToken, renewToken, clearUserCache, ARCHIVED_MESSAGE } = require('../middleware/auth');
 const { sendOtpSms, exposeDevOtp } = require('../services/smsService');
 const { hit } = require('../middleware/rateLimit');
 
@@ -357,7 +357,8 @@ exports.updateProfile = async (req, res) => {
 };
 
 /**
- * Get user profile
+ * Get user profile. Also returns `token` when the caller's token is due for renewal
+ * (see renewToken); the app must save it, older builds simply ignore it.
  */
 exports.getProfile = async (req, res) => {
   try {
@@ -376,8 +377,12 @@ exports.getProfile = async (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
+    // The app calls this on every start: an old session gets a fresh token here.
+    const token = renewToken(req.tokenPayload, user);
+    res.set('Cache-Control', 'no-store');
     res.json({
       success: true,
+      ...(token ? { token } : {}),
       user: {
         id: user.id,
         phone: user.phone,

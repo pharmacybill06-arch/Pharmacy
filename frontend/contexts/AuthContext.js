@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import * as FileSystem from 'expo-file-system/legacy';
-import { authApi, userApi, setAuthToken, setUnauthorizedHandler } from '../services/api';
+import { authApi, userApi, setAuthToken, getAuthToken, setUnauthorizedHandler } from '../services/api';
+import { createFileStorage, createTokenStore } from '../lib/authStorage';
 import { registerForPushNotificationsAsync } from '../utils/pushNotifications';
 import { queryClient } from '../lib/queryClient';
 
@@ -18,50 +19,10 @@ async function registerPushTokenForUser(userId) {
 const AUTH_STORAGE_KEY = 'pharmacy_bill_auth';
 const AUTH_FILE_PATH = `${FileSystem.documentDirectory}auth_data.json`;
 
-// File-system based persistent storage (no native module rebuild needed)
-const Storage = {
-  getItem: async (key) => {
-    try {
-      const info = await FileSystem.getInfoAsync(AUTH_FILE_PATH);
-      if (!info.exists) return null;
-      const content = await FileSystem.readAsStringAsync(AUTH_FILE_PATH);
-      const data = JSON.parse(content);
-      return data[key] || null;
-    } catch (e) {
-      console.warn('[Storage] getItem error:', e.message);
-      return null;
-    }
-  },
-  setItem: async (key, value) => {
-    try {
-      let data = {};
-      const info = await FileSystem.getInfoAsync(AUTH_FILE_PATH);
-      if (info.exists) {
-        const content = await FileSystem.readAsStringAsync(AUTH_FILE_PATH);
-        data = JSON.parse(content);
-      }
-      data[key] = value;
-      await FileSystem.writeAsStringAsync(AUTH_FILE_PATH, JSON.stringify(data));
-    } catch (e) {
-      console.warn('[Storage] setItem error:', e.message);
-    }
-  },
-  removeItem: async (key) => {
-    try {
-      const info = await FileSystem.getInfoAsync(AUTH_FILE_PATH);
-      if (!info.exists) return;
-      const content = await FileSystem.readAsStringAsync(AUTH_FILE_PATH);
-      const data = JSON.parse(content);
-      delete data[key];
-      await FileSystem.writeAsStringAsync(AUTH_FILE_PATH, JSON.stringify(data));
-    } catch (e) {
-      console.warn('[Storage] removeItem error:', e.message);
-    }
-  },
-};
+const Storage = createFileStorage(FileSystem, AUTH_FILE_PATH);
 
 // The login token lives in the OS keychain/keystore (expo-secure-store). If the native
-// module isn't in this build, fall back to the app's private file storage.
+// module isn't in this build or fails, it goes to the app's private file storage.
 const TOKEN_KEY = 'setu_auth_token';
 let SecureStore = null;
 try {
@@ -70,24 +31,7 @@ try {
 } catch (e) {
   SecureStore = null;
 }
-const TokenStore = {
-  get: async () => {
-    try {
-      if (SecureStore?.getItemAsync) return await SecureStore.getItemAsync(TOKEN_KEY);
-    } catch (e) { /* fall through */ }
-    return Storage.getItem(TOKEN_KEY);
-  },
-  set: async (token) => {
-    try {
-      if (SecureStore?.setItemAsync) return await SecureStore.setItemAsync(TOKEN_KEY, token);
-    } catch (e) { /* fall through */ }
-    return Storage.setItem(TOKEN_KEY, token);
-  },
-  clear: async () => {
-    try { if (SecureStore?.deleteItemAsync) await SecureStore.deleteItemAsync(TOKEN_KEY); } catch (e) { /* ignore */ }
-    await Storage.removeItem(TOKEN_KEY);
-  },
-};
+const TokenStore = createTokenStore(SecureStore, Storage, TOKEN_KEY);
 
 const AuthContext = createContext(null);
 
@@ -125,6 +69,15 @@ export function AuthProvider({ children }) {
     return () => setUnauthorizedHandler(null);
   }, []);
 
+  // Server sent a fresh 180-day token (ours was over 30 days old). If it can't be saved the
+  // old one stays in use and the next app start tries again.
+  const saveRenewedToken = async (oldToken, newToken) => {
+    if (getAuthToken() !== oldToken) return; // logged out meanwhile
+    if (!(await TokenStore.set(newToken))) return;
+    if (getAuthToken() === oldToken) setAuthToken(newToken);
+    else if (!getAuthToken()) await TokenStore.clear(); // logged out while saving
+  };
+
   const loadStoredUser = async () => {
     try {
       const storedData = await Storage.getItem(AUTH_STORAGE_KEY);
@@ -139,15 +92,17 @@ export function AuthProvider({ children }) {
         try {
           const profile = await authApi.getProfile();
           const fresh = { ...userData, ...(profile?.user || {}) };
+          if (profile?.token) await saveRenewedToken(token, profile.token);
+          if (!getAuthToken()) return; // logged out meanwhile
           setUser(fresh);
           setIsAuthenticated(true);
           registerPushTokenForUser(fresh.id);
         } catch (validationError) {
-          if (validationError?.status === 401 || validationError?.status === 404) {
+          if (validationError?.status === 401) {
             console.log('[Auth] Stored session rejected by server. Re-login required.');
             await clearSession('Session expire ho gaya. Please dobara login karein.');
           } else {
-            // Offline / server waking up: keep the user signed in, requests will retry.
+            // Offline / server waking up or failing: keep the user signed in, requests will retry.
             setUser(userData);
             setIsAuthenticated(true);
           }
@@ -164,7 +119,9 @@ export function AuthProvider({ children }) {
     try {
       if (!token) throw new Error('Login response had no token');
       setAuthToken(token);
-      await TokenStore.set(token);
+      if (!(await TokenStore.set(token))) {
+        console.warn('[Auth] Token could not be saved; login will last only until the app closes');
+      }
       setSessionNotice(null);
       await Storage.setItem(AUTH_STORAGE_KEY, JSON.stringify(userData));
       setUser(userData);

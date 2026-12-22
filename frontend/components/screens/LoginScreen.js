@@ -17,6 +17,7 @@ import { useRouter } from 'expo-router';
 import { authApi } from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { useStatusBar } from '@/hooks/use-status-bar';
+import { APP_NAME } from '@/constants/brand';
 import { Colors, FontSize, Radius } from '@/constants/theme';
 
 export default function LoginScreen() {
@@ -99,7 +100,7 @@ export default function LoginScreen() {
               <View style={styles.iconContainer}>
                 <MaterialIcons name="local-pharmacy" size={40} color={Colors.light.white} />
               </View>
-              <Text style={styles.appName}>Setu Pharma</Text>
+              <Text style={styles.appName}>{APP_NAME}</Text>
               <Text style={styles.tagline}>Pharmacy bills, stock and khata</Text>
             </View>
 

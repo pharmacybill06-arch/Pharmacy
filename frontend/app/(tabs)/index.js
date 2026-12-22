@@ -12,6 +12,7 @@ import { billApi, ledgerApi, expiryApi } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { buildReturnParams } from '@/components/expiry/ExpiryActionPanel';
 import { useStatusBar } from '@/hooks/use-status-bar';
+import { APP_NAME } from '@/constants/brand';
 import { Colors, FontSize, Radius } from '@/constants/theme';
 import { getExpiryColors, NO_DATE_LABEL } from '@/utils/expiryStatus';
 
@@ -122,7 +123,7 @@ export default function HomeScreen() {
             <MaterialIcons name="local-pharmacy" size={24} color={Colors.light.white} />
           </View>
           <View style={{ flex: 1 }}>
-            <ThemedText style={styles.appBarTitle}>Setu</ThemedText>
+            <ThemedText style={styles.appBarTitle}>{APP_NAME}</ThemedText>
             <ThemedText style={styles.appBarSubtitle}>
               {user?.shopName || 'Pharmacy'}
             </ThemedText>
