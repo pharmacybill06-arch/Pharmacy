@@ -12,30 +12,29 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppBar from '@/components/ui/AppBar';
 import Card from '@/components/ui/Card';
-import Chip from '@/components/ui/Chip';
 import ListFooterLoader from '@/components/ui/ListFooterLoader';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import { getPaymentAppName, formatPaymentAmount } from '@/utils/paymentParser';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import PressableScale from '@/components/ui/PressableScale';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * Payment App Badge
  */
 const AppBadge = ({ app }) => {
   const colors = {
-    google_pay: { bg: '#E8F5E9', text: '#2E7D32', border: '#A5D6A7' },
-    phonepe: { bg: '#E8EAF6', text: '#283593', border: '#9FA8DA' },
-    paytm: { bg: '#E3F2FD', text: '#1565C0', border: '#90CAF9' },
-    bhim: { bg: '#FFF3E0', text: '#E65100', border: '#FFCC80' },
-    amazon_pay: { bg: '#FFF8E1', text: '#F57F17', border: '#FFE082' },
-    default: { bg: '#F1F5F9', text: '#475569', border: '#CBD5E1' },
+    google_pay: { bg: Colors.light.successLight, text: Colors.light.success, border: Colors.light.successBorder },
+    phonepe: { bg: Colors.light.border, text: Colors.light.info, border: Colors.light.infoBorder },
+    paytm: { bg: Colors.light.infoLight, text: Colors.light.info, border: Colors.light.infoBorder },
+    bhim: { bg: Colors.light.warningLight, text: Colors.light.warning, border: Colors.light.warningBorder },
+    amazon_pay: { bg: Colors.light.warningLight, text: Colors.light.warning, border: Colors.light.warningBorder },
+    default: { bg: Colors.light.lightGray, text: Colors.light.textMuted, border: Colors.light.borderStrong },
   };
   const c = colors[app] || colors.default;
 
@@ -59,17 +58,17 @@ const PaymentRow = React.memo(({ item, onPress, onDelete }) => {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'success': return '#059669';
-      case 'failed': return '#DC2626';
-      case 'pending': return '#D97706';
-      default: return '#64748B';
+      case 'success': return Colors.light.success;
+      case 'failed': return Colors.light.danger;
+      case 'pending': return Colors.light.warning;
+      default: return Colors.light.icon;
     }
   };
 
   const handleLongPress = () => {
     Alert.alert(
       'Delete Payment',
-      `Delete this payment of ${formatPaymentAmount(item.amount)}?`,
+      `${formatPaymentAmount(item.amount)} ka payment delete karein?`,
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Delete', style: 'destructive', onPress: () => onDelete?.(item.id) },
@@ -89,7 +88,7 @@ const PaymentRow = React.memo(({ item, onPress, onDelete }) => {
       <View style={styles.paymentRowLeft}>
         <View style={[styles.statusDot, { backgroundColor: getStatusColor(item.paymentStatus) }]} />
         <View style={styles.paymentRowInfo}>
-          <ThemedText style={styles.paymentPayee} numberOfLines={1}>
+          <ThemedText style={styles.paymentPayee}>
             {item.distributor?.name || item.payeeName || 'Unknown Payee'}
           </ThemedText>
           <View style={styles.paymentMeta}>
@@ -97,7 +96,7 @@ const PaymentRow = React.memo(({ item, onPress, onDelete }) => {
               {formatDate(item.paymentDate)}
             </ThemedText>
             {item.transactionId && (
-              <ThemedText style={styles.paymentTxnId} numberOfLines={1}>
+              <ThemedText style={styles.paymentTxnId}>
                 • ID: {item.transactionId.substring(0, 12)}{item.transactionId.length > 12 ? '...' : ''}
               </ThemedText>
             )}
@@ -131,7 +130,6 @@ const StatsCard = ({ stats }) => {
           </ThemedText>
           <ThemedText style={styles.statLabel}>Total Paid</ThemedText>
         </View>
-        <View style={styles.statDivider} />
         <View style={styles.statBox}>
           <ThemedText style={[styles.statValue, { color: Colors.light.primary }]}>
             {stats.totalPayments || 0}
@@ -207,7 +205,7 @@ export default function PaymentsListScreen({
 
       {/* Search */}
       <View style={styles.searchContainer}>
-        <Ionicons name="search" size={18} color={Colors.light.iconMuted} style={styles.searchIcon} />
+        <MaterialIcons name="search" size={20} color={Colors.light.iconMuted} style={styles.searchIcon} />
         <TextInput
           style={styles.searchInput}
           value={searchQuery}
@@ -217,7 +215,7 @@ export default function PaymentsListScreen({
         />
         {searchQuery.length > 0 && (
           <Pressable onPress={() => setSearchQuery('')}>
-            <Ionicons name="close-circle" size={18} color={Colors.light.iconMuted} />
+            <MaterialIcons name="cancel" size={20} color={Colors.light.iconMuted} />
           </Pressable>
         )}
       </View>
@@ -258,11 +256,10 @@ export default function PaymentsListScreen({
 
   const ListEmpty = () => (
     <View style={styles.emptyContainer}>
-      <MaterialIcons name="payment" size={64} color="#CBD5E1" />
+      <MaterialIcons name="payment" size={48} color={Colors.light.iconMuted} />
       <ThemedText style={styles.emptyTitle}>No Payments Yet</ThemedText>
       <ThemedText style={styles.emptySubtitle}>
-        When you make a payment via Google Pay, PhonePe, or any UPI app,{'\n'}
-        share the receipt with this app to track it.
+        Google Pay, PhonePe ya kisi bhi UPI app se payment karke receipt is app me share karein.
       </ThemedText>
       <PrimaryButton
         title="Record Payment"
@@ -314,7 +311,7 @@ export default function PaymentsListScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.light.surface,
   },
   safeArea: {
     flex: 1,
@@ -326,45 +323,34 @@ const styles = StyleSheet.create({
   // Stats Card
   statsCard: {
     padding: 20,
-    marginBottom: 16,
+    marginBottom: 12,
   },
   statsRow: {
-    flexDirection: 'row',
+    flexDirection: 'row', flexWrap: 'wrap', gap: 16,
     alignItems: 'center',
   },
-  statBox: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  statDivider: {
-    width: 1,
-    height: 40,
-    backgroundColor: '#E2E8F0',
-    marginHorizontal: 16,
-  },
+  statBox: { flexGrow: 1, alignItems: 'center' },
   statValue: {
-    fontSize: 22,
+    fontSize: FontSize.title,
     fontWeight: '700',
-    color: '#059669',
+    color: Colors.light.success,
   },
   statLabel: {
-    fontSize: 11,
-    color: '#64748B',
+    fontSize: FontSize.small,
+    color: Colors.light.textMuted,
     marginTop: 4,
-    textTransform: 'uppercase',
-    letterSpacing: 0.3,
   },
 
   // Search
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radius.sm,
     paddingHorizontal: 14,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.light.border,
   },
   searchIcon: {
     marginRight: 8,
@@ -372,8 +358,8 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     paddingVertical: 12,
-    fontSize: 15,
-    color: '#0F172A',
+    fontSize: FontSize.body,
+    color: Colors.light.text,
   },
 
   // Filter
@@ -386,50 +372,40 @@ const styles = StyleSheet.create({
   filterChip: {
     paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 10,
-    backgroundColor: '#FFFFFF',
+    borderRadius: Radius.sm,
+    backgroundColor: Colors.light.card,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.light.border,
   },
-  filterChipActive: {
-    backgroundColor: Colors.light.primary,
-    borderColor: Colors.light.primary,
-  },
+  filterChipActive: { backgroundColor: Colors.light.primaryLight, borderColor: Colors.light.primary },
   filterChipText: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.light.textMuted,
   },
-  filterChipTextActive: {
-    color: '#FFFFFF',
-  },
+  filterChipTextActive: { color: Colors.light.primary, fontWeight: '700' },
 
   // Results Header
   resultsHeader: {
     marginBottom: 8,
   },
   resultsCount: {
-    fontSize: 13,
-    color: '#64748B',
+    fontSize: FontSize.body,
+    color: Colors.light.textMuted,
     fontWeight: '600',
   },
 
   // Payment Row
   paymentRow: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radius.md,
     padding: 16,
-    marginBottom: 8,
+    marginBottom: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(226,232,240,0.6)',
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
-    elevation: 1,
+    borderColor: Colors.light.border,
   },
   paymentRowPressed: {
     opacity: 0.7,
@@ -449,9 +425,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   paymentPayee: {
-    fontSize: 15,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   paymentMeta: {
     flexDirection: 'row',
@@ -460,11 +436,11 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   paymentDate: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: FontSize.small,
+    color: Colors.light.textMuted,
   },
   paymentTxnId: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     color: Colors.light.textMuted,
     maxWidth: 140,
   },
@@ -474,18 +450,18 @@ const styles = StyleSheet.create({
     marginLeft: 12,
   },
   paymentAmount: {
-    fontSize: 17,
+    fontSize: FontSize.heading,
     fontWeight: '700',
-    color: '#059669',
+    color: Colors.light.success,
   },
   appBadge: {
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: Radius.sm,
     borderWidth: 1,
   },
   appBadgeText: {
-    fontSize: 10,
+    fontSize: FontSize.small,
     fontWeight: '600',
   },
 
@@ -496,18 +472,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
   },
   emptyTitle: {
-    fontSize: 18,
+    fontSize: FontSize.heading,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.light.text,
     marginTop: 16,
   },
   emptySubtitle: {
-    fontSize: 14,
-    color: '#64748B',
+    fontSize: FontSize.body,
+    color: Colors.light.textMuted,
     textAlign: 'center',
     marginTop: 8,
     marginBottom: 24,
-    lineHeight: 20,
   },
 
   // Loading
@@ -515,6 +490,6 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(248, 250, 252, 0.8)',
+    backgroundColor: Colors.light.surface,
   },
 });

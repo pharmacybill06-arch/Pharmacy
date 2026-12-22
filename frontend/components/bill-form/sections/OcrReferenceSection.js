@@ -5,6 +5,7 @@ import {
     View,
     Text,
 } from 'react-native';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 export default function OcrReferenceSection({
   ocrText,
@@ -14,7 +15,7 @@ export default function OcrReferenceSection({
       <Collapsible title="Scanned Bill Text (Reference Only)">
         <View style={styles.ocrContainer}>
           <Text style={styles.ocrLabel}>
-            Use this text to manually verify your entries above. This is the raw OCR output and may contain errors.
+            Upar ki entries isse mila kar dekhein. Isme galti ho sakti hai.
           </Text>
           <View style={styles.ocrText}>
             <ScrollView nestedScrollEnabled={true}>
@@ -36,22 +37,21 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   ocrLabel: {
-    fontSize: 13,
-    color: '#666',
+    fontSize: FontSize.body,
+    color: Colors.light.textMuted,
     fontStyle: 'italic',
   },
   ocrText: {
     maxHeight: 200,
-    backgroundColor: '#f5f5f5',
-    borderRadius: 6,
+    backgroundColor: Colors.light.surface,
+    borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderColor: Colors.light.border,
     padding: 12,
     overflow: 'hidden',
   },
   ocrContent: {
-    fontSize: 12,
-    color: '#555',
-    lineHeight: 18,
+    fontSize: FontSize.small,
+    color: Colors.light.textMuted,
   },
 });

@@ -15,7 +15,7 @@ import ItemListSection from './sections/ItemListSection';
 import OcrReferenceSection from './sections/OcrReferenceSection';
 import PharmacyDetailsSection from './sections/PharmacyDetailsSection';
 import TaxTotalsSection from './sections/TaxTotalsSection';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 export default function BillForm({
   ocrText,
@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
   statusBox: {
     paddingVertical: 12,
     paddingHorizontal: 14,
-    borderRadius: 8,
+    borderRadius: Radius.md,
     marginBottom: 16,
     borderWidth: 1,
   },
@@ -312,31 +312,31 @@ const styles = StyleSheet.create({
     borderColor: Colors.light.primary,
   },
   successBox: {
-    backgroundColor: '#E8F5E9',
-    borderColor: '#4CAF50',
+    backgroundColor: Colors.light.successLight,
+    borderColor: Colors.light.success,
   },
   warningBox: {
-    backgroundColor: '#FFF3E0',
-    borderColor: '#FF9800',
+    backgroundColor: Colors.light.warningLight,
+    borderColor: Colors.light.accent,
   },
   errorBox: {
-    backgroundColor: '#FFEBEE',
-    borderColor: '#F44336',
+    backgroundColor: Colors.light.dangerLight,
+    borderColor: Colors.light.danger,
   },
   statusText: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '500',
     color: Colors.light.primary,
   },
   successStatusText: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '500',
-    color: '#2E7D32',
+    color: Colors.light.success,
   },
   errorStatusText: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '500',
-    color: '#C62828',
+    color: Colors.light.danger,
   },
   actionButtons: {
     gap: 12,
@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
   button: {
     paddingVertical: 14,
     paddingHorizontal: 16,
-    borderRadius: 8,
+    borderRadius: Radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -353,13 +353,13 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.light.primary,
   },
   submitButtonText: {
-    color: '#fff',
+    color: Colors.light.white,
     fontWeight: '600',
-    fontSize: 16,
+    fontSize: FontSize.heading,
   },
   cancelButton: {
     borderWidth: 1,
-    borderColor: '#ccc',
+    borderColor: Colors.light.border,
   },
   bottomSpacing: {
     height: 20,

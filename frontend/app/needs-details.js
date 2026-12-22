@@ -17,7 +17,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { queryKeys, invalidateBillData } from '@/lib/queryClient';
 import { formatDDMMYYYY, ddmmyyyyToIso } from '@/utils/dateFormat';
 import { checkBillHeader, DATE_MESSAGES } from '@/utils/dateRules';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 const ISSUE_LABEL = {
   MISSING_INVOICE_NUMBER: 'Invoice number nahi hai',
@@ -74,7 +74,7 @@ function BillDetailsCard({ bill, onSaved, showToast }) {
         const fe = {};
         for (const e of err.details?.errors || []) fe[e.field] = e.message;
         setServerErrors(fe);
-        showToast(err.message || 'Save nahi ho paya', 'error', 'Bill details');
+        showToast(err.message || 'Save nahi ho paya', 'error', 'Bill Details');
       }
     } finally {
       setSaving(false);
@@ -120,14 +120,14 @@ function BillDetailsCard({ bill, onSaved, showToast }) {
         placeholder="DD-MM-YYYY (optional)"
         error={errors.dueDate}
       />
-      <PrimaryButton title="Save" icon="checkmark" onPress={() => save(false)} loading={saving} disabled={saving} />
+      <PrimaryButton title="Save" icon="check" onPress={() => save(false)} loading={saving} disabled={saving} />
       <ConfirmDialog
         visible={confirmOld}
-        title="Purani date"
+        title="Old Date"
         message={DATE_MESSAGES.oldInvoice}
         type="warning"
-        confirmText="Haan, save karein"
-        cancelText="Date badlein"
+        confirmText="Save"
+        cancelText="Change Date"
         onConfirm={() => {
           setConfirmOld(false);
           save(true);
@@ -167,7 +167,7 @@ export default function NeedsDetailsRoute() {
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
-        <AppBar title="Bills me details baaki" onBack={() => router.back()} />
+        <AppBar title="Bills With Missing Details" onBack={() => router.back()} />
         <ScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
@@ -204,14 +204,14 @@ export default function NeedsDetailsRoute() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  container: { flex: 1, backgroundColor: Colors.light.surface },
   content: { padding: 16, paddingBottom: 40 },
-  intro: { fontSize: 12, color: '#64748B', marginBottom: 12, lineHeight: 17 },
-  empty: { fontSize: 13, color: Colors.light.textMuted, textAlign: 'center', marginTop: 40 },
+  intro: { fontSize: FontSize.small, color: Colors.light.textMuted, marginBottom: 12, },
+  empty: { fontSize: FontSize.body, color: Colors.light.textMuted, textAlign: 'center', marginTop: 40 },
   card: { padding: 16, marginBottom: 12 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 6 },
-  distributor: { fontSize: 15, fontWeight: '700', color: '#0F172A' },
-  meta: { fontSize: 12, color: '#64748B', marginTop: 2 },
-  issues: { fontSize: 12, color: '#B45309', fontWeight: '600', marginBottom: 10 },
-  photo: { width: '100%', height: 200, borderRadius: 10, backgroundColor: '#0F172A', marginBottom: 12 },
+  distributor: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.text },
+  meta: { fontSize: FontSize.small, color: Colors.light.textMuted, marginTop: 2 },
+  issues: { fontSize: FontSize.small, color: Colors.light.warning, fontWeight: '600', marginBottom: 10 },
+  photo: { width: '100%', height: 200, borderRadius: Radius.md, backgroundColor: Colors.light.text, marginBottom: 12 },
 });

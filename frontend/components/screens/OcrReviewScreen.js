@@ -3,12 +3,12 @@ import { View, StyleSheet, ScrollView, Pressable, Platform } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppBar from '@/components/ui/AppBar';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import SecondaryButton from '@/components/ui/SecondaryButton';
 import Card from '@/components/ui/Card';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * OcrReviewScreen
@@ -38,7 +38,7 @@ export default function OcrReviewScreen({
         >
           {/* Status Pill */}
           <View style={styles.statusPill}>
-            <Ionicons name="sparkles-outline" size={16} color={Colors.light.primary} />
+            <MaterialIcons name="auto-awesome" size={16} color={Colors.light.primary} />
             <ThemedText style={styles.statusText}>
               AI Parsed • {confidence}% confidence
             </ThemedText>
@@ -56,7 +56,7 @@ export default function OcrReviewScreen({
                 ]}
                 onPress={onCopyText}
               >
-                <Ionicons name="copy-outline" size={18} color="#0F172A" />
+                <MaterialIcons name="content-copy" size={20} color={Colors.light.text} />
               </Pressable>
             </View>
 
@@ -82,7 +82,7 @@ export default function OcrReviewScreen({
         <View style={[styles.stickyActions, { paddingBottom: 16 + insets.bottom }]}>
           <PrimaryButton
             title="Continue"
-            icon="checkmark-outline"
+            icon="check"
             onPress={onContinue}
           />
           
@@ -90,7 +90,7 @@ export default function OcrReviewScreen({
           
           <SecondaryButton
             title="Edit Manually"
-            icon="create-outline"
+            icon="edit"
             onPress={onEditManually}
           />
         </View>
@@ -102,7 +102,7 @@ export default function OcrReviewScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Colors.light.surface,
   },
   safeArea: {
     flex: 1,
@@ -117,20 +117,20 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.light.primaryLight,
     borderWidth: 1,
     borderColor: Colors.light.primaryBorder,
-    borderRadius: 999,
+    borderRadius: Radius.sm,
     paddingHorizontal: 12,
     paddingVertical: 8,
     alignSelf: 'flex-start',
     marginBottom: 16,
   },
   statusText: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '700',
     color: Colors.light.primary,
     marginLeft: 6,
   },
   textCard: {
-    marginBottom: 16,
+    marginBottom: 12,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -139,15 +139,15 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   cardTitle: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '800',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   copyButton: {
     width: 32,
     height: 32,
-    borderRadius: 10,
-    backgroundColor: '#F1F5F9',
+    borderRadius: Radius.sm,
+    backgroundColor: Colors.light.lightGray,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -155,8 +155,8 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   textContent: {
-    backgroundColor: '#F1F5F9',
-    borderRadius: 12,
+    backgroundColor: Colors.light.lightGray,
+    borderRadius: Radius.sm,
     padding: 12,
     minHeight: 200,
     maxHeight: 400,
@@ -165,11 +165,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   extractedText: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '400',
-    color: '#0F172A',
+    color: Colors.light.text,
     fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
-    lineHeight: 20,
   },
   bottomSpacer: {
     height: 20,
@@ -179,10 +178,10 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.light.card,
     padding: 16,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: Colors.light.border,
   },
   buttonSpacer: {
     height: 10,

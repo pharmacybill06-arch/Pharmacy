@@ -13,7 +13,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppBar from '@/components/ui/AppBar';
 import CollapsibleSection from '@/components/ui/CollapsibleSection';
 import FormInput from '@/components/ui/FormInput';
@@ -26,7 +26,7 @@ import { PACK_LABELS, BASE_UNITS, capitalize } from '@/constants/units';
 import { useAuth } from '@/contexts/AuthContext';
 import { checkBillHeader, isExpiryBeforeInvoice, DATE_MESSAGES } from '@/utils/dateRules';
 import { isFlaggedPending } from '@/components/bill-form/review';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 const REVIEW_COLUMNS = [
   { key: 'name', label: 'ITEM NAME', width: 230 },
@@ -93,17 +93,17 @@ const ItemReviewRow = React.forwardRef(({ item, index, onUpdateCell, onVerify, o
                   ]}
                   onPress={() => onVerify(index)}
                 >
-                  <Ionicons
-                    name={isVerified ? 'checkmark-circle' : 'alert-circle-outline'}
-                    size={14}
-                    color={isVerified ? '#047857' : '#B45309'}
+                  <MaterialIcons
+                    name={isVerified ? 'check-circle' : 'error-outline'}
+                    size={16}
+                    color={isVerified ? Colors.light.success : Colors.light.warning}
                   />
                   <ThemedText
                     style={[
                       styles.verifyButtonText,
                       isVerified ? styles.verifyTextDone : styles.verifyTextPending,
                     ]}
-                    numberOfLines={1}
+                   
                   >
                     {isVerified ? 'Done' : 'Check'}
                   </ThemedText>
@@ -115,10 +115,10 @@ const ItemReviewRow = React.forwardRef(({ item, index, onUpdateCell, onVerify, o
                   style={[styles.unitsToggleButton, hasUnitSuggestion && !unitsExpanded && styles.unitsToggleButtonHint]}
                   onPress={() => setUnitsExpanded((v) => !v)}
                 >
-                  <Ionicons name="cube-outline" size={14} color={unitsExpanded ? Colors.light.primary : '#64748B'} />
+                  <MaterialIcons name="inventory-2" size={16} color={unitsExpanded ? Colors.light.primary : Colors.light.textMuted} />
                 </Pressable>
                 <Pressable style={styles.removeIconButton} onPress={() => onRemove(index)}>
-                  <Ionicons name="trash-outline" size={15} color="#DC2626" />
+                  <MaterialIcons name="delete-outline" size={16} color={Colors.light.danger} />
                 </Pressable>
               </View>
             </View>
@@ -149,7 +149,7 @@ const ItemReviewRow = React.forwardRef(({ item, index, onUpdateCell, onVerify, o
                   styles.reviewCellComputed,
                   column.align === 'right' && styles.reviewInputRight,
                 ]}
-                numberOfLines={1}
+               
               >
                 {cellText}
               </ThemedText>
@@ -211,7 +211,7 @@ const ItemReviewRow = React.forwardRef(({ item, index, onUpdateCell, onVerify, o
     {/* Warning only, never a block: a short-dated or wrongly-read expiry */}
     {isExpiryBeforeInvoice(item.expiryDate, invoiceDate) && (
       <View style={styles.expiryWarning}>
-        <Ionicons name="warning-outline" size={13} color="#B45309" />
+        <MaterialIcons name="warning-amber" size={16} color={Colors.light.warning} />
         <ThemedText style={styles.expiryWarningText}>{DATE_MESSAGES.expiryBeforeInvoice}</ThemedText>
       </View>
     )}
@@ -219,7 +219,7 @@ const ItemReviewRow = React.forwardRef(({ item, index, onUpdateCell, onVerify, o
     {unitsExpanded && (
       <View style={styles.unitsPanel}>
         <ThemedText style={styles.unitsPanelHint}>
-          {hasUnitSuggestion ? 'Auto-suggested from the item name — confirm or edit' : 'Not detected — pick manually if needed'}
+          {hasUnitSuggestion ? 'Item ke naam se bhara hai, ek baar check karein' : 'Nahi mila, zaroorat ho to khud chunein'}
         </ThemedText>
         <View style={styles.unitsPanelRow}>
           <UnitPickerField
@@ -312,7 +312,7 @@ export default function BillFormScreen({
   const headerCheck = checkBillHeader(formData);
   const headerErrors = { ...serverFieldErrors, ...headerCheck.errors };
   const headerOk = Object.keys(headerCheck.errors).length === 0;
-  const submitTitle = !headerOk ? 'Invoice number aur date sahi bharein' : 'Save Expiry Items';
+  const submitTitle = !headerOk ? 'Fix Invoice No. and Date' : 'Save Bill';
 
   // "Dikhao": open the Items section (re-mount it expanded) and scroll to the row.
   useEffect(() => {
@@ -351,16 +351,16 @@ export default function BillFormScreen({
           {/* Status Pills */}
           {parseLoading && (
             <View style={styles.statusPill}>
-              <Ionicons name="sync-outline" size={16} color={Colors.light.primary} />
+              <MaterialIcons name="sync" size={16} color={Colors.light.primary} />
               <ThemedText style={styles.statusText}>
-                AI is reading expiry dates from your bill...
+                Bill padha ja raha hai...
               </ThemedText>
             </View>
           )}
 
           {parseConfidence !== null && !parseLoading && (
             <View style={styles.statusPill}>
-              <Ionicons name="sparkles-outline" size={16} color={Colors.light.primary} />
+              <MaterialIcons name="auto-awesome" size={16} color={Colors.light.primary} />
               <ThemedText style={styles.statusText}>
                 Expiry Parse • {(parseConfidence * 100).toFixed(1)}% confidence
                 {itemsNeedingManualReview > 0 &&
@@ -372,7 +372,7 @@ export default function BillFormScreen({
           {/* Blur warning banner */}
           {imageQualityWarning && !parseLoading && (
             <View style={styles.warnBanner}>
-              <Ionicons name="warning-outline" size={16} color="#92400E" />
+              <MaterialIcons name="warning-amber" size={16} color={Colors.light.warning} />
               <ThemedText style={styles.warnBannerText}>{imageQualityWarning}</ThemedText>
             </View>
           )}
@@ -380,9 +380,9 @@ export default function BillFormScreen({
           {/* Uncertain header fields banner */}
           {headerUncertainFields.length > 0 && !parseLoading && (
             <View style={styles.warnBanner}>
-              <Ionicons name="alert-circle-outline" size={16} color="#92400E" />
+              <MaterialIcons name="error-outline" size={16} color={Colors.light.warning} />
               <ThemedText style={styles.warnBannerText}>
-                Fields need verification: {headerUncertainFields.join(', ')}
+                Ye fields check karein: {headerUncertainFields.join(', ')}
               </ThemedText>
             </View>
           )}
@@ -390,7 +390,7 @@ export default function BillFormScreen({
           {/* Distributor Details Section */}
           <CollapsibleSection
             title="Distributor Details"
-            icon="business-outline"
+            icon="business"
             defaultExpanded={true}
           >
             <View style={styles.distributorSection}>
@@ -403,10 +403,10 @@ export default function BillFormScreen({
                   ]}
                   onPress={() => onDistributorModeChange?.('search')}
                 >
-                  <Ionicons
-                    name="search-outline"
-                    size={15}
-                    color={distributorMode === 'search' ? Colors.light.primary : '#64748B'}
+                  <MaterialIcons
+                    name="search"
+                    size={16}
+                    color={distributorMode === 'search' ? Colors.light.primary : Colors.light.textMuted}
                   />
                   <ThemedText
                     style={[
@@ -424,10 +424,10 @@ export default function BillFormScreen({
                   ]}
                   onPress={() => onDistributorModeChange?.('gst')}
                 >
-                  <Ionicons
-                    name="document-text-outline"
-                    size={15}
-                    color={distributorMode === 'gst' ? Colors.light.primary : '#64748B'}
+                  <MaterialIcons
+                    name="description"
+                    size={16}
+                    color={distributorMode === 'gst' ? Colors.light.primary : Colors.light.textMuted}
                   />
                   <ThemedText
                     style={[
@@ -472,7 +472,7 @@ export default function BillFormScreen({
               {selectedDistributor && (
                 <View style={styles.distributorInfo}>
                   <View style={styles.distributorInfoHeader}>
-                    <Ionicons name="checkmark-circle" size={16} color="#059669" />
+                    <MaterialIcons name="check-circle" size={16} color={Colors.light.success} />
                     <ThemedText style={styles.distributorSelectedText}>
                       Distributor Selected
                     </ThemedText>
@@ -480,36 +480,36 @@ export default function BillFormScreen({
                       onPress={() => onDistributorSelect?.(null)}
                       style={styles.clearDistributorButton}
                     >
-                      <Ionicons name="close-circle" size={16} color={Colors.light.iconMuted} />
+                      <MaterialIcons name="cancel" size={16} color={Colors.light.iconMuted} />
                     </Pressable>
                   </View>
 
                   <View style={styles.distributorInfoBody}>
                     <View style={styles.infoRow}>
-                      <Ionicons name="business-outline" size={16} color="#64748B" />
+                      <MaterialIcons name="business" size={16} color={Colors.light.textMuted} />
                       <ThemedText style={styles.infoText}>{selectedDistributor.name}</ThemedText>
                     </View>
                     {selectedDistributor.gstin && (
                       <View style={styles.infoRow}>
-                        <Ionicons name="document-text-outline" size={16} color="#64748B" />
+                        <MaterialIcons name="description" size={16} color={Colors.light.textMuted} />
                         <ThemedText style={styles.infoText}>GSTIN: {selectedDistributor.gstin}</ThemedText>
                       </View>
                     )}
                     {selectedDistributor.phone && (
                       <View style={styles.infoRow}>
-                        <Ionicons name="call-outline" size={16} color="#64748B" />
+                        <MaterialIcons name="call" size={16} color={Colors.light.textMuted} />
                         <ThemedText style={styles.infoText}>{selectedDistributor.phone}</ThemedText>
                       </View>
                     )}
                     {selectedDistributor.address && (
                       <View style={styles.infoRow}>
-                        <Ionicons name="location-outline" size={16} color="#64748B" />
+                        <MaterialIcons name="location-on" size={16} color={Colors.light.textMuted} />
                         <ThemedText style={styles.infoText}>{selectedDistributor.address}</ThemedText>
                       </View>
                     )}
                     {selectedDistributor.dlNumber && (
                       <View style={styles.infoRow}>
-                        <Ionicons name="card-outline" size={16} color="#64748B" />
+                        <MaterialIcons name="credit-card" size={16} color={Colors.light.textMuted} />
                         <ThemedText style={styles.infoText}>DL: {selectedDistributor.dlNumber}</ThemedText>
                       </View>
                     )}
@@ -520,9 +520,9 @@ export default function BillFormScreen({
               {/* Show manual entry hint when searching with no selection */}
               {!selectedDistributor && distributorMode === 'search' && distributorSearchQuery && distributorSearchQuery.length > 0 && (
                 <View style={styles.manualEntryHint}>
-                  <Ionicons name="information-circle-outline" size={16} color={Colors.light.primary} />
+                  <MaterialIcons name="info-outline" size={16} color={Colors.light.primary} />
                   <ThemedText style={styles.hintText}>
-                    Type at least 2 characters to search, or add as new distributor
+                    Kam se kam 2 akshar likhein, ya naya distributor jodein
                   </ThemedText>
                 </View>
               )}
@@ -531,16 +531,16 @@ export default function BillFormScreen({
 
           {/* Invoice Metadata Section */}
           <CollapsibleSection
-            title="Invoice Metadata"
-            icon="receipt-outline"
+            title="Invoice Details"
+            icon="receipt-long"
             defaultExpanded={true}
           >
             {billImageUri ? (
               <Pressable onPress={() => setPhotoOpen(true)} style={styles.billPhotoWrap}>
                 <Image source={{ uri: billImageUri }} style={styles.billPhoto} resizeMode="contain" />
                 <View style={styles.billPhotoHint}>
-                  <Ionicons name="expand-outline" size={12} color="#FFFFFF" />
-                  <ThemedText style={styles.billPhotoHintText}>Bill photo — tap to zoom</ThemedText>
+                  <MaterialIcons name="open-in-full" size={16} color={Colors.light.white} />
+                  <ThemedText style={styles.billPhotoHintText}>Bill photo (tap to zoom)</ThemedText>
                 </View>
               </Pressable>
             ) : null}
@@ -614,7 +614,7 @@ export default function BillFormScreen({
           <CollapsibleSection
             key={`items-${itemsSectionKey}`}
             title="Items"
-            icon="list-outline"
+            icon="format-list-bulleted"
             defaultExpanded={true}
           >
             {flaggedCount > 0 && (
@@ -633,7 +633,7 @@ export default function BillFormScreen({
                 >
                   {pendingReviewCount}
                 </ThemedText>
-                <ThemedText style={styles.reviewSummaryLabel}>AI ko shak</ThemedText>
+                <ThemedText style={styles.reviewSummaryLabel}>To check</ThemedText>
               </View>
             </View>
             )}
@@ -653,7 +653,7 @@ export default function BillFormScreen({
                             column.align === 'center' && styles.reviewCellCenter,
                           ]}
                         >
-                          <ThemedText style={styles.reviewHeaderText} numberOfLines={1}>
+                          <ThemedText style={styles.reviewHeaderText}>
                             {column.label}
                           </ThemedText>
                         </View>
@@ -677,14 +677,14 @@ export default function BillFormScreen({
                 </ScrollView>
               ) : (
                 <ThemedText style={styles.emptyText}>
-                  No items added yet
+                  Abhi koi item nahi hai
                 </ThemedText>
               )}
             </View>
             
             <SecondaryButton
               title="Add Item"
-              icon="add-outline"
+              icon="add"
               borderColor={Colors.light.primary}
               textColor={Colors.light.primary}
               onPress={onAddItem}
@@ -699,7 +699,7 @@ export default function BillFormScreen({
         <View style={[styles.stickyActions, { paddingBottom: 16 + insets.bottom }]}>
           <PrimaryButton
             title={submitTitle}
-            icon={headerOk ? 'checkmark-circle-outline' : 'alert-circle-outline'}
+            icon={headerOk ? 'check-circle-outline' : 'error-outline'}
             onPress={onSubmit}
           />
           
@@ -708,7 +708,7 @@ export default function BillFormScreen({
               <View style={styles.buttonSpacer} />
               <SecondaryButton
                 title="Save as Draft"
-                icon="document-text-outline"
+                icon="description"
                 onPress={onSaveDraft}
               />
             </>
@@ -738,27 +738,27 @@ export default function BillFormScreen({
 const styles = StyleSheet.create({
   billPhotoWrap: {
     height: 180,
-    borderRadius: 12,
+    borderRadius: Radius.md,
     overflow: 'hidden',
-    backgroundColor: '#0F172A',
+    backgroundColor: Colors.light.text,
     marginBottom: 14,
   },
   billPhoto: { width: '100%', height: '100%' },
   billPhotoHint: {
     position: 'absolute', right: 8, bottom: 8, flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: 'rgba(15,23,42,0.7)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4,
+    backgroundColor: Colors.light.overlay, borderRadius: Radius.md, paddingHorizontal: 8, paddingVertical: 4,
   },
-  billPhotoHintText: { color: '#FFFFFF', fontSize: 11, fontWeight: '600' },
-  photoModal: { flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', justifyContent: 'center' },
+  billPhotoHintText: { color: Colors.light.white, fontSize: FontSize.small, fontWeight: '600' },
+  photoModal: { flex: 1, backgroundColor: Colors.light.overlay, justifyContent: 'center' },
   photoModalImage: { width: '100%', height: '90%' },
   expiryWarning: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: '#FFFBEB', paddingHorizontal: 10, paddingVertical: 5,
+    backgroundColor: Colors.light.warningLight, paddingHorizontal: 10, paddingVertical: 5,
   },
-  expiryWarningText: { fontSize: 11, color: '#92400E', fontWeight: '600' },
+  expiryWarningText: { fontSize: FontSize.small, color: Colors.light.warning, fontWeight: '600' },
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.light.surface,
   },
   safeArea: {
     flex: 1,
@@ -776,13 +776,13 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.light.primaryLight,
     borderWidth: 1,
     borderColor: Colors.light.primaryBorder,
-    borderRadius: 999,
+    borderRadius: Radius.sm,
     paddingHorizontal: 12,
     paddingVertical: 8,
     marginBottom: 16,
   },
   statusText: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '700',
     color: Colors.light.primary,
     marginLeft: 6,
@@ -791,21 +791,20 @@ const styles = StyleSheet.create({
   warnBanner: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Colors.light.warningLight,
     borderWidth: 1,
-    borderColor: '#FCD34D',
-    borderRadius: 8,
+    borderColor: Colors.light.warningBorder,
+    borderRadius: Radius.md,
     paddingHorizontal: 12,
     paddingVertical: 10,
     marginBottom: 12,
     gap: 8,
   },
   warnBannerText: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '600',
-    color: '#92400E',
+    color: Colors.light.warning,
     flex: 1,
-    lineHeight: 18,
   },
   row: {
     flexDirection: 'row',
@@ -821,10 +820,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.light.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    borderRadius: 12,
+    borderColor: Colors.light.border,
+    borderRadius: Radius.md,
     paddingHorizontal: 12,
     paddingVertical: 8,
     marginBottom: 12,
@@ -833,64 +832,63 @@ const styles = StyleSheet.create({
     minWidth: 78,
   },
   reviewSummaryValue: {
-    fontSize: 18,
+    fontSize: FontSize.title,
     fontWeight: '900',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   reviewSummaryLabel: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     fontWeight: '700',
-    color: '#64748B',
+    color: Colors.light.textMuted,
     textTransform: 'uppercase',
   },
   reviewSummaryDivider: {
     width: 1,
     height: 34,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.light.border,
     marginHorizontal: 12,
   },
   pendingValue: {
-    color: '#B45309',
+    color: Colors.light.warning,
   },
   verifiedValue: {
-    color: '#047857',
+    color: Colors.light.success,
   },
   reviewTable: {
     borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 8,
+    borderColor: Colors.light.borderStrong,
+    borderRadius: Radius.sm,
     overflow: 'hidden',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.light.card,
   },
   reviewHeader: {
     flexDirection: 'row',
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.light.border,
     borderBottomWidth: 1,
-    borderBottomColor: '#CBD5E1',
+    borderBottomColor: Colors.light.borderStrong,
   },
   reviewHeaderCell: {
     minHeight: 38,
     justifyContent: 'center',
     paddingHorizontal: 8,
     borderRightWidth: 1,
-    borderRightColor: '#CBD5E1',
+    borderRightColor: Colors.light.borderStrong,
   },
   reviewHeaderText: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     fontWeight: '900',
-    color: '#334155',
-    letterSpacing: 0,
+    color: Colors.light.textMuted,
   },
   reviewRow: {
     flexDirection: 'row',
     minHeight: 48,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderBottomColor: Colors.light.border,
+    backgroundColor: Colors.light.card,
   },
   // AI ko shak: clearly yellow so the 2 doubtful rows stand out of 20
   reviewRowNeedsCheck: {
-    backgroundColor: '#FEF08A',
+    backgroundColor: Colors.light.warningLight,
   },
   // Keeps the units/delete icons aligned on rows without a check
   verifyPlaceholder: {
@@ -903,7 +901,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 8,
     borderRightWidth: 1,
-    borderRightColor: '#E2E8F0',
+    borderRightColor: Colors.light.border,
   },
   reviewCellRight: {
     alignItems: 'flex-end',
@@ -912,13 +910,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   reviewCellText: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '700',
-    color: '#0F172A',
-    lineHeight: 16,
+    color: Colors.light.text,
   },
   reviewItemName: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '800',
   },
   reviewCellEmpty: {
@@ -935,7 +932,7 @@ const styles = StyleSheet.create({
   verifyButton: {
     minHeight: 30,
     minWidth: 72,
-    borderRadius: 999,
+    borderRadius: Radius.sm,
     paddingHorizontal: 8,
     flexDirection: 'row',
     alignItems: 'center',
@@ -944,22 +941,22 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   verifyButtonPending: {
-    backgroundColor: '#FEF3C7',
-    borderColor: '#FCD34D',
+    backgroundColor: Colors.light.warningLight,
+    borderColor: Colors.light.warningBorder,
   },
   verifyButtonDone: {
-    backgroundColor: '#D1FAE5',
-    borderColor: '#86EFAC',
+    backgroundColor: Colors.light.successLight,
+    borderColor: Colors.light.successBorder,
   },
   verifyButtonText: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     fontWeight: '900',
   },
   verifyTextPending: {
-    color: '#B45309',
+    color: Colors.light.warning,
   },
   verifyTextDone: {
-    color: '#047857',
+    color: Colors.light.success,
   },
   rowActions: {
     flexDirection: 'row',
@@ -969,23 +966,23 @@ const styles = StyleSheet.create({
   removeIconButton: {
     width: 28,
     height: 28,
-    borderRadius: 8,
-    backgroundColor: '#FEF2F2',
+    borderRadius: Radius.sm,
+    backgroundColor: Colors.light.dangerLight,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#FECACA',
+    borderColor: Colors.light.dangerBorder,
     flexShrink: 0,
   },
   unitsToggleButton: {
     width: 28,
     height: 28,
-    borderRadius: 8,
-    backgroundColor: '#F1F5F9',
+    borderRadius: Radius.sm,
+    backgroundColor: Colors.light.lightGray,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.light.border,
     flexShrink: 0,
   },
   unitsToggleButtonHint: {
@@ -994,16 +991,16 @@ const styles = StyleSheet.create({
   },
   unitsPanel: {
     width: '100%',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.light.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: Colors.light.border,
     paddingHorizontal: 12,
     paddingVertical: 12,
   },
   unitsPanelHint: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.light.textMuted,
     marginBottom: 8,
   },
   unitsPanelRow: {
@@ -1011,52 +1008,51 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   unitsConversionLabel: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     fontWeight: '700',
-    color: '#64748B',
+    color: Colors.light.textMuted,
     textTransform: 'uppercase',
-    letterSpacing: 0.4,
     marginBottom: 6,
   },
   unitsConversionInput: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radius.sm,
     padding: 13,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    fontSize: 14,
+    borderColor: Colors.light.border,
+    fontSize: FontSize.body,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   itemRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.light.card,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    borderRadius: 14,
+    borderColor: Colors.light.border,
+    borderRadius: Radius.md,
     padding: 12,
-    marginBottom: 10,
+    marginBottom: 12,
   },
   itemRowPressed: {
     opacity: 0.7,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.light.surface,
   },
   itemRowLeft: {
     flex: 1,
     marginRight: 12,
   },
   itemName: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.light.text,
     marginBottom: 4,
   },
   itemMeta: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.light.textMuted,
   },
   itemRowRight: {
     flexDirection: 'row',
@@ -1064,12 +1060,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   itemTotal: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '800',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   emptyText: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '600',
     color: Colors.light.textMuted,
     textAlign: 'center',
@@ -1077,11 +1073,11 @@ const styles = StyleSheet.create({
   },
   totalsCard: {
     padding: 14,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.light.surface,
   },
   totalsContainer: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: 16,
+    backgroundColor: Colors.light.surface,
+    borderRadius: Radius.md,
     padding: 14,
   },
   totalRow: {
@@ -1095,22 +1091,22 @@ const styles = StyleSheet.create({
   },
   autoValue: {
     fontStyle: 'italic',
-    color: '#475569',
+    color: Colors.light.textMuted,
   },
   totalLabel: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.light.textMuted,
   },
   totalValue: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   calculatedAmountText: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '600',
-    color: '#059669',
+    color: Colors.light.success,
     marginTop: 4,
     marginLeft: 2,
   },
@@ -1123,18 +1119,18 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.light.border,
     marginVertical: 8,
   },
   grandTotalLabel: {
-    fontSize: 16,
+    fontSize: FontSize.heading,
     fontWeight: '800',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   grandTotalValue: {
-    fontSize: 16,
+    fontSize: FontSize.heading,
     fontWeight: '900',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   bottomSpacer: {
     height: 20,
@@ -1143,7 +1139,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.light.primaryLight,
     borderWidth: 2,
     borderColor: Colors.light.primary,
-    borderRadius: 16,
+    borderRadius: Radius.md,
     padding: 12,
     marginBottom: 10,
   },
@@ -1155,10 +1151,10 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.light.card,
     padding: 16,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: Colors.light.border,
   },
   buttonSpacer: {
     height: 10,
@@ -1170,8 +1166,8 @@ const styles = StyleSheet.create({
   },
   modeToggle: {
     flexDirection: 'row',
-    backgroundColor: '#F1F5F9',
-    borderRadius: 12,
+    backgroundColor: Colors.light.lightGray,
+    borderRadius: Radius.sm,
     padding: 3,
     marginBottom: 14,
   },
@@ -1182,52 +1178,47 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 9,
     paddingHorizontal: 8,
-    borderRadius: 8,
+    borderRadius: Radius.sm,
     gap: 5,
   },
   modeTabActive: {
-    backgroundColor: '#FFFFFF',
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 2,
-    elevation: 1,
+    backgroundColor: Colors.light.card,
   },
   modeTabText: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.light.textMuted,
   },
   modeTabTextActive: {
     color: Colors.light.primary,
     fontWeight: '700',
   },
   fieldLabel: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#334155',
+    color: Colors.light.textMuted,
     marginBottom: 8,
   },
   distributorInfo: {
     marginTop: 12,
-    backgroundColor: '#F0FDF4',
+    backgroundColor: Colors.light.successLight,
     borderWidth: 1,
-    borderColor: '#BBF7D0',
-    borderRadius: 14,
+    borderColor: Colors.light.successBorder,
+    borderRadius: Radius.md,
     overflow: 'hidden',
   },
   distributorInfoHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#DCFCE7',
+    backgroundColor: Colors.light.successLight,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
   distributorSelectedText: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '700',
-    color: '#059669',
+    color: Colors.light.success,
     flex: 1,
   },
   clearDistributorButton: {
@@ -1243,9 +1234,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   infoText: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '500',
-    color: '#475569',
+    color: Colors.light.textMuted,
     flex: 1,
   },
   manualEntryHint: {
@@ -1256,7 +1247,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   hintText: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '500',
     color: Colors.light.primary,
     flex: 1,

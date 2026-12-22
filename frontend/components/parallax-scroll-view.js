@@ -5,6 +5,7 @@ import Animated, {
     useAnimatedStyle,
     useScrollOffset,
 } from 'react-native-reanimated';
+import { Colors } from '@/constants/theme';
 
 const HEADER_HEIGHT = 250;
 
@@ -13,7 +14,7 @@ export default function ParallaxScrollView({
   headerImage,
   headerBackgroundColor,
 }) {
-  const backgroundColor = '#fff';
+  const backgroundColor = Colors.light.card;
   const scrollRef = useAnimatedRef();
   const scrollOffset = useScrollOffset(scrollRef);
   
@@ -42,7 +43,7 @@ export default function ParallaxScrollView({
       <Animated.View
         style={[
           styles.header,
-          { backgroundColor: '#fff' },
+          { backgroundColor: Colors.light.card },
           headerAnimatedStyle,
         ]}>
         {headerImage}

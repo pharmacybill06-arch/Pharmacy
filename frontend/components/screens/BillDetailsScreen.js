@@ -13,7 +13,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppBar from '@/components/ui/AppBar';
 import Card from '@/components/ui/Card';
 import Chip from '@/components/ui/Chip';
@@ -25,7 +25,7 @@ import ProductAutocomplete from '@/components/ui/ProductAutocomplete';
 import { billApi } from '@/services/api';
 import { ddmmyyyyToIso, formatDDMMYYYY, isoToDdmmyyyy } from '@/utils/dateFormat';
 import { useToast } from '@/contexts/ToastContext';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 
 
@@ -45,7 +45,7 @@ function QuickDateModal({ visible, label, value, onClose, onSave, saving }) {
             <View style={styles.modalHeader}>
               <ThemedText style={styles.modalTitle}>Fix {label}</ThemedText>
               <Pressable onPress={onClose} hitSlop={8}>
-                <Ionicons name="close" size={22} color="#64748B" />
+                <MaterialIcons name="close" size={24} color={Colors.light.textMuted} />
               </Pressable>
             </View>
             <DateField label={label} value={local} onChange={setLocal} />
@@ -87,7 +87,7 @@ function HeaderEditModal({ visible, bill, userId, onClose, onSave, saving }) {
             <View style={styles.modalHeader}>
               <ThemedText style={styles.modalTitle}>Edit Bill Details</ThemedText>
               <Pressable onPress={onClose} hitSlop={8}>
-                <Ionicons name="close" size={22} color="#64748B" />
+                <MaterialIcons name="close" size={24} color={Colors.light.textMuted} />
               </Pressable>
             </View>
 
@@ -172,9 +172,9 @@ function ItemEditModal({ visible, item, userId, onClose, onSave, saving }) {
         <Pressable style={styles.modalOverlay} onPress={onClose}>
           <Pressable style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
             <View style={styles.modalHeader}>
-              <ThemedText style={styles.modalTitle} numberOfLines={1}>{item.name}</ThemedText>
+              <ThemedText style={styles.modalTitle}>{item.name}</ThemedText>
               <Pressable onPress={onClose} hitSlop={8}>
-                <Ionicons name="close" size={22} color="#64748B" />
+                <MaterialIcons name="close" size={24} color={Colors.light.textMuted} />
               </Pressable>
             </View>
 
@@ -185,13 +185,13 @@ function ItemEditModal({ visible, item, userId, onClose, onSave, saving }) {
                 value={itemName}
                 onChangeText={setItemName}
                 onProductSelect={handleProductSelect}
-                placeholder="Search to re-link this line to a product"
+                placeholder="Search product"
               />
               {productId && productId !== item.productId && (
                 <View style={styles.editWarningBox}>
-                  <Ionicons name="swap-horizontal-outline" size={14} color={Colors.light.primary} />
+                  <MaterialIcons name="swap-horiz" size={16} color={Colors.light.primary} />
                   <ThemedText style={[styles.editWarningText, { color: Colors.light.primary }]}>
-                    This will move this line's stock onto the newly picked product.
+                    Is line ka stock naye product me chala jayega.
                   </ThemedText>
                 </View>
               )}
@@ -218,9 +218,9 @@ function ItemEditModal({ visible, item, userId, onClose, onSave, saving }) {
               </View>
 
               <View style={styles.editWarningBox}>
-                <Ionicons name="information-circle-outline" size={14} color="#64748B" />
+                <MaterialIcons name="info-outline" size={16} color={Colors.light.textMuted} />
                 <ThemedText style={styles.editWarningText}>
-                  Batch/expiry/quantity corrections flow through to stock automatically.
+                  Batch, expiry ya qty badalne par stock apne aap theek ho jata hai.
                 </ThemedText>
               </View>
 
@@ -256,12 +256,12 @@ function HistoryModal({ visible, history, onClose }) {
           <View style={styles.modalHeader}>
             <ThemedText style={styles.modalTitle}>Edit History</ThemedText>
             <Pressable onPress={onClose} hitSlop={8}>
-              <Ionicons name="close" size={22} color="#64748B" />
+              <MaterialIcons name="close" size={24} color={Colors.light.textMuted} />
             </Pressable>
           </View>
           <ScrollView style={{ maxHeight: 400 }}>
             {history.length === 0 && (
-              <ThemedText style={styles.emptyHistoryText}>No edits recorded yet.</ThemedText>
+              <ThemedText style={styles.emptyHistoryText}>Abhi tak koi badlav nahi hua.</ThemedText>
             )}
             {history.map((h) => (
               <View key={h.id} style={styles.historyRow}>
@@ -298,7 +298,7 @@ const ItemRow = ({ item, onPress }) => (
       </ThemedText>
     </View>
     <ThemedText style={styles.itemTotal}>₹{item.itemTotal}</ThemedText>
-    <Ionicons name="chevron-forward" size={16} color="#CBD5E1" />
+    <MaterialIcons name="chevron-right" size={16} color={Colors.light.textMuted} />
   </Pressable>
 );
 
@@ -372,7 +372,7 @@ export default function BillDetailsScreen({
         <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
           <AppBar title="Bill Details" onBack={onBack} />
           <View style={styles.emptyContainer}>
-            <ThemedText style={styles.emptyText}>No bill data</ThemedText>
+            <ThemedText style={styles.emptyText}>Bill nahi mila</ThemedText>
           </View>
         </SafeAreaView>
       </ThemedView>
@@ -395,7 +395,7 @@ export default function BillDetailsScreen({
       await refetchAfterEdit();
       if (result.warnings?.length) toast.warning(result.warnings.join('\n'));
     } catch (err) {
-      toast.error(err.message || 'Failed to save date.');
+      toast.error(err.message || 'Date save nahi hui.');
     } finally {
       setSaving(false);
     }
@@ -408,7 +408,7 @@ export default function BillDetailsScreen({
       setHeaderModalVisible(false);
       await refetchAfterEdit();
     } catch (err) {
-      toast.error(err.message || 'Failed to save changes.');
+      toast.error(err.message || 'Badlav save nahi hue.');
     } finally {
       setSaving(false);
     }
@@ -424,7 +424,7 @@ export default function BillDetailsScreen({
         toast.warning(result.warnings.join('\n'));
       }
     } catch (err) {
-      toast.error(err.message || 'Failed to save item.');
+      toast.error(err.message || 'Item save nahi hua.');
     } finally {
       setSaving(false);
     }
@@ -436,7 +436,7 @@ export default function BillDetailsScreen({
       setHistory(res.history || []);
       setHistoryModalVisible(true);
     } catch (err) {
-      toast.error('Failed to load edit history.');
+      toast.error('Edit history load nahi hui.');
     }
   };
 
@@ -446,7 +446,7 @@ export default function BillDetailsScreen({
         <AppBar
           title="Bill Details"
           onBack={onBack}
-          rightIcon="share-outline"
+          rightIcon="share"
           onRightPress={onShare}
         />
 
@@ -470,14 +470,14 @@ export default function BillDetailsScreen({
 
             <View style={styles.summaryInfo}>
               <View style={styles.summaryRow}>
-                <Ionicons name="storefront-outline" size={16} color="#64748B" />
+                <MaterialIcons name="store" size={16} color={Colors.light.textMuted} />
                 <ThemedText style={styles.summaryLabel}>
                   {currentBill.distributor?.name || currentBill.pharmacyName || 'Unknown Pharmacy'}
                 </ThemedText>
               </View>
 
               <View style={styles.summaryRow}>
-                <Ionicons name="receipt-outline" size={16} color="#64748B" />
+                <MaterialIcons name="receipt-long" size={16} color={Colors.light.textMuted} />
                 <ThemedText style={styles.summaryMeta}>
                   Invoice #{currentBill.invoiceNumber || 'N/A'}
                 </ThemedText>
@@ -487,7 +487,7 @@ export default function BillDetailsScreen({
                   never silently replaced by the upload date: a bill whose date could not
                   be read says so, so it can be corrected with the pencil. */}
               <View style={styles.summaryRow}>
-                <Ionicons name="calendar-outline" size={16} color="#64748B" />
+                <MaterialIcons name="event" size={16} color={Colors.light.textMuted} />
                 <ThemedText style={styles.summaryMetaLabel}>Invoice date</ThemedText>
                 <ThemedText
                   style={[
@@ -495,7 +495,7 @@ export default function BillDetailsScreen({
                     !currentBill.invoiceDate && styles.summaryMetaMissing,
                   ]}
                 >
-                  {isoToDdmmyyyy(currentBill.invoiceDate) || 'Not on bill — tap to add'}
+                  {isoToDdmmyyyy(currentBill.invoiceDate) || 'Tap to add'}
                 </ThemedText>
                 <Pressable
                   hitSlop={8}
@@ -504,7 +504,7 @@ export default function BillDetailsScreen({
                     setQuickDateModal({ visible: true, field: 'invoiceDate', label: 'Invoice Date' })
                   }
                 >
-                  <Ionicons name="pencil" size={13} color={Colors.light.primary} />
+                  <MaterialIcons name="edit" size={16} color={Colors.light.primary} />
                 </Pressable>
               </View>
 
@@ -512,7 +512,7 @@ export default function BillDetailsScreen({
                   from the invoice date, so it gets its own labelled row rather than
                   standing in for one. */}
               <View style={styles.summaryRow}>
-                <Ionicons name="cloud-upload-outline" size={16} color={Colors.light.iconMuted} />
+                <MaterialIcons name="cloud-upload" size={16} color={Colors.light.iconMuted} />
                 <ThemedText style={styles.summaryMetaLabel}>Added to app</ThemedText>
                 <ThemedText style={[styles.summaryMeta, styles.summaryMetaSubtle]}>
                   {formatDDMMYYYY(currentBill.createdAt) || '—'}
@@ -521,7 +521,7 @@ export default function BillDetailsScreen({
 
               {currentBill.dueDate && (
                 <View style={styles.summaryRow}>
-                  <Ionicons name="alarm-outline" size={16} color="#64748B" />
+                  <MaterialIcons name="alarm" size={16} color={Colors.light.textMuted} />
                   <ThemedText style={styles.summaryMetaLabel}>Due date</ThemedText>
                   <ThemedText style={styles.summaryMeta}>
                     {isoToDdmmyyyy(currentBill.dueDate)}
@@ -531,14 +531,14 @@ export default function BillDetailsScreen({
                     style={styles.quickEditPencil}
                     onPress={() => setQuickDateModal({ visible: true, field: 'dueDate', label: 'Due Date' })}
                   >
-                    <Ionicons name="pencil" size={13} color={Colors.light.primary} />
+                    <MaterialIcons name="edit" size={16} color={Colors.light.primary} />
                   </Pressable>
                 </View>
               )}
             </View>
 
             <Pressable style={styles.editDetailsLink} onPress={() => setHeaderModalVisible(true)}>
-              <ThemedText style={styles.editDetailsLinkText}>Edit bill details</ThemedText>
+              <ThemedText style={styles.editDetailsLinkText}>Edit Bill Details</ThemedText>
             </Pressable>
           </Card>
 
@@ -546,7 +546,7 @@ export default function BillDetailsScreen({
           {currentBill.items && currentBill.items.length > 0 && (
             <Card style={styles.itemsCard}>
               <View style={styles.cardHeaderRow}>
-                <Ionicons name="list-outline" size={20} color={Colors.light.primary} />
+                <MaterialIcons name="format-list-bulleted" size={20} color={Colors.light.primary} />
                 <ThemedText style={styles.cardTitle}>Items</ThemedText>
                 <ThemedText style={styles.cardHeaderHint}>Tap to edit</ThemedText>
               </View>
@@ -562,7 +562,7 @@ export default function BillDetailsScreen({
           {/* Totals Card */}
           <Card style={styles.totalsCard}>
             <View style={styles.cardHeaderRow}>
-              <Ionicons name="calculator-outline" size={20} color={Colors.light.primary} />
+              <MaterialIcons name="calculate" size={20} color={Colors.light.primary} />
               <ThemedText style={styles.cardTitle}>Totals</ThemedText>
             </View>
 
@@ -588,8 +588,8 @@ export default function BillDetailsScreen({
           </Card>
 
           <Pressable style={styles.historyLink} onPress={openHistory}>
-            <Ionicons name="time-outline" size={16} color="#64748B" />
-            <ThemedText style={styles.historyLinkText}>View edit history</ThemedText>
+            <MaterialIcons name="schedule" size={16} color={Colors.light.textMuted} />
+            <ThemedText style={styles.historyLinkText}>View Edit History</ThemedText>
           </Pressable>
 
           {/* Bottom Spacer for Sticky Actions */}
@@ -600,7 +600,7 @@ export default function BillDetailsScreen({
         <View style={[styles.stickyActions, { paddingBottom: 16 + insets.bottom }]}>
           <PrimaryButton
             title="Export PDF"
-            icon="download-outline"
+            icon="file-download"
             onPress={onExportPdf}
           />
 
@@ -608,7 +608,7 @@ export default function BillDetailsScreen({
 
           <SecondaryButton
             title="Full Edit"
-            icon="create-outline"
+            icon="edit"
             onPress={() => onEdit?.(currentBill)}
           />
         </View>
@@ -650,7 +650,7 @@ export default function BillDetailsScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Colors.light.surface,
   },
   safeArea: {
     flex: 1,
@@ -660,13 +660,13 @@ const styles = StyleSheet.create({
     paddingBottom: 160,
   },
   summaryCard: {
-    marginBottom: 16,
+    marginBottom: 12,
     alignItems: 'center',
   },
   amountLarge: {
-    fontSize: 28,
+    fontSize: FontSize.title,
     fontWeight: '900',
-    color: '#0F172A',
+    color: Colors.light.text,
     marginBottom: 12,
   },
   paymentTypeContainer: {
@@ -675,7 +675,7 @@ const styles = StyleSheet.create({
   summaryDivider: {
     width: '100%',
     height: 1,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.light.border,
     marginBottom: 16,
   },
   summaryInfo: {
@@ -688,25 +688,25 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   summaryLabel: {
-    fontSize: 15,
+    fontSize: FontSize.heading,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   summaryMeta: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.light.textMuted,
   },
   // Fixed-width label so the two date rows line up under each other.
   summaryMetaLabel: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '600',
     color: Colors.light.textMuted,
     width: 86,
   },
   // A missing invoice date is a prompt to fix it, not a neutral blank.
   summaryMetaMissing: {
-    color: '#B45309',
+    color: Colors.light.warning,
     fontStyle: 'italic',
   },
   // The upload date is context, not the headline fact.
@@ -716,7 +716,7 @@ const styles = StyleSheet.create({
   },
   quickEditPencil: {
     backgroundColor: Colors.light.primaryLight,
-    borderRadius: 6,
+    borderRadius: Radius.sm,
     padding: 4,
   },
   editDetailsLink: {
@@ -724,12 +724,12 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   editDetailsLinkText: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '700',
     color: Colors.light.primary,
   },
   itemsCard: {
-    marginBottom: 16,
+    marginBottom: 12,
   },
   cardHeaderRow: {
     flexDirection: 'row',
@@ -738,18 +738,18 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   cardTitle: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '800',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   cardHeaderHint: {
     marginLeft: 'auto',
-    fontSize: 11,
+    fontSize: FontSize.small,
     fontWeight: '600',
     color: Colors.light.textMuted,
   },
   itemsList: {
-    gap: 10,
+    gap: 12,
   },
   itemRow: {
     flexDirection: 'row',
@@ -757,7 +757,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.light.lightGray,
     gap: 8,
   },
   itemLeft: {
@@ -765,23 +765,23 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   itemName: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#0F172A',
+    color: Colors.light.text,
     marginBottom: 4,
   },
   itemMeta: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.light.textMuted,
   },
   itemTotal: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '800',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   totalsCard: {
-    marginBottom: 16,
+    marginBottom: 12,
   },
   totalsBreakdown: {
     gap: 10,
@@ -792,29 +792,29 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   totalLabel: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.light.textMuted,
   },
   totalValue: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   grandTotalDivider: {
     height: 1,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.light.border,
     marginVertical: 4,
   },
   grandTotalLabel: {
-    fontSize: 16,
+    fontSize: FontSize.heading,
     fontWeight: '800',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   grandTotalValue: {
-    fontSize: 16,
+    fontSize: FontSize.heading,
     fontWeight: '900',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   historyLink: {
     flexDirection: 'row',
@@ -824,9 +824,9 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   historyLinkText: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.light.textMuted,
   },
   bottomSpacer: {
     height: 20,
@@ -836,10 +836,10 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.light.card,
     padding: 16,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: Colors.light.border,
   },
   buttonSpacer: {
     height: 10,
@@ -850,36 +850,36 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   emptyText: {
-    fontSize: 16,
+    fontSize: FontSize.heading,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.light.textMuted,
   },
 
   // Modals
   modalKeyboardView: { flex: 1 },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(15,23,42,0.5)', justifyContent: 'center', padding: 24 },
-  modalCard: { backgroundColor: '#FFFFFF', borderRadius: 20, padding: 20, maxHeight: '85%' },
+  modalOverlay: { flex: 1, backgroundColor: Colors.light.overlay, justifyContent: 'center', padding: 24 },
+  modalCard: { backgroundColor: Colors.light.card, borderRadius: Radius.md, padding: 20, maxHeight: '85%' },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-  modalTitle: { fontSize: 17, fontWeight: '700', color: '#0F172A', flex: 1, marginRight: 8 },
+  modalTitle: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.text, flex: 1, marginRight: 8 },
   fieldLabel: {
-    fontSize: 11, fontWeight: '700', color: '#64748B', textTransform: 'uppercase',
-    letterSpacing: 0.4, marginBottom: 6, marginTop: 8,
+    fontSize: FontSize.small, fontWeight: '700', color: Colors.light.textMuted, textTransform: 'uppercase',
+ marginBottom: 6, marginTop: 8,
   },
   textInput: {
-    backgroundColor: '#F8FAFC', borderRadius: 12, padding: 13, borderWidth: 1.5,
-    borderColor: '#E2E8F0', fontSize: 14, color: '#0F172A', marginBottom: 4,
+    backgroundColor: Colors.light.surface, borderRadius: Radius.sm, padding: 13, borderWidth: 1.5,
+    borderColor: Colors.light.border, fontSize: FontSize.body, color: Colors.light.text, marginBottom: 4,
   },
   row: { flexDirection: 'row', gap: 10 },
   editWarningBox: {
     flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, marginBottom: 14,
   },
-  editWarningText: { fontSize: 11, color: Colors.light.textMuted, flex: 1 },
+  editWarningText: { fontSize: FontSize.small, color: Colors.light.textMuted, flex: 1 },
 
-  emptyHistoryText: { fontSize: 13, color: Colors.light.textMuted, textAlign: 'center', paddingVertical: 24 },
-  historyRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
+  emptyHistoryText: { fontSize: FontSize.body, color: Colors.light.textMuted, textAlign: 'center', paddingVertical: 24 },
+  historyRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: Colors.light.lightGray },
   historyRowTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  historyField: { fontSize: 12, fontWeight: '700', color: Colors.light.primary, textTransform: 'capitalize' },
-  historyDate: { fontSize: 11, color: Colors.light.textMuted },
-  historyChange: { fontSize: 13, color: '#334155', marginTop: 3 },
-  historyNote: { fontSize: 11, color: '#B45309', marginTop: 3 },
+  historyField: { fontSize: FontSize.small, fontWeight: '700', color: Colors.light.primary, textTransform: 'capitalize' },
+  historyDate: { fontSize: FontSize.small, color: Colors.light.textMuted },
+  historyChange: { fontSize: FontSize.body, color: Colors.light.textMuted, marginTop: 3 },
+  historyNote: { fontSize: FontSize.small, color: Colors.light.warning, marginTop: 3 },
 });

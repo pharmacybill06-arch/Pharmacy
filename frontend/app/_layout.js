@@ -121,9 +121,9 @@ function ShareIntentBridge() {
             onSaved={({ distributor, duplicateWarning }) => {
               clearPendingShare();
               if (duplicateWarning) {
-                toast.warning(`Saved for ${distributor.name} — a payment with the same amount and date already exists.`, 'Possible duplicate');
+                toast.warning(`${distributor.name} ke liye save ho gaya. Isi amount aur date ka ek payment pehle se hai.`, 'Possible Duplicate');
               } else {
-                toast.success(`Payment recorded for ${distributor.name}`, 'Saved');
+                toast.success(`${distributor.name} ka payment save ho gaya`, 'Saved');
               }
             }}
           />
@@ -158,7 +158,7 @@ export default function RootLayout() {
                 <Stack.Screen name="products" options={{ headerShown: false, title: 'Products' }} />
                 <Stack.Screen name="distributors" options={{ headerShown: false }} />
                 <Stack.Screen name="bills" options={{ headerShown: false, title: 'All Bills' }} />
-                <Stack.Screen name="needs-details" options={{ headerShown: false, title: 'Bills me details baaki' }} />
+                <Stack.Screen name="needs-details" options={{ headerShown: false, title: 'Bills With Missing Details' }} />
                 <Stack.Screen name="payments" options={{ headerShown: false, title: 'Payments' }} />
                 <Stack.Screen name="ledger" options={{ headerShown: false, title: 'Distributor Payments' }} />
                 <Stack.Screen name="sales" options={{ headerShown: false, title: 'Daily Sales' }} />

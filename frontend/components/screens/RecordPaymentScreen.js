@@ -12,7 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
 import AppBar from '@/components/ui/AppBar';
@@ -22,14 +22,14 @@ import DateField from '@/components/ui/DateField';
 import { ddmmyyyyToIso, isoToDdmmyyyy, formatDDMMYYYY } from '@/utils/dateFormat';
 import { checkPaymentDate, todayIstDDMMYYYY, DATE_MESSAGES } from '@/utils/dateRules';
 import { ledgerApi } from '@/services/api';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 const MODES = [
-  { key: 'upi', label: 'UPI', icon: 'phone-portrait-outline' },
-  { key: 'cash', label: 'Cash', icon: 'cash-outline' },
-  { key: 'cheque', label: 'Cheque', icon: 'document-text-outline' },
-  { key: 'neft_rtgs', label: 'NEFT/RTGS', icon: 'swap-horizontal-outline' },
-  { key: 'credit_note', label: 'Credit Note', icon: 'receipt-outline' },
+  { key: 'upi', label: 'UPI', icon: 'smartphone' },
+  { key: 'cash', label: 'Cash', icon: 'payments' },
+  { key: 'cheque', label: 'Cheque', icon: 'description' },
+  { key: 'neft_rtgs', label: 'NEFT/RTGS', icon: 'swap-horiz' },
+  { key: 'credit_note', label: 'Credit Note', icon: 'receipt-long' },
 ];
 
 const REFERENCE_LABEL = {
@@ -198,14 +198,14 @@ export default function RecordPaymentScreen({
       if (source === 'camera') {
         const perm = await ImagePicker.requestCameraPermissionsAsync();
         if (!perm.granted) {
-          setFormError('Camera access is off. Allow it in settings to photograph the receipt.');
+          setFormError('Camera ki permission band hai. Settings me allow karein.');
           return;
         }
         result = await ImagePicker.launchCameraAsync({ quality: 0.9 });
       } else {
         const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (!perm.granted) {
-          setFormError('Photo library access is off. Allow it in settings to attach a screenshot.');
+          setFormError('Gallery ki permission band hai. Settings me allow karein.');
           return;
         }
         result = await ImagePicker.launchImageLibraryAsync({ quality: 0.9 });
@@ -223,7 +223,7 @@ export default function RecordPaymentScreen({
       setAttachment({ uri: manipulated.uri, mimeType: 'image/jpeg', source });
     } catch (err) {
       console.error('Attachment capture failed:', err);
-      setFormError('Could not capture the attachment. Please try again.');
+      setFormError('Photo nahi jud payi. Dobara try karein.');
     }
   }, []);
 
@@ -231,12 +231,12 @@ export default function RecordPaymentScreen({
 
   const validate = useCallback(() => {
     if (!amountNum || amountNum <= 0) {
-      setFieldErrors({ amount: 'Enter an amount greater than zero.' });
+      setFieldErrors({ amount: '0 se zyada amount bharein.' });
       setFormError(null);
       return false;
     }
     if (!ddmmyyyyToIso(dateStr)) {
-      setFieldErrors({ dateStr: 'Enter the date as DD-MM-YYYY.' });
+      setFieldErrors({ dateStr: 'Date DD-MM-YYYY me bharein.' });
       setFormError(null);
       return false;
     }
@@ -247,7 +247,7 @@ export default function RecordPaymentScreen({
     }
     if (allocationMode === 'manual' && manualTotal > amountNum + 0.01) {
       setFieldErrors({});
-      setFormError('The amounts you allocated add up to more than the payment amount.');
+      setFormError('Bills par lagaya amount payment se zyada hai.');
       return false;
     }
     if (allocationMode === 'current' && currentBillTotal > amountNum + 0.01) {
@@ -275,7 +275,7 @@ export default function RecordPaymentScreen({
         attachmentPath = await onUploadAttachment(userId, attachment.uri, attachment.mimeType);
       } catch {
         setUploading(false);
-        setFormError('Could not upload the attachment. You can save without it and add it later.');
+        setFormError('Photo upload nahi hui. Bina photo save karke baad me jod sakte hain.');
         return;
       }
       setUploading(false);
@@ -331,9 +331,9 @@ export default function RecordPaymentScreen({
 
             {seed && (
               <View style={styles.scannedBanner}>
-                <Ionicons name="scan-outline" size={18} color="#047857" />
+                <MaterialIcons name="document-scanner" size={20} color={Colors.light.success} />
                 <ThemedText style={styles.scannedBannerText}>
-                  Filled from your payment screenshot — check the details and save.
+                  Screenshot se bhara hai. Check karke save karein.
                 </ThemedText>
               </View>
             )}
@@ -341,10 +341,10 @@ export default function RecordPaymentScreen({
             {/* Non-blocking error banner — replaces the Alerts this screen used to throw */}
             {formError && (
               <View style={styles.errorBanner}>
-                <Ionicons name="alert-circle" size={18} color="#B91C1C" />
+                <MaterialIcons name="error" size={20} color={Colors.light.danger} />
                 <ThemedText style={styles.errorBannerText}>{formError}</ThemedText>
                 <Pressable onPress={() => setFormError(null)} hitSlop={8}>
-                  <Ionicons name="close" size={16} color="#B91C1C" />
+                  <MaterialIcons name="close" size={16} color={Colors.light.danger} />
                 </Pressable>
               </View>
             )}
@@ -371,7 +371,7 @@ export default function RecordPaymentScreen({
               <DateField label="Payment Date" value={dateStr} onChange={setDateStr} required />
               {dateCheck.isPostDated && (
                 <View style={styles.postDatedBadge}>
-                  <Ionicons name="calendar-outline" size={13} color={Colors.light.primary} />
+                  <MaterialIcons name="event" size={16} color={Colors.light.primary} />
                   <ThemedText style={styles.postDatedText}>{DATE_MESSAGES.postDatedCheque}</ThemedText>
                 </View>
               )}
@@ -390,7 +390,7 @@ export default function RecordPaymentScreen({
                     style={[styles.modeChip, mode === m.key && styles.modeChipActive]}
                     onPress={() => setMode(m.key)}
                   >
-                    <Ionicons name={m.icon} size={16} color={mode === m.key ? '#FFFFFF' : Colors.light.primary} />
+                    <MaterialIcons name={m.icon} size={16} color={mode === m.key ? Colors.light.primary : Colors.light.textMuted} />
                     <ThemedText style={[styles.modeChipText, mode === m.key && styles.modeChipTextActive]}>
                       {m.label}
                     </ThemedText>
@@ -418,31 +418,31 @@ export default function RecordPaymentScreen({
                 <View style={styles.attachmentPreviewRow}>
                   <Image source={{ uri: attachment.uri }} style={styles.attachmentPreview} />
                   <Pressable onPress={removeAttachment} style={styles.attachmentRemove}>
-                    <Ionicons name="close-circle" size={22} color="#DC2626" />
+                    <MaterialIcons name="cancel" size={24} color={Colors.light.danger} />
                   </Pressable>
                 </View>
               ) : (
                 <View style={styles.attachmentButtons}>
                   {(mode === 'upi' || mode === 'neft_rtgs') && (
                     <Pressable style={styles.attachmentButton} onPress={() => requestAttachment('gallery')}>
-                      <Ionicons name="image-outline" size={18} color={Colors.light.primary} />
+                      <MaterialIcons name="image" size={20} color={Colors.light.primary} />
                       <ThemedText style={styles.attachmentButtonText}>Attach Screenshot</ThemedText>
                     </Pressable>
                   )}
                   {(mode === 'cash' || mode === 'cheque') && (
                     <Pressable style={styles.attachmentButton} onPress={() => requestAttachment('camera')}>
-                      <Ionicons name="camera-outline" size={18} color={Colors.light.primary} />
+                      <MaterialIcons name="photo-camera" size={20} color={Colors.light.primary} />
                       <ThemedText style={styles.attachmentButtonText}>Photograph Receipt</ThemedText>
                     </Pressable>
                   )}
                   {mode === 'credit_note' && (
                     <>
                       <Pressable style={styles.attachmentButton} onPress={() => requestAttachment('camera')}>
-                        <Ionicons name="camera-outline" size={18} color={Colors.light.primary} />
+                        <MaterialIcons name="photo-camera" size={20} color={Colors.light.primary} />
                         <ThemedText style={styles.attachmentButtonText}>Take Photo</ThemedText>
                       </Pressable>
                       <Pressable style={styles.attachmentButton} onPress={() => requestAttachment('gallery')}>
-                        <Ionicons name="image-outline" size={18} color={Colors.light.primary} />
+                        <MaterialIcons name="image" size={20} color={Colors.light.primary} />
                         <ThemedText style={styles.attachmentButtonText}>From Gallery</ThemedText>
                       </Pressable>
                     </>
@@ -466,9 +466,9 @@ export default function RecordPaymentScreen({
 
               {allocationMode === 'later' ? (
                 <View style={styles.laterNotice}>
-                  <Ionicons name="time-outline" size={16} color="#D97706" />
+                  <MaterialIcons name="schedule" size={16} color={Colors.light.warning} />
                   <ThemedText style={styles.laterNoticeText}>
-                    This payment will reduce the outstanding balance without settling specific bills. Allocate it later from the payment detail screen.
+                    Baaki kam ho jayega, par kisi bill par nahi lagega. Baad me payment khol kar bills par laga sakte hain.
                   </ThemedText>
                   <Pressable onPress={() => setAllocationMode(isEditing ? 'current' : 'auto')}>
                     <ThemedText style={styles.linkText}>Undo</ThemedText>
@@ -479,10 +479,10 @@ export default function RecordPaymentScreen({
               ) : allocationMode === 'current' ? (
                 <>
                   <View style={styles.autoNotice}>
-                    <ThemedText style={styles.autoNoticeText}>Abhi lagi hui allocation</ThemedText>
+                    <ThemedText style={styles.autoNoticeText}>Current Allocation</ThemedText>
                     <View style={{ flexDirection: 'row', gap: 14 }}>
                       <Pressable onPress={() => setAllocationMode('auto')}>
-                        <ThemedText style={styles.linkText}>FIFO se dobara</ThemedText>
+                        <ThemedText style={styles.linkText}>Redo FIFO</ThemedText>
                       </Pressable>
                       <Pressable onPress={enterManualMode}>
                         <ThemedText style={styles.linkText}>Customize</ThemedText>
@@ -551,7 +551,7 @@ export default function RecordPaymentScreen({
                 </>
               ) : targets.length === 0 ? (
                 <ThemedText style={styles.noTargetsText}>
-                  No open bills or opening balance to settle — this payment will be recorded as an advance.
+                  Koi khula bill nahi hai. Ye payment advance rahega.
                 </ThemedText>
               ) : (
                 <>
@@ -562,10 +562,10 @@ export default function RecordPaymentScreen({
                     return (
                       <View key={key} style={styles.allocationRow}>
                         <Pressable onPress={() => toggleManualTarget(target, !checked)} style={styles.checkbox}>
-                          <Ionicons
-                            name={checked ? 'checkbox' : 'square-outline'}
+                          <MaterialIcons
+                            name={checked ? 'check-box' : 'check-box-outline-blank'}
                             size={20}
-                            color={checked ? Colors.light.primary : '#CBD5E1'}
+                            color={checked ? Colors.light.primary : Colors.light.textMuted}
                           />
                         </Pressable>
                         <View style={styles.allocationLabelBlock}>
@@ -618,7 +618,7 @@ export default function RecordPaymentScreen({
           <View style={styles.buttonContainer}>
             <PrimaryButton
               title={isEditing ? 'Save Changes' : 'Save Payment'}
-              icon="checkmark"
+              icon="check"
               onPress={handleSave}
               loading={busy}
               disabled={busy}
@@ -629,8 +629,8 @@ export default function RecordPaymentScreen({
                 onPress={() => onArchive(existingPayment)}
                 disabled={busy}
               >
-                <Ionicons name="archive-outline" size={16} color="#B91C1C" />
-                <ThemedText style={styles.archiveButtonText}>Archive this payment</ThemedText>
+                <MaterialIcons name="archive" size={16} color={Colors.light.danger} />
+                <ThemedText style={styles.archiveButtonText}>Archive Payment</ThemedText>
               </Pressable>
             )}
           </View>
@@ -642,25 +642,25 @@ export default function RecordPaymentScreen({
 
 const styles = StyleSheet.create({
   scannedBanner: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#ECFDF5',
-    borderRadius: 12, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: '#A7F3D0',
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: Colors.light.successLight,
+    borderRadius: Radius.md, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: Colors.light.successBorder,
   },
-  scannedBannerText: { flex: 1, fontSize: 13, color: '#065F46' },
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  scannedBannerText: { flex: 1, fontSize: FontSize.body, color: Colors.light.success },
+  container: { flex: 1, backgroundColor: Colors.light.surface },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.light.dangerLight,
     borderWidth: 1,
-    borderColor: '#FECACA',
-    borderRadius: 10,
+    borderColor: Colors.light.dangerBorder,
+    borderRadius: Radius.md,
     paddingVertical: 10,
     paddingHorizontal: 12,
     marginBottom: 12,
   },
-  errorBannerText: { flex: 1, color: '#B91C1C', fontSize: 13, fontWeight: '600' },
-  fieldError: { color: '#B91C1C', fontSize: 12, fontWeight: '600', marginTop: 6 },
+  errorBannerText: { flex: 1, color: Colors.light.danger, fontSize: FontSize.body, fontWeight: '600' },
+  fieldError: { color: Colors.light.danger, fontSize: FontSize.small, fontWeight: '600', marginTop: 6 },
   archiveButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -669,81 +669,81 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     marginTop: 8,
   },
-  archiveButtonText: { color: '#B91C1C', fontSize: 14, fontWeight: '700' },
+  archiveButtonText: { color: Colors.light.danger, fontSize: FontSize.body, fontWeight: '700' },
   safeArea: { flex: 1 },
   scrollContent: { padding: 16, paddingBottom: 24 },
 
   distributorBanner: {
-    backgroundColor: Colors.light.primaryLight, borderRadius: 14, padding: 14, marginBottom: 16,
+    backgroundColor: Colors.light.primaryLight, borderRadius: Radius.md, padding: 14, marginBottom: 16,
     borderWidth: 1, borderColor: Colors.light.primaryBorder,
   },
-  distributorBannerLabel: { fontSize: 11, color: Colors.light.primary, textTransform: 'uppercase', letterSpacing: 0.4 },
-  distributorBannerName: { fontSize: 16, fontWeight: '700', color: Colors.light.primaryDark, marginTop: 2 },
+  distributorBannerLabel: { fontSize: FontSize.small, color: Colors.light.primary, textTransform: 'uppercase', },
+  distributorBannerName: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.primaryDark, marginTop: 2 },
 
   card: { padding: 16, marginBottom: 12 },
-  label: { fontSize: 12, fontWeight: '700', color: '#64748B', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 8 },
+  label: { fontSize: FontSize.small, fontWeight: '700', color: Colors.light.textMuted, textTransform: 'uppercase', marginBottom: 8 },
 
   amountRow: { flexDirection: 'row', alignItems: 'center' },
-  amountPrefix: { fontSize: 28, fontWeight: '700', color: '#0F172A', marginRight: 6 },
-  amountInput: { flex: 1, fontSize: 28, fontWeight: '700', color: '#0F172A', paddingVertical: 4 },
+  amountPrefix: { fontSize: FontSize.title, fontWeight: '700', color: Colors.light.text, marginRight: 6 },
+  amountInput: { flex: 1, fontSize: FontSize.title, fontWeight: '700', color: Colors.light.text, paddingVertical: 4 },
 
   modeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   modeChip: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    borderWidth: 1.5, borderColor: Colors.light.primaryBorder, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9,
+    borderWidth: 1.5, borderColor: Colors.light.primaryBorder, borderRadius: Radius.sm, paddingHorizontal: 12, paddingVertical: 9,
   },
-  modeChipActive: { backgroundColor: Colors.light.primary, borderColor: Colors.light.primary },
-  modeChipText: { fontSize: 12, fontWeight: '600', color: Colors.light.primary },
-  modeChipTextActive: { color: '#FFFFFF' },
+  modeChipActive: { backgroundColor: Colors.light.primaryLight, borderColor: Colors.light.primary },
+  modeChipText: { fontSize: FontSize.small, fontWeight: '600', color: Colors.light.primary },
+  modeChipTextActive: { color: Colors.light.primary, fontWeight: '700' },
 
   textInput: {
-    backgroundColor: '#F8FAFC', borderWidth: 1.5, borderColor: '#E2E8F0', borderRadius: 14,
-    paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, color: '#0F172A', fontWeight: '500',
+    backgroundColor: Colors.light.surface, borderWidth: 1.5, borderColor: Colors.light.border, borderRadius: Radius.sm,
+    paddingHorizontal: 14, paddingVertical: 12, fontSize: FontSize.body, color: Colors.light.text, fontWeight: '500',
   },
   textInputMultiline: { minHeight: 70, textAlignVertical: 'top' },
 
   attachmentButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   attachmentButton: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: '#F8FAFC', borderWidth: 1.5, borderColor: '#E2E8F0', borderRadius: 14,
+    backgroundColor: Colors.light.surface, borderWidth: 1.5, borderColor: Colors.light.border, borderRadius: Radius.sm,
     paddingHorizontal: 14, paddingVertical: 12,
   },
-  attachmentButtonText: { fontSize: 13, fontWeight: '600', color: Colors.light.primary },
+  attachmentButtonText: { fontSize: FontSize.body, fontWeight: '600', color: Colors.light.primary },
   attachmentPreviewRow: { flexDirection: 'row', alignItems: 'center' },
-  attachmentPreview: { width: 72, height: 72, borderRadius: 12, backgroundColor: '#F1F5F9' },
+  attachmentPreview: { width: 72, height: 72, borderRadius: Radius.md, backgroundColor: Colors.light.lightGray },
   attachmentRemove: { marginLeft: 12 },
 
   allocationHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  linkText: { fontSize: 12, fontWeight: '700', color: Colors.light.primary },
-  laterNotice: { backgroundColor: '#FFFBEB', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#FDE68A', gap: 6 },
-  laterNoticeText: { fontSize: 12, color: '#92400E', lineHeight: 17 },
-  noTargetsText: { fontSize: 12, color: Colors.light.textMuted },
+  linkText: { fontSize: FontSize.small, fontWeight: '700', color: Colors.light.primary },
+  laterNotice: { backgroundColor: Colors.light.warningLight, borderRadius: Radius.sm, padding: 12, borderWidth: 1, borderColor: Colors.light.warningBorder, gap: 6 },
+  laterNoticeText: { fontSize: FontSize.small, color: Colors.light.warning, },
+  noTargetsText: { fontSize: FontSize.small, color: Colors.light.textMuted },
   autoNotice: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  autoNoticeText: { fontSize: 11, color: Colors.light.textMuted, fontStyle: 'italic' },
+  autoNoticeText: { fontSize: FontSize.small, color: Colors.light.textMuted, fontStyle: 'italic' },
 
   allocationRow: {
     flexDirection: 'row', alignItems: 'center', paddingVertical: 10,
-    borderTopWidth: 1, borderTopColor: '#F1F5F9',
+    borderTopWidth: 1, borderTopColor: Colors.light.lightGray,
   },
   checkbox: { marginRight: 10 },
   allocationLabelBlock: { flex: 1 },
-  allocationLabel: { fontSize: 13, fontWeight: '600', color: '#0F172A' },
-  allocationRemaining: { fontSize: 11, color: Colors.light.textMuted, marginTop: 1 },
-  allocationAutoAmount: { fontSize: 13, fontWeight: '700', color: '#059669' },
+  allocationLabel: { fontSize: FontSize.body, fontWeight: '600', color: Colors.light.text },
+  allocationRemaining: { fontSize: FontSize.small, color: Colors.light.textMuted, marginTop: 1 },
+  allocationAutoAmount: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.success },
   allocationInput: {
-    width: 90, backgroundColor: '#F8FAFC', borderWidth: 1.5, borderColor: '#E2E8F0', borderRadius: 10,
-    paddingHorizontal: 10, paddingVertical: 8, fontSize: 13, color: '#0F172A', textAlign: 'right', fontWeight: '600',
+    width: 90, backgroundColor: Colors.light.surface, borderWidth: 1.5, borderColor: Colors.light.border, borderRadius: Radius.sm,
+    paddingHorizontal: 10, paddingVertical: 8, fontSize: FontSize.body, color: Colors.light.text, textAlign: 'right', fontWeight: '600',
   },
-  onAccountNotice: { marginTop: 8, backgroundColor: Colors.light.primaryLight, borderRadius: 10, padding: 10 },
-  onAccountText: { fontSize: 11, color: Colors.light.primary, fontWeight: '600' },
-  afterDateNote: { fontSize: 11, color: '#B45309', fontWeight: '600', marginTop: 2 },
+  onAccountNotice: { marginTop: 8, backgroundColor: Colors.light.primaryLight, borderRadius: Radius.sm, padding: 10 },
+  onAccountText: { fontSize: FontSize.small, color: Colors.light.primary, fontWeight: '600' },
+  afterDateNote: { fontSize: FontSize.small, color: Colors.light.warning, fontWeight: '600', marginTop: 2 },
   postDatedBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', marginTop: 8,
-    backgroundColor: Colors.light.primaryLight, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4,
+    backgroundColor: Colors.light.primaryLight, borderRadius: Radius.sm, paddingHorizontal: 10, paddingVertical: 4,
     borderWidth: 1, borderColor: Colors.light.primaryBorder,
   },
-  postDatedText: { fontSize: 12, color: Colors.light.primaryDark, fontWeight: '700' },
-  manualTotalText: { fontSize: 12, color: '#64748B', marginTop: 10, textAlign: 'right', fontWeight: '600' },
+  postDatedText: { fontSize: FontSize.small, color: Colors.light.primaryDark, fontWeight: '700' },
+  manualTotalText: { fontSize: FontSize.small, color: Colors.light.textMuted, marginTop: 10, textAlign: 'right', fontWeight: '600' },
 
-  buttonContainer: { padding: 16, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#E2E8F0' },
+  buttonContainer: { padding: 16, backgroundColor: Colors.light.card, borderTopWidth: 1, borderTopColor: Colors.light.border },
 });

@@ -14,12 +14,12 @@ import {
 import BottomInsetSpacer from '@/components/ui/BottomInsetSpacer';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '../../constants/theme';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useAuth } from '../../contexts/AuthContext';
 import { productApi } from '../../services/api';
 import AppBar from '@/components/ui/AppBar';
 import { useToast } from '@/contexts/ToastContext';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * InventoryScreen
@@ -197,7 +197,7 @@ export default function InventoryScreen() {
 
           {item.minStock && (
             <View style={styles.minStockRow}>
-              <Ionicons name="alert-circle-outline" size={14} color={Colors.light.gray} />
+              <MaterialIcons name="error-outline" size={16} color={Colors.light.gray} />
               <Text style={styles.minStockText}>
                 Min Stock: {item.minStock} {item.unit || 'units'}
               </Text>
@@ -214,7 +214,7 @@ export default function InventoryScreen() {
               setModalVisible(true);
             }}
           >
-            <Ionicons name="create-outline" size={16} color={Colors.light.primary} />
+            <MaterialIcons name="edit" size={16} color={Colors.light.primary} />
             <Text style={styles.actionButtonText}>Adjust Stock</Text>
           </TouchableOpacity>
 
@@ -227,7 +227,7 @@ export default function InventoryScreen() {
               })
             }
           >
-            <Ionicons name="pencil-outline" size={16} color={Colors.light.primary} />
+            <MaterialIcons name="edit" size={16} color={Colors.light.primary} />
             <Text style={styles.actionButtonText}>Edit</Text>
           </TouchableOpacity>
 
@@ -235,7 +235,7 @@ export default function InventoryScreen() {
             style={[styles.actionButton, styles.deleteButton]}
             onPress={() => handleDeleteProduct(item.id, item.name)}
           >
-            <Ionicons name="trash-outline" size={16} color={Colors.light.danger} />
+            <MaterialIcons name="delete-outline" size={16} color={Colors.light.danger} />
             <Text style={[styles.actionButtonText, styles.dangerText]}>Delete</Text>
           </TouchableOpacity>
         </View>
@@ -245,7 +245,7 @@ export default function InventoryScreen() {
 
   const renderEmptyState = () => (
     <View style={styles.emptyState}>
-      <Ionicons name="cube-outline" size={64} color={Colors.light.gray} />
+      <MaterialIcons name="inventory-2" size={48} color={Colors.light.gray} />
       <Text style={styles.emptyTitle}>No Products</Text>
       <Text style={styles.emptySubtitle}>
         {searchQuery ? 'Try adjusting your search' : 'Add your first product'}
@@ -255,7 +255,7 @@ export default function InventoryScreen() {
           style={styles.createButton}
           onPress={() => router.push('/products')}
         >
-          <Ionicons name="add-circle" size={24} color={Colors.light.white} />
+          <MaterialIcons name="add-circle" size={24} color={Colors.light.white} />
           <Text style={styles.createButtonText}>Add Product</Text>
         </TouchableOpacity>
       )}
@@ -272,7 +272,7 @@ export default function InventoryScreen() {
       />
 
       <View style={styles.searchContainer}>
-        <Ionicons name="search" size={18} color={Colors.light.gray} />
+        <MaterialIcons name="search" size={20} color={Colors.light.gray} />
         <TextInput
           style={styles.searchInput}
           placeholder="Search products..."
@@ -282,7 +282,7 @@ export default function InventoryScreen() {
         />
         {searchQuery ? (
           <TouchableOpacity onPress={() => setSearchQuery('')}>
-            <Ionicons name="close-circle" size={18} color={Colors.light.gray} />
+            <MaterialIcons name="cancel" size={20} color={Colors.light.gray} />
           </TouchableOpacity>
         ) : null}
       </View>
@@ -317,7 +317,7 @@ export default function InventoryScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Adjust Stock</Text>
               <TouchableOpacity onPress={() => setModalVisible(false)}>
-                <Ionicons name="close" size={24} color={Colors.light.text} />
+                <MaterialIcons name="close" size={24} color={Colors.light.text} />
               </TouchableOpacity>
             </View>
 
@@ -417,7 +417,7 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontSize: 14,
+    fontSize: FontSize.body,
     color: Colors.light.text,
     paddingVertical: 0
   },
@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.light.white,
     marginHorizontal: 16,
     marginVertical: 6,
-    borderRadius: 8,
+    borderRadius: Radius.md,
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: Colors.light.lightGray
@@ -444,13 +444,13 @@ const styles = StyleSheet.create({
     marginRight: 12
   },
   productName: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '700',
     color: Colors.light.text,
     marginBottom: 2
   },
   manufacturer: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     color: Colors.light.gray,
     marginBottom: 4
   },
@@ -460,25 +460,25 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap'
   },
   code: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     color: Colors.light.gray,
     fontWeight: '500'
   },
   statusBadge: {
     paddingHorizontal: 10,
     paddingVertical: 8,
-    borderRadius: 6,
+    borderRadius: Radius.sm,
     borderWidth: 1,
     alignItems: 'center',
     minWidth: 80
   },
   statusText: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     fontWeight: '600',
     marginBottom: 2
   },
   stockCount: {
-    fontSize: 16,
+    fontSize: FontSize.heading,
     fontWeight: '700'
   },
   cardBody: {
@@ -494,12 +494,12 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   priceLabel: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     color: Colors.light.gray,
     marginBottom: 2
   },
   priceValue: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '700',
     color: Colors.light.primary
   },
@@ -513,7 +513,7 @@ const styles = StyleSheet.create({
     borderTopColor: Colors.light.lightGray
   },
   minStockText: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     color: Colors.light.gray
   },
   cardFooter: {
@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 4,
     paddingVertical: 8,
-    borderRadius: 6,
+    borderRadius: Radius.sm,
     backgroundColor: Colors.light.white,
     borderWidth: 1,
     borderColor: Colors.light.lightGray
@@ -538,7 +538,7 @@ const styles = StyleSheet.create({
   editButton: {},
   deleteButton: {},
   actionButtonText: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     fontWeight: '600',
     color: Colors.light.primary
   },
@@ -556,12 +556,12 @@ const styles = StyleSheet.create({
     gap: 16
   },
   emptyTitle: {
-    fontSize: 18,
+    fontSize: FontSize.heading,
     fontWeight: '700',
     color: Colors.light.text
   },
   emptySubtitle: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     color: Colors.light.gray,
     textAlign: 'center'
   },
@@ -572,11 +572,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 12,
     backgroundColor: Colors.light.primary,
-    borderRadius: 8,
+    borderRadius: Radius.sm,
     marginTop: 8
   },
   createButtonText: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '700',
     color: Colors.light.white
   },
@@ -587,18 +587,18 @@ const styles = StyleSheet.create({
     gap: 16
   },
   loadingText: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     color: Colors.light.gray
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: Colors.light.overlay,
     justifyContent: 'flex-end'
   },
   modalContent: {
     backgroundColor: Colors.light.white,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: Radius.md,
+    borderTopRightRadius: Radius.md,
     paddingBottom: 20
   },
   modalHeader: {
@@ -611,7 +611,7 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.light.lightGray
   },
   modalTitle: {
-    fontSize: 18,
+    fontSize: FontSize.heading,
     fontWeight: '700',
     color: Colors.light.text
   },
@@ -621,17 +621,17 @@ const styles = StyleSheet.create({
     gap: 12
   },
   productInfo: {
-    fontSize: 16,
+    fontSize: FontSize.heading,
     fontWeight: '700',
     color: Colors.light.text
   },
   currentStock: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     color: Colors.light.gray,
     marginBottom: 8
   },
   label: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '600',
     color: Colors.light.text,
     marginTop: 8
@@ -646,12 +646,12 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderWidth: 1,
     borderColor: Colors.light.primary,
-    borderRadius: 6,
+    borderRadius: Radius.sm,
     alignItems: 'center',
     justifyContent: 'center'
   },
   quickButtonText: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '600',
     color: Colors.light.primary
   },
@@ -659,10 +659,10 @@ const styles = StyleSheet.create({
     flex: 1,
     borderWidth: 1,
     borderColor: Colors.light.primary,
-    borderRadius: 6,
+    borderRadius: Radius.sm,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    fontSize: 14,
+    fontSize: FontSize.body,
     color: Colors.light.text,
     textAlign: 'center'
   },
@@ -670,16 +670,16 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.light.lightGray,
     paddingHorizontal: 12,
     paddingVertical: 12,
-    borderRadius: 6,
+    borderRadius: Radius.md,
     marginTop: 8
   },
   previewLabel: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     color: Colors.light.gray,
     marginBottom: 4
   },
   previewValue: {
-    fontSize: 16,
+    fontSize: FontSize.heading,
     fontWeight: '700',
     color: Colors.light.primary
   },
@@ -692,7 +692,7 @@ const styles = StyleSheet.create({
   button: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 8,
+    borderRadius: Radius.sm,
     alignItems: 'center'
   },
   cancelButton: {
@@ -701,7 +701,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.light.gray
   },
   cancelButtonText: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '700',
     color: Colors.light.text
   },
@@ -709,7 +709,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.light.primary
   },
   confirmButtonText: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '700',
     color: Colors.light.white
   }

@@ -10,7 +10,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppBar from '@/components/ui/AppBar';
 import Card from '@/components/ui/Card';
 import Chip from '@/components/ui/Chip';
@@ -18,19 +18,19 @@ import PrimaryButton from '@/components/ui/PrimaryButton';
 import { callPatient, messagePatientOnWhatsApp, buildRefillReminderMessage } from '@/utils/contactActions';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import PressableScale from '@/components/ui/PressableScale';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * Days-left -> color/label, mirrors the expiry action-window thresholds
  */
 function getRunOutStatus(daysLeft) {
   if (daysLeft === null || daysLeft === undefined) {
-    return { color: '#64748B', label: 'No medicines' };
+    return { color: Colors.light.textMuted, label: 'No medicines' };
   }
-  if (daysLeft < 0) return { color: '#DC2626', label: `${Math.abs(daysLeft)}d overdue` };
-  if (daysLeft === 0) return { color: '#DC2626', label: 'Runs out today' };
-  if (daysLeft <= 7) return { color: '#D97706', label: `Runs out in ${daysLeft}d` };
-  return { color: '#059669', label: `Runs out in ${daysLeft}d` };
+  if (daysLeft < 0) return { color: Colors.light.danger, label: `${Math.abs(daysLeft)}d overdue` };
+  if (daysLeft === 0) return { color: Colors.light.danger, label: 'Runs out today' };
+  if (daysLeft <= 7) return { color: Colors.light.warning, label: `Runs out in ${daysLeft}d` };
+  return { color: Colors.light.success, label: `Runs out in ${daysLeft}d` };
 }
 
 /**
@@ -56,10 +56,10 @@ const PatientListItem = React.memo(({ item, onPress }) => {
               </ThemedText>
             </View>
             <View style={styles.nameDetails}>
-              <ThemedText style={styles.patientName} numberOfLines={1}>
+              <ThemedText style={styles.patientName}>
                 {item.name}
               </ThemedText>
-              <ThemedText style={styles.phoneText} numberOfLines={1}>
+              <ThemedText style={styles.phoneText}>
                 {item.phone}
               </ThemedText>
             </View>
@@ -74,7 +74,7 @@ const PatientListItem = React.memo(({ item, onPress }) => {
 
         <View style={styles.cardFooter}>
           <View style={styles.infoChip}>
-            <Ionicons name="medkit-outline" size={12} color="#64748B" />
+            <MaterialIcons name="medical-services" size={16} color={Colors.light.textMuted} />
             <ThemedText style={styles.infoText}>
               {item.medicines?.length || 0} medicine{item.medicines?.length === 1 ? '' : 's'}
             </ThemedText>
@@ -86,14 +86,14 @@ const PatientListItem = React.memo(({ item, onPress }) => {
               hitSlop={8}
               style={({ pressed }) => [styles.actionIconButton, pressed && styles.actionIconButtonPressed]}
             >
-              <Ionicons name="call" size={16} color={Colors.light.primary} />
+              <MaterialIcons name="call" size={16} color={Colors.light.primary} />
             </Pressable>
             <Pressable
               onPress={(e) => { e.stopPropagation(); messagePatientOnWhatsApp(item.phone, buildRefillReminderMessage(item)); }}
               hitSlop={8}
               style={({ pressed }) => [styles.actionIconButton, styles.whatsappButton, pressed && styles.actionIconButtonPressed]}
             >
-              <Ionicons name="logo-whatsapp" size={16} color="#25D366" />
+              <MaterialIcons name="chat" size={16} color={Colors.light.whatsapp} />
             </Pressable>
           </View>
         </View>
@@ -109,10 +109,10 @@ PatientListItem.displayName = 'PatientListItem';
  */
 const EmptyState = ({ onAddPress }) => (
   <View style={styles.emptyContainer}>
-    <Ionicons name="medkit-outline" size={64} color="#C7C7CC" />
-    <ThemedText style={styles.emptyText}>No patients yet</ThemedText>
+    <MaterialIcons name="medical-services" size={48} color={Colors.light.textMuted} />
+    <ThemedText style={styles.emptyText}>No Patients Yet</ThemedText>
     <ThemedText style={styles.emptySubtext}>
-      Add a chronic patient to start tracking refills
+      Refill yaad rakhne ke liye patient jodein
     </ThemedText>
     <PrimaryButton
       title="Add Patient"
@@ -170,21 +170,19 @@ export default function PatientsListScreen({
             <ThemedText style={styles.statValue}>{patients.length}</ThemedText>
             <ThemedText style={styles.statLabel}>Patients</ThemedText>
           </View>
-          <View style={styles.statDivider} />
           <View style={styles.statItem}>
-            <ThemedText style={[styles.statValue, { color: '#D97706' }]}>{dueSoonCount}</ThemedText>
+            <ThemedText style={[styles.statValue, { color: Colors.light.warning }]}>{dueSoonCount}</ThemedText>
             <ThemedText style={styles.statLabel}>Due in 7d</ThemedText>
           </View>
-          <View style={styles.statDivider} />
           <View style={styles.statItem}>
-            <ThemedText style={[styles.statValue, { color: '#DC2626' }]}>{lowStockCount}</ThemedText>
+            <ThemedText style={[styles.statValue, { color: Colors.light.danger }]}>{lowStockCount}</ThemedText>
             <ThemedText style={styles.statLabel}>Low Stock</ThemedText>
           </View>
         </View>
 
         <View style={styles.searchContainer}>
           <View style={styles.searchBar}>
-            <Ionicons name="search" size={20} color={Colors.light.iconMuted} />
+            <MaterialIcons name="search" size={20} color={Colors.light.iconMuted} />
             <TextInput
               style={styles.searchInput}
               placeholder="Search patients..."
@@ -196,7 +194,7 @@ export default function PatientsListScreen({
             />
             {searchQuery.length > 0 && (
               <Pressable onPress={() => setSearchQuery('')}>
-                <Ionicons name="close-circle" size={20} color={Colors.light.iconMuted} />
+                <MaterialIcons name="cancel" size={20} color={Colors.light.iconMuted} />
               </Pressable>
             )}
           </View>
@@ -223,9 +221,9 @@ export default function PatientsListScreen({
             }
             ListEmptyComponent={
               <View style={styles.noResultsContainer}>
-                <Ionicons name="search-outline" size={48} color="#C7C7CC" />
+                <MaterialIcons name="search" size={48} color={Colors.light.textMuted} />
                 <ThemedText style={styles.noResultsText}>
-                  No patients found for "{searchQuery}"
+                  Koi patient nahi mila: "{searchQuery}"
                 </ThemedText>
               </View>
             }
@@ -237,68 +235,65 @@ export default function PatientsListScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  container: { flex: 1, backgroundColor: Colors.light.surface },
   safeArea: { flex: 1 },
   statsBar: {
-    flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    flexDirection: 'row', flexWrap: 'wrap', gap: 16,
+    backgroundColor: Colors.light.card,
     paddingVertical: 16,
-    paddingHorizontal: 24,
+    paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: Colors.light.border,
   },
-  statItem: { flex: 1, alignItems: 'center' },
-  statValue: { fontSize: 18, fontWeight: '700', color: Colors.light.primary },
+  statItem: { flexGrow: 1, alignItems: 'center' },
+  statValue: { fontSize: FontSize.title, fontWeight: '700', color: Colors.light.primary },
   statLabel: {
-    fontSize: 11,
-    color: '#64748B',
+    fontSize: FontSize.small,
+    color: Colors.light.textMuted,
     marginTop: 2,
-    textTransform: 'uppercase',
-    letterSpacing: 0.3,
   },
-  statDivider: { width: 1, backgroundColor: '#E2E8F0', marginHorizontal: 12 },
   searchContainer: {
     padding: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.light.card,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: Colors.light.border,
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
-    borderRadius: 16,
+    backgroundColor: Colors.light.surface,
+    borderRadius: Radius.sm,
     paddingHorizontal: 14,
-    height: 48,
+    minHeight: 48,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.light.border,
   },
-  searchInput: { flex: 1, marginLeft: 10, fontSize: 15, color: '#0F172A', fontWeight: '500' },
+  searchInput: { flex: 1, marginLeft: 10, fontSize: FontSize.body, color: Colors.light.text, fontWeight: '500' },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  loadingText: { marginTop: 12, fontSize: 14, color: '#64748B' },
+  loadingText: { marginTop: 12, fontSize: FontSize.body, color: Colors.light.textMuted },
   listContent: { padding: 16 },
   patientCard: { marginBottom: 12 },
   patientCardPressed: { opacity: 0.7 },
-  patientCardInner: { padding: 16, borderRadius: 18 },
+  patientCardInner: { padding: 16, borderRadius: Radius.md },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   nameContainer: { flexDirection: 'row', alignItems: 'center', flex: 1 },
   avatarCircle: {
     width: 44,
     height: 44,
-    borderRadius: 14,
+    borderRadius: Radius.sm,
     backgroundColor: Colors.light.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
     borderColor: Colors.light.primaryBorder,
   },
-  avatarText: { fontSize: 18, fontWeight: '700', color: Colors.light.primary },
+  avatarText: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.primary },
   nameDetails: { marginLeft: 12, flex: 1 },
-  patientName: { fontSize: 16, fontWeight: '700', color: '#0F172A' },
-  phoneText: { fontSize: 12, color: '#64748B', marginTop: 2 },
+  patientName: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.text },
+  phoneText: { fontSize: FontSize.small, color: Colors.light.textMuted, marginTop: 2 },
   statusContainer: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   statusDot: { width: 8, height: 8, borderRadius: 4 },
-  statusLabel: { fontSize: 12, fontWeight: '700' },
+  statusLabel: { fontSize: FontSize.small, fontWeight: '700' },
   cardFooter: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -309,32 +304,32 @@ const styles = StyleSheet.create({
   infoChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.light.lightGray,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 10,
+    borderRadius: Radius.sm,
     gap: 5,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.light.border,
   },
-  infoText: { fontSize: 12, color: '#64748B' },
+  infoText: { fontSize: FontSize.small, color: Colors.light.textMuted },
   footerActions: { flexDirection: 'row', gap: 8, marginLeft: 'auto' },
   actionIconButton: {
     width: 30,
     height: 30,
-    borderRadius: 10,
+    borderRadius: Radius.sm,
     backgroundColor: Colors.light.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
     borderColor: Colors.light.primaryBorder,
   },
-  whatsappButton: { backgroundColor: '#ECFDF5', borderColor: '#A7F3D0' },
+  whatsappButton: { backgroundColor: Colors.light.successLight, borderColor: Colors.light.successBorder },
   actionIconButtonPressed: { opacity: 0.6 },
   emptyContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 32 },
-  emptyText: { fontSize: 18, fontWeight: '700', color: '#0F172A', marginTop: 16 },
-  emptySubtext: { fontSize: 14, color: '#64748B', textAlign: 'center', marginTop: 8, lineHeight: 20 },
+  emptyText: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.text, marginTop: 16 },
+  emptySubtext: { fontSize: FontSize.body, color: Colors.light.textMuted, textAlign: 'center', marginTop: 8, },
   emptyButton: { marginTop: 24 },
   noResultsContainer: { alignItems: 'center', paddingVertical: 48 },
-  noResultsText: { fontSize: 14, color: '#64748B', marginTop: 12 },
+  noResultsText: { fontSize: FontSize.body, color: Colors.light.textMuted, marginTop: 12 },
 });

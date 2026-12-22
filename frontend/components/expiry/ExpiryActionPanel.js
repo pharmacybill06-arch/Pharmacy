@@ -6,21 +6,12 @@
  */
 
 import React, { useState, useCallback } from 'react';
-import {
-  View,
-  StyleSheet,
-  Pressable,
-  Modal,
-  TextInput,
-  Platform,
-  ActivityIndicator,
-  ScrollView,
-} from 'react-native';
+import { View, StyleSheet, Pressable, Modal, TextInput, ActivityIndicator } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter } from 'expo-router';
 import { expiryApi } from '@/services/api';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 import { EXPIRY_COLORS, getExpiryColors, NO_DATE_LABEL } from '@/utils/expiryStatus';
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
@@ -85,7 +76,7 @@ function QtyModal({ item, onConfirm, onClose }) {
           />
           {val !== '' && parseFloat(val) === 0 && (
             <ThemedText style={styles.modalHint}>
-              Qty = 0 will auto-clear this batch as Sold/Finished.
+              Qty 0 daalne par ye batch Sold ho jayega.
             </ThemedText>
           )}
           <View style={styles.modalButtons}>
@@ -117,7 +108,7 @@ function ActionRow({ item, onAction, onReturn, loading }) {
         onPress={() => onAction(item.id, 'sold')}
         disabled={loading}
       >
-        <Ionicons name="checkmark-circle-outline" size={14} color="#047857" />
+        <MaterialIcons name="check-circle-outline" size={16} color={Colors.light.primary} />
         <ThemedText style={styles.actionBtnTextSold}>Sold</ThemedText>
       </Pressable>
 
@@ -128,7 +119,7 @@ function ActionRow({ item, onAction, onReturn, loading }) {
         onPress={() => onReturn(item)}
         disabled={loading}
       >
-        <Ionicons name="arrow-undo-circle-outline" size={14} color="#1D4ED8" />
+        <MaterialIcons name="assignment-return" size={16} color={Colors.light.primary} />
         <ThemedText style={styles.actionBtnTextReturn}>Return</ThemedText>
       </Pressable>
 
@@ -138,7 +129,7 @@ function ActionRow({ item, onAction, onReturn, loading }) {
         onPress={() => onAction(item.id, 'writeoff')}
         disabled={loading}
       >
-        <Ionicons name="trash-outline" size={14} color="#B45309" />
+        <MaterialIcons name="delete-outline" size={16} color={Colors.light.danger} />
         <ThemedText style={styles.actionBtnTextWriteoff}>Write off</ThemedText>
       </Pressable>
     </View>
@@ -175,11 +166,11 @@ const BatchCard = React.memo(({ item, onQtyTap, onAction, onReturn, actionLoadin
       <View style={styles.cardQtyRow}>
         <Pressable style={styles.qtyTapZone} onPress={() => onQtyTap(item)}>
           <View style={styles.qtyBubble}>
-            <Ionicons name="layers-outline" size={14} color={Colors.light.primary} />
+            <MaterialIcons name="layers" size={16} color={Colors.light.primary} />
             <ThemedText style={styles.qtyBubbleText}>
-              {hasQty ? `${item.remainingQty} remaining` : 'Tap to enter qty'}
+              {hasQty ? `${item.remainingQty} remaining` : 'Enter qty'}
             </ThemedText>
-            <Ionicons name="pencil" size={11} color={Colors.light.primary} />
+            <MaterialIcons name="edit" size={16} color={Colors.light.primary} />
           </View>
         </Pressable>
       </View>
@@ -218,7 +209,7 @@ export default function ExpiryActionPanel({ userId, onScanPress, initialShowAll 
         setSummary(res.summary || null);
         setHasFetched(true);
       } else {
-        setError(res.error || 'Failed to load');
+        setError(res.error || 'Load nahi hua');
       }
     } catch (e) {
       setError(e.message);
@@ -296,7 +287,7 @@ export default function ExpiryActionPanel({ userId, onScanPress, initialShowAll 
           )}
         </View>
         <Pressable onPress={fetch} hitSlop={12}>
-          <Ionicons name="refresh" size={18} color={Colors.light.primary} />
+          <MaterialIcons name="refresh" size={20} color={Colors.light.primary} />
         </Pressable>
       </View>
 
@@ -304,9 +295,9 @@ export default function ExpiryActionPanel({ userId, onScanPress, initialShowAll 
       {summary && summary.totalItems > 0 && (
         <View style={styles.summaryRow}>
           {[
-            { label: '0-30 din', n: items.filter((i) => i.daysUntilExpiry <= 30).length, color: EXPIRY_COLORS.within30.accent },
-            { label: '31-60 din', n: items.filter((i) => i.daysUntilExpiry > 30 && i.daysUntilExpiry <= 60).length, color: EXPIRY_COLORS.within90.accent },
-            { label: 'Qty nahi daali', n: items.filter((i) => i.remainingQty == null).length, color: '#0F172A' },
+            { label: '0-30 days', n: items.filter((i) => i.daysUntilExpiry <= 30).length, color: EXPIRY_COLORS.within30.accent },
+            { label: '31-60 days', n: items.filter((i) => i.daysUntilExpiry > 30 && i.daysUntilExpiry <= 60).length, color: EXPIRY_COLORS.within90.accent },
+            { label: 'Qty not entered', n: items.filter((i) => i.remainingQty == null).length, color: Colors.light.text },
           ].map((t, idx) => (
             <React.Fragment key={t.label}>
               {idx > 0 && <View style={styles.summaryDivider} />}
@@ -323,11 +314,11 @@ export default function ExpiryActionPanel({ userId, onScanPress, initialShowAll 
       {loading ? (
         <View style={styles.center}>
           <ActivityIndicator color={Colors.light.primary} />
-          <ThemedText style={styles.loadingText}>Checking expiry window…</ThemedText>
+          <ThemedText style={styles.loadingText}>Expiry check ho rahi hai…</ThemedText>
         </View>
       ) : error ? (
         <View style={styles.center}>
-          <Ionicons name="alert-circle-outline" size={32} color="#DC2626" />
+          <MaterialIcons name="error-outline" size={40} color={Colors.light.danger} />
           <ThemedText style={styles.errorText}>{error}</ThemedText>
           <Pressable style={styles.retryBtn} onPress={fetch}>
             <ThemedText style={styles.retryBtnText}>Retry</ThemedText>
@@ -335,23 +326,23 @@ export default function ExpiryActionPanel({ userId, onScanPress, initialShowAll 
         </View>
       ) : hasFetched && items.length === 0 ? (
         <View style={styles.emptyBox}>
-          <Ionicons name="shield-checkmark-outline" size={40} color="#10B981" />
-          <ThemedText style={styles.emptyTitle}>All clear</ThemedText>
+          <MaterialIcons name="verified-user" size={40} color={Colors.light.success} />
+          <ThemedText style={styles.emptyTitle}>All Clear</ThemedText>
           <ThemedText style={styles.emptySub}>
-            No batches expiring in the next 90 days need attention.
+            Agle 90 din me koi batch expire nahi ho raha.
           </ThemedText>
           <Pressable style={styles.scanCta} onPress={onScanPress}>
-            <ThemedText style={styles.scanCtaText}>Scan a bill</ThemedText>
+            <ThemedText style={styles.scanCtaText}>Scan Bill</ThemedText>
           </Pressable>
         </View>
       ) : (
         <>
           {displayed.length === 0 && hiddenCount > 0 ? (
             <View style={styles.emptyBox}>
-              <Ionicons name="checkmark-circle-outline" size={36} color="#059669" />
-              <ThemedText style={styles.emptyTitle}>Nothing new this month</ThemedText>
+              <MaterialIcons name="check-circle-outline" size={40} color={Colors.light.success} />
+              <ThemedText style={styles.emptyTitle}>Nothing New This Month</ThemedText>
               <ThemedText style={styles.emptySub}>
-                {hiddenCount} older batch{hiddenCount !== 1 ? 'es' : ''} in window.
+                {hiddenCount} purane batch abhi bhi 90 din ke andar hain.
               </ThemedText>
             </View>
           ) : (
@@ -372,15 +363,15 @@ export default function ExpiryActionPanel({ userId, onScanPress, initialShowAll 
           {/* Show-all / review-now toggle */}
           {hiddenCount > 0 && (
             <Pressable style={styles.showAllBtn} onPress={() => setShowAll((v) => !v)}>
-              <Ionicons
-                name={showAll ? 'chevron-up' : 'chevron-down'}
-                size={14}
+              <MaterialIcons
+                name={showAll ? 'expand-less' : 'expand-more'}
+                size={16}
                 color={Colors.light.primary}
               />
               <ThemedText style={styles.showAllText}>
                 {showAll
                   ? 'Show new only'
-                  : `Review all ${items.length} in window (${hiddenCount} older)`}
+                  : `Show all ${items.length} (${hiddenCount} older)`}
               </ThemedText>
             </Pressable>
           )}
@@ -419,19 +410,18 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   headerTitle: {
-    fontSize: 17,
+    fontSize: FontSize.heading,
     fontWeight: '700',
-    color: '#0F172A',
-    letterSpacing: -0.3,
+    color: Colors.light.text,
   },
   headerBadge: {
     backgroundColor: Colors.light.primaryLight,
-    borderRadius: 10,
+    borderRadius: Radius.sm,
     paddingHorizontal: 7,
     paddingVertical: 2,
   },
   headerBadgeText: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '700',
     color: Colors.light.primary,
   },
@@ -439,10 +429,10 @@ const styles = StyleSheet.create({
   // Money summary
   summaryRow: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.light.border,
     marginBottom: 12,
     overflow: 'hidden',
   },
@@ -453,45 +443,35 @@ const styles = StyleSheet.create({
   },
   summaryDivider: {
     width: 1,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.light.border,
     marginVertical: 10,
   },
   summaryLabel: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     fontWeight: '500',
-    color: '#64748B',
+    color: Colors.light.textMuted,
     marginBottom: 4,
   },
   summaryValue: {
-    fontSize: 18,
+    fontSize: FontSize.title,
     fontWeight: '800',
-    color: '#DC2626',
-    letterSpacing: -0.3,
+    color: Colors.light.danger,
   },
 
-  list: { gap: 10 },
+  list: { gap: 12 },
 
   // Batch card
   card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radius.md,
     borderLeftWidth: 4,
     borderTopWidth: 1,
     borderRightWidth: 1,
     borderBottomWidth: 1,
-    borderTopColor: '#F1F5F9',
-    borderRightColor: '#F1F5F9',
-    borderBottomColor: '#F1F5F9',
+    borderTopColor: Colors.light.lightGray,
+    borderRightColor: Colors.light.lightGray,
+    borderBottomColor: Colors.light.lightGray,
     padding: 14,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#0F172A',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 8,
-      },
-      android: { elevation: 2 },
-    }),
   },
   cardTop: {
     flexDirection: 'row',
@@ -501,37 +481,37 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   urgencyBadge: {
-    borderRadius: 8,
+    borderRadius: Radius.sm,
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
   urgencyText: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     fontWeight: '700',
   },
   returnTag: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#EFF6FF',
-    borderRadius: 8,
+    backgroundColor: Colors.light.infoLight,
+    borderRadius: Radius.sm,
     paddingHorizontal: 7,
     paddingVertical: 3,
   },
   returnTagText: {
-    fontSize: 10,
+    fontSize: FontSize.small,
     fontWeight: '600',
-    color: '#1D4ED8',
+    color: Colors.light.info,
   },
   cardName: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.light.text,
     marginBottom: 3,
   },
   cardMeta: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: FontSize.small,
+    color: Colors.light.textMuted,
     marginBottom: 10,
   },
 
@@ -549,19 +529,19 @@ const styles = StyleSheet.create({
     gap: 5,
     alignSelf: 'flex-start',
     backgroundColor: Colors.light.primaryLight,
-    borderRadius: 10,
+    borderRadius: Radius.sm,
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
   qtyBubbleText: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '600',
     color: Colors.light.primary,
   },
   valueText: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '700',
-    color: '#DC2626',
+    color: Colors.light.danger,
   },
 
   // Action buttons
@@ -576,29 +556,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 4,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: Radius.sm,
     borderWidth: 1,
   },
-  actionBtnSold: {
-    backgroundColor: '#ECFDF5',
-    borderColor: '#A7F3D0',
-  },
-  actionBtnTextSold: { fontSize: 12, fontWeight: '700', color: '#047857' },
-  actionBtnReturn: {
-    backgroundColor: '#EFF6FF',
-    borderColor: '#BFDBFE',
-  },
+  actionBtnSold: { borderColor: Colors.light.primary },
+  actionBtnTextSold: { fontSize: FontSize.small, fontWeight: '700', color: Colors.light.primary },
+  actionBtnReturn: { borderColor: Colors.light.primary },
   actionBtnReturnDisabled: {
-    backgroundColor: '#F8FAFC',
-    borderColor: '#E2E8F0',
+    backgroundColor: Colors.light.surface,
+    borderColor: Colors.light.border,
   },
-  actionBtnTextReturn: { fontSize: 12, fontWeight: '700', color: '#1D4ED8' },
-  actionBtnTextDisabled: { fontSize: 12, fontWeight: '600', color: Colors.light.textMuted },
-  actionBtnWriteoff: {
-    backgroundColor: '#FFFBEB',
-    borderColor: '#FDE68A',
-  },
-  actionBtnTextWriteoff: { fontSize: 12, fontWeight: '700', color: '#B45309' },
+  actionBtnTextReturn: { fontSize: FontSize.small, fontWeight: '700', color: Colors.light.primary },
+  actionBtnTextDisabled: { fontSize: FontSize.small, fontWeight: '600', color: Colors.light.textMuted },
+  actionBtnWriteoff: { borderColor: Colors.light.danger },
+  actionBtnTextWriteoff: { fontSize: FontSize.small, fontWeight: '700', color: Colors.light.danger },
 
   // Show all toggle
   showAllBtn: {
@@ -609,10 +580,10 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingVertical: 10,
     backgroundColor: Colors.light.primaryLight,
-    borderRadius: 12,
+    borderRadius: Radius.sm,
   },
   showAllText: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '600',
     color: Colors.light.primary,
   },
@@ -621,20 +592,20 @@ const styles = StyleSheet.create({
   emptyBox: {
     alignItems: 'center',
     paddingVertical: 28,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: Colors.light.lightGray,
     gap: 8,
   },
   emptyTitle: {
-    fontSize: 15,
+    fontSize: FontSize.heading,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   emptySub: {
-    fontSize: 13,
-    color: '#64748B',
+    fontSize: FontSize.body,
+    color: Colors.light.textMuted,
     textAlign: 'center',
     paddingHorizontal: 24,
   },
@@ -643,9 +614,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 9,
     backgroundColor: Colors.light.primary,
-    borderRadius: 10,
+    borderRadius: Radius.sm,
   },
-  scanCtaText: { fontSize: 13, fontWeight: '700', color: '#fff' },
+  scanCtaText: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.white },
 
   // Center utility
   center: {
@@ -653,65 +624,51 @@ const styles = StyleSheet.create({
     paddingVertical: 32,
     gap: 10,
   },
-  loadingText: { fontSize: 13, color: '#64748B' },
-  errorText: { fontSize: 13, color: '#DC2626', textAlign: 'center' },
-  retryBtn: {
-    paddingHorizontal: 20,
-    paddingVertical: 8,
-    backgroundColor: Colors.light.primary,
-    borderRadius: 10,
-  },
-  retryBtnText: { fontSize: 13, fontWeight: '700', color: '#fff' },
+  loadingText: { fontSize: FontSize.body, color: Colors.light.textMuted },
+  errorText: { fontSize: FontSize.body, color: Colors.light.danger, textAlign: 'center' },
+  retryBtn: { paddingHorizontal: 16, paddingVertical: 8, borderWidth: 1, borderColor: Colors.light.primary, backgroundColor: Colors.light.card, borderRadius: Radius.sm },
+  retryBtnText: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.primary },
 
   // Qty modal
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    backgroundColor: Colors.light.overlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
   },
   modalCard: {
     width: '100%',
-    backgroundColor: '#fff',
-    borderRadius: 20,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radius.md,
     padding: 24,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.15,
-        shadowRadius: 20,
-      },
-      android: { elevation: 10 },
-    }),
   },
   modalTitle: {
-    fontSize: 18,
+    fontSize: FontSize.heading,
     fontWeight: '800',
-    color: '#0F172A',
+    color: Colors.light.text,
     marginBottom: 6,
   },
   modalSub: {
-    fontSize: 13,
-    color: '#64748B',
+    fontSize: FontSize.body,
+    color: Colors.light.textMuted,
     marginBottom: 16,
   },
   qtyInput: {
-    height: 52,
+    minHeight: 52,
     borderWidth: 1.5,
     borderColor: Colors.light.primaryBorder,
-    borderRadius: 12,
+    borderRadius: Radius.sm,
     paddingHorizontal: 16,
-    fontSize: 22,
+    fontSize: FontSize.title,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.light.text,
     backgroundColor: Colors.light.surface,
     marginBottom: 8,
   },
   modalHint: {
-    fontSize: 12,
-    color: '#D97706',
+    fontSize: FontSize.small,
+    color: Colors.light.warning,
     marginBottom: 8,
   },
   modalButtons: {
@@ -722,18 +679,18 @@ const styles = StyleSheet.create({
   modalCancelBtn: {
     flex: 1,
     paddingVertical: 13,
-    borderRadius: 12,
-    backgroundColor: '#F1F5F9',
+    borderRadius: Radius.sm,
+    backgroundColor: Colors.light.lightGray,
     alignItems: 'center',
   },
-  modalCancelText: { fontSize: 15, fontWeight: '600', color: '#64748B' },
+  modalCancelText: { fontSize: FontSize.body, fontWeight: '600', color: Colors.light.textMuted },
   modalConfirmBtn: {
     flex: 1,
     paddingVertical: 13,
-    borderRadius: 12,
+    borderRadius: Radius.sm,
     backgroundColor: Colors.light.primary,
     alignItems: 'center',
   },
   modalConfirmBtnDisabled: { backgroundColor: Colors.light.primaryBorder },
-  modalConfirmText: { fontSize: 15, fontWeight: '700', color: '#fff' },
+  modalConfirmText: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.white },
 });

@@ -13,7 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppBar from '@/components/ui/AppBar';
 import Card from '@/components/ui/Card';
@@ -22,7 +22,7 @@ import SecondaryButton from '@/components/ui/SecondaryButton';
 import Toast from '@/components/ui/Toast';
 import { parseUpiPaymentText, getPaymentAppName, formatPaymentAmount } from '@/utils/paymentParser';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * Editable Field Component
@@ -30,7 +30,7 @@ import { Colors } from '@/constants/theme';
 const EditableField = ({ label, value, onChangeText, placeholder, icon, keyboardType, multiline }) => (
   <View style={styles.fieldContainer}>
     <View style={styles.fieldLabelRow}>
-      {icon && <MaterialIcons name={icon} size={16} color="#64748B" style={styles.fieldIcon} />}
+      {icon && <MaterialIcons name={icon} size={16} color={Colors.light.icon} style={styles.fieldIcon} />}
       <ThemedText style={styles.fieldLabel}>{label}</ThemedText>
     </View>
     <TextInput
@@ -62,7 +62,7 @@ const DistributorSelector = ({ distributors, selected, onSelect, matchedDistribu
           style={styles.matchedBanner}
           onPress={() => onSelect(matchedDistributor)}
         >
-          <MaterialIcons name="auto-awesome" size={18} color="#059669" />
+          <MaterialIcons name="auto-awesome" size={20} color={Colors.light.success} />
           <ThemedText style={styles.matchedText}>
             Auto-matched: <ThemedText style={styles.matchedName}>{matchedDistributor.name}</ThemedText>
           </ThemedText>
@@ -84,7 +84,7 @@ const DistributorSelector = ({ distributors, selected, onSelect, matchedDistribu
             )}
           </View>
           <Pressable onPress={() => onSelect(null)} style={styles.clearButton}>
-            <Ionicons name="close-circle" size={22} color={Colors.light.iconMuted} />
+            <MaterialIcons name="cancel" size={24} color={Colors.light.iconMuted} />
           </Pressable>
         </View>
       )}
@@ -248,8 +248,8 @@ export default function SharedPaymentScreen({
                 <View style={styles.statusRow}>
                   <MaterialIcons
                     name={parseResult.success ? 'check-circle' : 'info'}
-                    size={22}
-                    color={parseResult.success ? '#059669' : '#D97706'}
+                    size={24}
+                    color={parseResult.success ? Colors.light.success : Colors.light.warning}
                   />
                   <View style={styles.statusTextContainer}>
                     <ThemedText style={styles.statusTitle}>
@@ -302,7 +302,7 @@ export default function SharedPaymentScreen({
               </View>
               {paymentApp && (
                 <View style={styles.appBadge}>
-                  <MaterialIcons name="payment" size={14} color={Colors.light.primary} />
+                  <MaterialIcons name="payment" size={16} color={Colors.light.primary} />
                   <ThemedText style={styles.appBadgeText}>
                     {getPaymentAppName(paymentApp)}
                   </ThemedText>
@@ -332,7 +332,7 @@ export default function SharedPaymentScreen({
 
               <View style={styles.fieldContainer}>
                 <View style={styles.fieldLabelRow}>
-                  <MaterialIcons name="calendar-today" size={16} color="#64748B" style={styles.fieldIcon} />
+                  <MaterialIcons name="calendar-today" size={16} color={Colors.light.icon} style={styles.fieldIcon} />
                   <ThemedText style={styles.fieldLabel}>Payment Date</ThemedText>
                 </View>
                 <ThemedText style={styles.dateDisplay}>
@@ -367,10 +367,10 @@ export default function SharedPaymentScreen({
                 style={styles.rawTextToggle}
                 onPress={() => setShowRawText(!showRawText)}
               >
-                <Ionicons
-                  name={showRawText ? 'chevron-up' : 'chevron-down'}
+                <MaterialIcons
+                  name={showRawText ? 'expand-less' : 'expand-more'}
                   size={16}
-                  color="#64748B"
+                  color={Colors.light.textMuted}
                 />
                 <ThemedText style={styles.rawTextToggleText}>
                   {showRawText ? 'Hide' : 'Show'} original shared text
@@ -387,7 +387,7 @@ export default function SharedPaymentScreen({
             <View style={styles.buttonContainer}>
               <PrimaryButton
                 title={loading ? 'Saving...' : 'Save Payment'}
-                icon="checkmark-circle-outline"
+                icon="check-circle-outline"
                 onPress={handleSave}
                 loading={loading}
                 disabled={loading || !amount}
@@ -413,7 +413,7 @@ export default function SharedPaymentScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.light.surface,
   },
   safeArea: {
     flex: 1,
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
   // Status Card
   statusCard: {
     padding: 16,
-    marginBottom: 16,
+    marginBottom: 12,
   },
   statusRow: {
     flexDirection: 'row',
@@ -439,13 +439,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   statusTitle: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   statusSubtitle: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: FontSize.small,
+    color: Colors.light.textMuted,
     marginTop: 2,
   },
   parseIndicators: {
@@ -456,36 +456,35 @@ const styles = StyleSheet.create({
   indicator: {
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 8,
-    backgroundColor: '#FEF2F2',
+    borderRadius: Radius.sm,
+    backgroundColor: Colors.light.dangerLight,
     borderWidth: 1,
-    borderColor: '#FECACA',
+    borderColor: Colors.light.dangerBorder,
   },
   indicatorGreen: {
-    backgroundColor: '#F0FDF4',
-    borderColor: '#BBF7D0',
+    backgroundColor: Colors.light.successLight,
+    borderColor: Colors.light.successBorder,
   },
   indicatorText: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     fontWeight: '600',
-    color: '#DC2626',
+    color: Colors.light.danger,
   },
   indicatorTextGreen: {
-    color: '#16A34A',
+    color: Colors.light.success,
   },
 
   // Amount Card
   amountCard: {
     padding: 24,
-    marginBottom: 16,
+    marginBottom: 12,
     alignItems: 'center',
   },
   amountLabel: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.light.textMuted,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
     marginBottom: 12,
   },
   amountInputRow: {
@@ -493,15 +492,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   rupeeSymbol: {
-    fontSize: 36,
+    fontSize: FontSize.title,
     fontWeight: '700',
-    color: '#059669',
+    color: Colors.light.success,
     marginRight: 4,
   },
   amountInput: {
-    fontSize: 36,
+    fontSize: FontSize.title,
     fontWeight: '700',
-    color: '#059669',
+    color: Colors.light.success,
     minWidth: 120,
     textAlign: 'center',
   },
@@ -512,13 +511,13 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 12,
+    borderRadius: Radius.sm,
     backgroundColor: Colors.light.primaryLight,
     borderWidth: 1,
     borderColor: Colors.light.primaryBorder,
   },
   appBadgeText: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '600',
     color: Colors.light.primary,
   },
@@ -526,14 +525,13 @@ const styles = StyleSheet.create({
   // Details Card
   detailsCard: {
     padding: 16,
-    marginBottom: 16,
+    marginBottom: 12,
   },
   sectionTitle: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '700',
-    color: '#64748B',
+    color: Colors.light.textMuted,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
     marginBottom: 16,
   },
 
@@ -550,69 +548,68 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   fieldLabel: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.light.textMuted,
     textTransform: 'uppercase',
-    letterSpacing: 0.3,
   },
   fieldInput: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.light.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    borderRadius: 12,
+    borderColor: Colors.light.border,
+    borderRadius: Radius.sm,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    fontSize: 15,
-    color: '#0F172A',
+    fontSize: FontSize.body,
+    color: Colors.light.text,
   },
   fieldInputMultiline: {
     minHeight: 80,
     textAlignVertical: 'top',
   },
   dateDisplay: {
-    fontSize: 15,
-    color: '#0F172A',
+    fontSize: FontSize.body,
+    color: Colors.light.text,
     fontWeight: '500',
     paddingVertical: 12,
     paddingHorizontal: 14,
-    backgroundColor: '#F8FAFC',
-    borderRadius: 12,
+    backgroundColor: Colors.light.surface,
+    borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.light.border,
   },
 
   // Distributor Card
   distributorCard: {
     padding: 16,
-    marginBottom: 16,
+    marginBottom: 12,
   },
   matchedBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     padding: 12,
-    backgroundColor: '#F0FDF4',
-    borderRadius: 12,
+    backgroundColor: Colors.light.successLight,
+    borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: '#BBF7D0',
+    borderColor: Colors.light.successBorder,
     marginBottom: 12,
   },
   matchedText: {
     flex: 1,
-    fontSize: 13,
-    color: '#065F46',
+    fontSize: FontSize.body,
+    color: Colors.light.success,
   },
   matchedName: {
     fontWeight: '700',
   },
   tapToLink: {
-    fontSize: 12,
-    color: '#059669',
+    fontSize: FontSize.small,
+    color: Colors.light.success,
     fontWeight: '600',
   },
   selectHint: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     color: Colors.light.textMuted,
     marginBottom: 8,
   },
@@ -621,34 +618,34 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 12,
     backgroundColor: Colors.light.primaryLight,
-    borderRadius: 12,
+    borderRadius: Radius.sm,
     borderWidth: 1,
     borderColor: Colors.light.primaryBorder,
   },
   selectedAvatar: {
     width: 40,
     height: 40,
-    borderRadius: 12,
+    borderRadius: Radius.sm,
     backgroundColor: Colors.light.primary,
     justifyContent: 'center',
     alignItems: 'center',
   },
   selectedAvatarText: {
-    fontSize: 18,
+    fontSize: FontSize.heading,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: Colors.light.white,
   },
   selectedInfo: {
     flex: 1,
     marginLeft: 12,
   },
   selectedName: {
-    fontSize: 15,
+    fontSize: FontSize.heading,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   selectedGstin: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     color: Colors.light.primary,
     marginTop: 2,
   },
@@ -660,22 +657,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 10,
     paddingHorizontal: 8,
-    borderRadius: 10,
+    borderRadius: Radius.sm,
     marginBottom: 4,
   },
   distributorOptionPressed: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.light.lightGray,
   },
   distributorAvatar: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: Radius.sm,
     backgroundColor: Colors.light.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
   },
   distributorAvatarText: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '700',
     color: Colors.light.primary,
   },
@@ -684,23 +681,23 @@ const styles = StyleSheet.create({
     marginLeft: 12,
   },
   distributorOptionName: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   distributorOptionPhone: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: FontSize.small,
+    color: Colors.light.textMuted,
   },
   showMoreText: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     color: Colors.light.primary,
     fontWeight: '600',
     textAlign: 'center',
     paddingVertical: 8,
   },
   noDistributors: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     color: Colors.light.textMuted,
     textAlign: 'center',
     paddingVertical: 12,
@@ -709,7 +706,7 @@ const styles = StyleSheet.create({
   // Notes
   notesCard: {
     padding: 16,
-    marginBottom: 16,
+    marginBottom: 12,
   },
 
   // Raw Text
@@ -722,18 +719,17 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   rawTextToggleText: {
-    fontSize: 13,
-    color: '#64748B',
+    fontSize: FontSize.body,
+    color: Colors.light.textMuted,
   },
   rawTextCard: {
     padding: 14,
-    marginBottom: 16,
-    backgroundColor: '#F8FAFC',
+    marginBottom: 12,
+    backgroundColor: Colors.light.surface,
   },
   rawTextContent: {
-    fontSize: 12,
-    color: '#475569',
-    lineHeight: 18,
+    fontSize: FontSize.small,
+    color: Colors.light.textMuted,
     fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
   },
 
@@ -743,6 +739,6 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   bottomSpacer: {
-    height: 40,
+    minHeight: 40,
   },
 });

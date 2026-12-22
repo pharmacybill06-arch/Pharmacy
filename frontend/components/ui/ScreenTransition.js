@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet } from 'react-native';
-import Animated, { SlideInRight, FadeInLeft, FadeIn, Easing } from 'react-native-reanimated';
+import Animated, { SlideInRight, FadeInLeft, FadeIn, Easing, useReducedMotion } from 'react-native-reanimated';
 
 /**
  * Animate a view that a screen swaps in place.
@@ -22,8 +22,9 @@ import Animated, { SlideInRight, FadeInLeft, FadeIn, Easing } from 'react-native
  * Only `entering` is used, never `exiting`: with in-place swaps the outgoing and incoming
  * views would briefly both be in the layout and stack vertically. Enter-only is clean.
  *
- * Reanimated respects the OS "reduce motion" setting by default, so this degrades to no
- * animation for users who have asked for that.
+ * With the phone's "Remove animations" setting on, no `entering` is passed at all. Leaving
+ * it to Reanimated kept the new view at its off-screen start position on Android, so the
+ * screen stayed blank.
  */
 const EASE = Easing.bezier(0.22, 1, 0.36, 1); // fast start, gentle settle
 
@@ -34,9 +35,11 @@ const ANIMATIONS = {
 };
 
 export default function ScreenTransition({ direction = 'forward', children, style }) {
+  const reducedMotion = useReducedMotion();
+
   return (
     <Animated.View
-      entering={direction ? ANIMATIONS[direction] || ANIMATIONS.forward : undefined}
+      entering={direction && !reducedMotion ? ANIMATIONS[direction] || ANIMATIONS.forward : undefined}
       style={[styles.fill, style]}
     >
       {children}

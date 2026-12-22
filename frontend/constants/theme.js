@@ -18,9 +18,19 @@ export const Colors = {
     tabIconDefault: '#64748B',
     tabIconSelected: tintColorLight,
     gray: '#64748B',
-    warning: '#F59E0B',
-    danger: '#EF4444',
-    success: '#10B981',
+    // Each status has one text/icon colour, one tint and one border
+    danger: '#B91C1C',
+    dangerLight: '#FEF2F2',
+    dangerBorder: '#FECACA',
+    warning: '#92400E',
+    warningLight: '#FEF3C7',
+    warningBorder: '#FDE68A',
+    success: '#047857',
+    successLight: '#ECFDF5',
+    successBorder: '#A7F3D0',
+    info: '#1D4ED8',
+    infoLight: '#EFF6FF',
+    infoBorder: '#BFDBFE',
     primary: tintColorLight,
     primaryLight: TEAL_TINT,
     primaryDark: TEAL_DARK,
@@ -29,6 +39,11 @@ export const Colors = {
     white: '#fff',
     lightGray: '#F1F5F9',
     border: '#E2E8F0',
+    borderStrong: '#CBD5E1',
+    black: '#000',
+    overlay: 'rgba(15,23,42,0.6)', // behind dialogs and sheets
+    onPrimaryMuted: 'rgba(255,255,255,0.8)', // secondary text on teal
+    onPrimaryTint: 'rgba(255,255,255,0.18)', // icon box on teal
     card: '#FFFFFF',
     surface: '#F8FAFC',
     accent: AMBER,
@@ -59,14 +74,6 @@ export const Colors = {
     accent: AMBER,
     accentLight: '#1E293B',
   },
-  // Shared gradient stops & accent palettes
-  gradients: {
-    primary: [TEAL, TEAL_DARK],
-    auth: [TEAL_DARK, TEAL],
-    hero: [TEAL, TEAL_DARK],
-    success: ['#10B981', '#34D399'],
-    warm: ['#F59E0B', '#F97316'],
-  },
 };
 
 export const Spacing = {
@@ -79,29 +86,20 @@ export const Spacing = {
   xxxl: 32,
 };
 
+/** Corners: cards 12, buttons, inputs and labels 8. Checkboxes and thin bars 4. */
 export const Radius = {
+  xs: 4,
   sm: 8,
   md: 12,
-  lg: 16,
-  xl: 20,
-  xxl: 24,
-  pill: 999,
 };
 
-export const Shadows = Platform.select({
-  ios: {
-    sm: { shadowColor: '#0F172A', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3 },
-    md: { shadowColor: '#0F172A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 12 },
-    lg: { shadowColor: '#0F172A', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.12, shadowRadius: 24 },
-    colored: (color) => ({ shadowColor: color, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.35, shadowRadius: 14 }),
-  },
-  default: {
-    sm: { elevation: 2 },
-    md: { elevation: 4 },
-    lg: { elevation: 8 },
-    colored: () => ({ elevation: 6 }),
-  },
-});
+/** The only text sizes in the app. Big amounts and totals use title. */
+export const FontSize = {
+  title: 20,
+  heading: 16,
+  body: 14,
+  small: 12,
+};
 
 export const Fonts = Platform.select({
   ios: {

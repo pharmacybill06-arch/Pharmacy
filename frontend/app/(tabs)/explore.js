@@ -15,9 +15,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import * as ImagePicker from 'expo-image-picker';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { parseSpreadsheetFile, isSpreadsheetFile } from '@/components/bill-form/spreadsheet-parser';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 // Lazy-load expo-document-picker so the app doesn't crash if the native module is missing
 let DocumentPicker = null;
@@ -142,16 +142,16 @@ export default function ExploreScreen() {
       }
     } catch (error) {
       console.error('Error picking image:', error);
-      showToast('Failed to pick image. Please try again.', 'error', 'Error');
+      showToast('Photo nahi khul payi. Dobara try karein.', 'error', 'Error');
     }
   };
 
   const handlePickPdf = async () => {
     if (!DocumentPicker) {
       showToast(
-        'PDF import requires a development build.',
+        'Is app version me PDF import nahi hai. App update karein.',
         'warning',
-        'Native Module Missing'
+        'Not Available'
       );
       return;
     }
@@ -166,16 +166,16 @@ export default function ExploreScreen() {
       await processImage(file.uri, 'application/pdf');
     } catch (error) {
       console.error('[PdfPicker] Error picking PDF:', error);
-      showToast('Failed to pick PDF. Please try again.', 'error', 'Error');
+      showToast('PDF nahi khul payi. Dobara try karein.', 'error', 'Error');
     }
   };
 
   const handlePickFile = async () => {
     if (!DocumentPicker) {
       showToast(
-        'CSV/Excel import requires a development build. Run: npx expo prebuild && npx expo run:android',
+        'Is app version me CSV/Excel import nahi hai. App update karein.',
         'warning',
-        'Native Module Missing'
+        'Not Available'
       );
       return;
     }
@@ -203,14 +203,14 @@ export default function ExploreScreen() {
 
       // Validate it's a spreadsheet
       if (!isSpreadsheetFile(file.mimeType, file.name)) {
-        showToast('Please select a CSV or Excel (.xlsx) file', 'warning', 'Invalid File');
+        showToast('CSV ya Excel (.xlsx) file chunein', 'warning', 'Invalid File');
         return;
       }
 
       await processSpreadsheet(file.uri, file.mimeType, file.name);
     } catch (error) {
       console.error('[FilePicker] Error picking file:', error);
-      showToast('Failed to pick file. Please try again.', 'error', 'Error');
+      showToast('File nahi khul payi. Dobara try karein.', 'error', 'Error');
     }
   };
 
@@ -230,14 +230,14 @@ export default function ExploreScreen() {
       setCurrentScreen('bill-form');
 
       showToast(
-        `${parsedData.items?.length || 0} items imported from spreadsheet`,
+        `File se ${parsedData.items?.length || 0} items aa gaye`,
         'success',
         'Import Successful'
       );
     } catch (error) {
       console.error('[Spreadsheet] Parse error:', error);
       showToast(
-        error.message || 'Failed to parse the spreadsheet. Ensure it has a header row with column names.',
+        error.message || 'File padhi nahi gayi. Pehli row me column ke naam hone chahiye.',
         'error',
         'Import Failed'
       );
@@ -263,11 +263,11 @@ export default function ExploreScreen() {
       } else {
         console.log('[Camera] Permission denied or not granted');
         console.log('[Camera] Full permission object:', JSON.stringify(permissionResult));
-        showToast('Camera permission is needed to scan bills', 'warning', 'Permission Required');
+        showToast('Bill scan karne ke liye camera ki permission dein', 'warning', 'Permission Required');
       }
     } catch (error) {
       console.error('[Camera] Error requesting permission:', error);
-      showToast('Failed to request camera permission', 'error', 'Permission Error');
+      showToast('Camera ki permission nahi mil payi', 'error', 'Permission Error');
     }
   };
 
@@ -289,11 +289,11 @@ export default function ExploreScreen() {
         // Don't close camera — let user take more or press Done
       } catch (error) {
         console.error('[Camera] Error capturing photo:', error);
-        showToast('Failed to capture photo. Please try again.', 'error', 'Error');
+        showToast('Photo nahi khinchi. Dobara try karein.', 'error', 'Error');
       }
     } else {
       console.error('[Camera] Camera ref is null!');
-      showToast('Camera not ready. Please try again.', 'error', 'Error');
+      showToast('Camera abhi taiyaar nahi hai. Dobara try karein.', 'error', 'Error');
     }
   };
 
@@ -362,7 +362,7 @@ export default function ExploreScreen() {
       }
 
       if (results.length === 0) {
-        throw new Error('No bill data could be extracted from the selected images');
+        throw new Error('In photos se bill ki jaankari nahi mili');
       }
 
       // Merge: use metadata from first result, combine all items
@@ -400,7 +400,7 @@ export default function ExploreScreen() {
 
       if (assets.length > 1) {
         showToast(
-          `Scanned ${assets.length} pages — ${merged.items?.length || 0} items found`,
+          `${assets.length} page scan hue, ${merged.items?.length || 0} items mile`,
           'success',
           'Scan Complete'
         );
@@ -411,7 +411,7 @@ export default function ExploreScreen() {
       setRawOcrText('');
       setCurrentScreen('bill-form');
       showToast(
-        error.message || 'Failed to scan bill. You can still enter it manually.',
+        error.message || 'Bill scan nahi hua. Aap ise khud bhar sakte hain.',
         'error',
         'Scan Failed'
       );
@@ -461,7 +461,7 @@ export default function ExploreScreen() {
         setOcrEngine(result.method || 'vision-ai');
         setCurrentScreen('bill-form');
       } else {
-        throw new Error(result?.error || 'No bill data extracted from image');
+        throw new Error(result?.error || 'Photo se bill ki jaankari nahi mili');
       }
     } catch (error) {
       console.error('[BillScan] Backend OCR/Vision error:', error);
@@ -469,7 +469,7 @@ export default function ExploreScreen() {
       setRawOcrText('');
       setCurrentScreen('bill-form');
       showToast(
-        error.message || 'Failed to scan bill. You can still enter it manually.',
+        error.message || 'Bill scan nahi hua. Aap ise khud bhar sakte hain.',
         'error',
         'Scan Failed'
       );
@@ -498,7 +498,7 @@ export default function ExploreScreen() {
     
     // Check if user is authenticated
     if (!user || !user.id) {
-      showToast('Please login to save bills', 'error', 'Authentication Required');
+      showToast('Bill save karne ke liye login karein', 'error', 'Login Required');
       return;
     }
     
@@ -517,7 +517,7 @@ export default function ExploreScreen() {
       );
       
       console.log('Bill saved to backend:', response);
-      showToast('Expiry items saved successfully!', 'success', 'Expiry Saved');
+      showToast('Bill save ho gaya', 'success', 'Saved');
 
       // Distributor has advance money: ASK before adjusting (never automatic).
       // The screen resets once the user answers.
@@ -534,7 +534,7 @@ export default function ExploreScreen() {
       // saving again would double-count its stock. Say that, don't just say "failed".
       if (error.status === 409) {
         showToast(
-          error.message || 'This invoice is already saved.',
+          error.message || 'Ye invoice pehle se save hai.',
           'warning',
           'Already Saved'
         );
@@ -545,9 +545,9 @@ export default function ExploreScreen() {
         const fieldErrors = {};
         for (const e of error.details?.errors || []) fieldErrors[e.field] = e.message;
         setBillFieldErrors(fieldErrors);
-        showToast(error.message, 'error', 'Bill details');
+        showToast(error.message, 'error', 'Bill Details');
       } else {
-        showToast(error.message || 'Failed to save bill', 'error', 'Save Failed');
+        showToast(error.message || 'Bill save nahi hua', 'error', 'Save Failed');
       }
     } finally {
       setSaving(false);
@@ -572,7 +572,7 @@ export default function ExploreScreen() {
     console.log('Saving as draft:', formData);
     
     if (!user || !user.id) {
-      showToast('Please login to save drafts', 'error', 'Authentication Required');
+      showToast('Draft save karne ke liye login karein', 'error', 'Login Required');
       return;
     }
     
@@ -588,7 +588,7 @@ export default function ExploreScreen() {
       );
       
       console.log('Draft saved to backend:', response);
-      showToast('Bill saved as draft! You can edit it later from the web app.', 'success', 'Draft Saved');
+      showToast('Draft save ho gaya. Ise baad me web app se edit kar sakte hain.', 'success', 'Draft Saved');
       
       setTimeout(() => {
         setCurrentScreen('upload');
@@ -602,7 +602,7 @@ export default function ExploreScreen() {
       }, 1500);
     } catch (error) {
       console.error('Error saving draft:', error);
-      showToast(error.message || 'Failed to save draft', 'error', 'Save Failed');
+      showToast(error.message || 'Draft save nahi hua', 'error', 'Save Failed');
     } finally {
       setSaving(false);
     }
@@ -615,7 +615,7 @@ export default function ExploreScreen() {
     console.log('[Camera] Permission state:', permission);
     
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#000' }} edges={['top', 'bottom']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: Colors.light.black }} edges={['top', 'bottom']}>
         <CameraView
           ref={cameraRef}
           style={{ flex: 1 }}
@@ -623,7 +623,7 @@ export default function ExploreScreen() {
           onCameraReady={() => console.log('[Camera] Camera is ready!')}
           onMountError={(error) => {
             console.error('[Camera] Mount error:', error);
-            showToast('Camera failed to start', 'error', 'Camera Error');
+            showToast('Camera chalu nahi hua', 'error', 'Camera Error');
             setCameraActive(false);
           }}
         >
@@ -633,21 +633,16 @@ export default function ExploreScreen() {
               position: 'absolute',
               bottom: 40,
               alignSelf: 'center',
-              backgroundColor: '#fff',
+              backgroundColor: Colors.light.card,
               borderRadius: 32,
               width: 64,
               height: 64,
               alignItems: 'center',
               justifyContent: 'center',
-              elevation: 4,
-              shadowColor: '#000',
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.25,
-              shadowRadius: 4,
             }}
             onPress={capturePhoto}
           >
-            <Ionicons name="camera" size={36} color={Colors.light.primary} />
+            <MaterialIcons name="photo-camera" size={40} color={Colors.light.primary} />
           </Pressable>
 
           {/* Done button with photo count — shown after at least 1 photo */}
@@ -657,19 +652,18 @@ export default function ExploreScreen() {
                 position: 'absolute',
                 bottom: 48,
                 right: 30,
-                backgroundColor: '#10B981',
-                borderRadius: 24,
+                backgroundColor: Colors.light.primary,
+                borderRadius: Radius.sm,
                 paddingHorizontal: 16,
                 paddingVertical: 10,
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: 8,
-                elevation: 4,
               }}
               onPress={handleCameraPhotoDone}
             >
-              <Ionicons name="checkmark-circle" size={22} color="#fff" />
-              <ThemedText style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>
+              <MaterialIcons name="check-circle" size={24} color={Colors.light.white} />
+              <ThemedText style={{ color: Colors.light.white, fontWeight: '700', fontSize: FontSize.heading }}>
                 Done ({capturedPhotos.length})
               </ThemedText>
             </Pressable>
@@ -681,7 +675,7 @@ export default function ExploreScreen() {
               position: 'absolute',
               top: 50,
               left: 20,
-              backgroundColor: 'rgba(0,0,0,0.5)',
+              backgroundColor: Colors.light.overlay,
               borderRadius: 20,
               width: 40,
               height: 40,
@@ -690,7 +684,7 @@ export default function ExploreScreen() {
             }}
             onPress={closeCamera}
           >
-            <Ionicons name="close" size={28} color="#fff" />
+            <MaterialIcons name="close" size={24} color={Colors.light.white} />
           </Pressable>
         </CameraView>
         <Toast
@@ -727,10 +721,9 @@ export default function ExploreScreen() {
           message="Scanning Bill"
           submessage={
             scanProgress.total > 1
-              ? `Processing image ${scanProgress.current} of ${scanProgress.total}...`
-              : 'Uploading image for AI extraction...'
+              ? `Photo ${scanProgress.current} / ${scanProgress.total} padhi ja rahi hai...`
+              : 'Bill padha ja raha hai...'
           }
-          icon="scan"
         />
       </>
     );
@@ -753,17 +746,17 @@ export default function ExploreScreen() {
           onDone={({ applied, error }) => {
             setOnAccountPrompt(null);
             if (error) showToast(error.message || 'Advance adjust nahi ho paya', 'error', 'Advance');
-            else if (applied > 0) showToast(`₹${applied.toLocaleString('en-IN')} advance is bill me adjust ho gaya`, 'success', 'Advance adjusted');
+            else if (applied > 0) showToast(`₹${applied.toLocaleString('en-IN')} advance is bill me adjust ho gaya`, 'success', 'Advance Adjusted');
             setTimeout(resetAfterSave, 1200);
           }}
         />
         <ConfirmDialog
           visible={!!oldDateRetry}
-          title="Purani date"
+          title="Old Date"
           message={DATE_MESSAGES.oldInvoice}
           type="warning"
-          confirmText="Haan, save karein"
-          cancelText="Date badlein"
+          confirmText="Save"
+          cancelText="Change Date"
           onConfirm={() => {
             const data = oldDateRetry;
             setOldDateRetry(null);
@@ -775,7 +768,7 @@ export default function ExploreScreen() {
           visible={confirmLeave}
           title="Leave this bill?"
           message="Ye bill abhi save nahi hua hai. Wapas gaye to bhara hua data hat jayega."
-          type="warning"
+          type="danger"
           confirmText="Leave"
           cancelText="Stay"
           onConfirm={handleCancel}
@@ -783,9 +776,8 @@ export default function ExploreScreen() {
         />
         <LoadingOverlay
           visible={saving}
-          message="Saving Expiry Items"
-          submessage="Uploading to server..."
-          icon="cloud-upload"
+          message="Saving Bill"
+          submessage="Thoda rukiye..."
         />
         <Toast
           visible={toast.visible}

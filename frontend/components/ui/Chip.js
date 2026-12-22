@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * Chip Component
@@ -9,13 +9,13 @@ import { Colors } from '@/constants/theme';
  */
 export default function Chip({ label, variant = 'default', icon }) {
   const variantStyles = {
-    default: { bg: '#F1F5F9', text: '#334155', border: '#E2E8F0' },
-    credit: { bg: '#FEF3C7', text: '#92400E', border: '#FDE68A' },
-    cash: { bg: '#D1FAE5', text: '#065F46', border: '#A7F3D0' },
+    default: { bg: Colors.light.lightGray, text: Colors.light.textMuted, border: Colors.light.border },
+    credit: { bg: Colors.light.warningLight, text: Colors.light.warning, border: Colors.light.warningBorder },
+    cash: { bg: Colors.light.successLight, text: Colors.light.success, border: Colors.light.successBorder },
     primary: { bg: Colors.light.primaryLight, text: Colors.light.primary, border: Colors.light.primaryBorder },
-    warning: { bg: '#FEF3C7', text: '#B45309', border: '#FDE68A' },
-    success: { bg: '#D1FAE5', text: '#047857', border: '#A7F3D0' },
-    danger: { bg: '#FEE2E2', text: '#DC2626', border: '#FECACA' },
+    warning: { bg: Colors.light.warningLight, text: Colors.light.warning, border: Colors.light.warningBorder },
+    success: { bg: Colors.light.successLight, text: Colors.light.success, border: Colors.light.successBorder },
+    danger: { bg: Colors.light.dangerLight, text: Colors.light.danger, border: Colors.light.dangerBorder },
   };
 
   const colors = variantStyles[variant] || variantStyles.default;
@@ -33,12 +33,11 @@ const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 999,
+    borderRadius: Radius.sm,
     borderWidth: 1,
   },
   text: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     fontWeight: '600',
-    letterSpacing: 0.2,
   },
 });

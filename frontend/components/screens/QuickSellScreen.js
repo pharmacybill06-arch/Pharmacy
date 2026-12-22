@@ -14,12 +14,12 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import BottomInsetSpacer from '@/components/ui/BottomInsetSpacer';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppBar from '@/components/ui/AppBar';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import { useHardwareBack } from '@/components/navigation/tabBar';
 import { useProductSearch } from '@/hooks/useProducts';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * Quick Sell — 2-second sale capture at the counter.
@@ -79,11 +79,11 @@ function BatchPickerModal({ visible, batches, product, selectedId, onSelect, onC
           <View style={styles.sheetHeader}>
             <ThemedText style={styles.sheetTitle}>Choose Batch</ThemedText>
             <Pressable onPress={onClose} hitSlop={10}>
-              <Ionicons name="close" size={22} color="#64748B" />
+              <MaterialIcons name="close" size={24} color={Colors.light.textMuted} />
             </Pressable>
           </View>
           <ThemedText style={styles.sheetSubtitle}>
-            Sorted by expiry — earliest first (FEFO)
+            Jo pehle expire hoga wo upar hai (FEFO)
           </ThemedText>
 
           <ScrollView style={{ maxHeight: 380 }}>
@@ -111,12 +111,12 @@ function BatchPickerModal({ visible, batches, product, selectedId, onSelect, onC
                   {batch.isEmpty && (
                     <ThemedText style={styles.batchEmptyTag}>empty</ThemedText>
                   )}
-                  {selected && <Ionicons name="checkmark-circle" size={22} color={Colors.light.primary} />}
+                  {selected && <MaterialIcons name="check-circle" size={24} color={Colors.light.primary} />}
                 </Pressable>
               );
             })}
             {batches.length === 0 && (
-              <ThemedText style={styles.emptyHint}>No batches on record for this product.</ThemedText>
+              <ThemedText style={styles.emptyHint}>Is product ka koi batch nahi hai.</ThemedText>
             )}
           </ScrollView>
           <BottomInsetSpacer />
@@ -218,7 +218,7 @@ function ItemBuilder({ userId, product, onAdd, onCancel, fetchBatches, previewAl
     return (
       <View style={styles.builderLoading}>
         <ActivityIndicator color={Colors.light.primary} />
-        <ThemedText style={styles.loadingText}>Loading batches…</ThemedText>
+        <ThemedText style={styles.loadingText}>Batches load ho rahe hain…</ThemedText>
       </View>
     );
   }
@@ -248,15 +248,15 @@ function ItemBuilder({ userId, product, onAdd, onCancel, fetchBatches, previewAl
           </ThemedText>
         </View>
         <Pressable onPress={onCancel} hitSlop={10}>
-          <Ionicons name="close-circle" size={24} color="#CBD5E1" />
+          <MaterialIcons name="cancel" size={24} color={Colors.light.textMuted} />
         </Pressable>
       </View>
 
       {noBatches ? (
         <View style={styles.warningBox}>
-          <Ionicons name="alert-circle" size={18} color="#B45309" />
+          <MaterialIcons name="error" size={20} color={Colors.light.warning} />
           <ThemedText style={styles.warningText}>
-            No batches on record. Add a batch or confirm a purchase bill before selling this item.
+            Koi batch nahi hai. Bechne se pehle batch jodein ya purchase bill save karein.
           </ThemedText>
         </View>
       ) : (
@@ -285,7 +285,7 @@ function ItemBuilder({ userId, product, onAdd, onCancel, fetchBatches, previewAl
             )}
             <View style={styles.batchChangeButton}>
               <ThemedText style={styles.batchChangeButtonText}>Change</ThemedText>
-              <Ionicons name="chevron-forward" size={16} color={Colors.light.primary} />
+              <MaterialIcons name="chevron-right" size={16} color={Colors.light.primary} />
             </View>
           </Pressable>
 
@@ -316,7 +316,7 @@ function ItemBuilder({ userId, product, onAdd, onCancel, fetchBatches, previewAl
 
           <View style={styles.stepperRow}>
             <Pressable style={styles.stepperButton} onPress={() => step(-1)}>
-              <Ionicons name="remove" size={22} color={Colors.light.primary} />
+              <MaterialIcons name="remove" size={24} color={Colors.light.primary} />
             </Pressable>
             <TextInput
               style={styles.stepperInput}
@@ -326,7 +326,7 @@ function ItemBuilder({ userId, product, onAdd, onCancel, fetchBatches, previewAl
               selectTextOnFocus
             />
             <Pressable style={styles.stepperButton} onPress={() => step(1)}>
-              <Ionicons name="add" size={22} color={Colors.light.primary} />
+              <MaterialIcons name="add" size={24} color={Colors.light.primary} />
             </Pressable>
             <View style={styles.qtySummary}>
               <ThemedText style={styles.qtySummaryText}>
@@ -338,7 +338,7 @@ function ItemBuilder({ userId, product, onAdd, onCancel, fetchBatches, previewAl
           {/* Auto-split preview — shown before saving */}
           {isSplit && (
             <View style={styles.splitBox}>
-              <Ionicons name="git-branch-outline" size={16} color={Colors.light.primary} />
+              <MaterialIcons name="call-split" size={16} color={Colors.light.primary} />
               <ThemedText style={styles.splitText}>
                 {split.allocations
                   .map((a) => `${formatQuantity(a.quantityBase, productInfo)} from ${a.batchNumber}`)
@@ -350,7 +350,7 @@ function ItemBuilder({ userId, product, onAdd, onCancel, fetchBatches, previewAl
           {/* Negative stock warning — never blocks the sale */}
           {split?.warnings?.length > 0 && (
             <View style={styles.warningBox}>
-              <Ionicons name="alert-circle" size={18} color="#B45309" />
+              <MaterialIcons name="error" size={20} color={Colors.light.warning} />
               <ThemedText style={styles.warningText}>{split.warnings[0]}</ThemedText>
             </View>
           )}
@@ -364,10 +364,11 @@ function ItemBuilder({ userId, product, onAdd, onCancel, fetchBatches, previewAl
             value={price}
             onChangeText={setPrice}
             keyboardType="decimal-pad"
-            placeholder="Skip to record without a price"
+            placeholder="Optional"
             placeholderTextColor={Colors.light.placeholder}
           />
 
+          <View style={styles.addSpacer} />
           <PrimaryButton
             title={`Add ${formatQuantity(quantityBase, productInfo)}`}
             onPress={handleAdd}
@@ -480,7 +481,7 @@ export default function QuickSellScreen({
         visible={confirmLeave}
         title="Leave this sale?"
         message="Ye sale abhi save nahi hui hai. Wapas gaye to bhara hua data hat jayega."
-        type="warning"
+        type="danger"
         confirmText="Leave"
         cancelText="Stay"
         onConfirm={onBack}
@@ -500,7 +501,7 @@ export default function QuickSellScreen({
           {!activeProduct && (
             <>
               <View style={styles.searchBar}>
-                <Ionicons name="search" size={18} color={Colors.light.iconMuted} />
+                <MaterialIcons name="search" size={20} color={Colors.light.iconMuted} />
                 <TextInput
                   ref={searchInputRef}
                   style={styles.searchInput}
@@ -514,7 +515,7 @@ export default function QuickSellScreen({
                 {isSearching && <ActivityIndicator size="small" color={Colors.light.primary} />}
                 {query.length > 0 && !isSearching && (
                   <Pressable onPress={() => search('')} hitSlop={8}>
-                    <Ionicons name="close-circle" size={18} color="#CBD5E1" />
+                    <MaterialIcons name="cancel" size={20} color={Colors.light.textMuted} />
                   </Pressable>
                 )}
               </View>
@@ -527,7 +528,7 @@ export default function QuickSellScreen({
                 >
                   <View style={{ flex: 1 }}>
                     <View style={styles.builderTitleRow}>
-                      <ThemedText style={styles.resultName} numberOfLines={1}>
+                      <ThemedText style={styles.resultName}>
                         {product.name}
                       </ThemedText>
                       {isScheduled(product) && (
@@ -543,12 +544,12 @@ export default function QuickSellScreen({
                       {product.manufacturer ? ` · ${product.manufacturer}` : ''}
                     </ThemedText>
                   </View>
-                  <Ionicons name="add-circle" size={26} color={Colors.light.primary} />
+                  <MaterialIcons name="add-circle" size={24} color={Colors.light.primary} />
                 </Pressable>
               ))}
 
               {query.length >= 2 && !isSearching && results.length === 0 && (
-                <ThemedText style={styles.emptyHint}>No medicines match “{query}”.</ThemedText>
+                <ThemedText style={styles.emptyHint}>Koi medicine nahi mili: “{query}”.</ThemedText>
               )}
             </>
           )}
@@ -573,7 +574,7 @@ export default function QuickSellScreen({
                 <View key={`${entry.product.id}-${index}`} style={styles.cartRow}>
                   <View style={{ flex: 1 }}>
                     <View style={styles.builderTitleRow}>
-                      <ThemedText style={styles.cartName} numberOfLines={1}>
+                      <ThemedText style={styles.cartName}>
                         {entry.product.name}
                       </ThemedText>
                       {isScheduled(entry.product) && (
@@ -591,13 +592,13 @@ export default function QuickSellScreen({
                     ))}
                   </View>
                   <Pressable onPress={() => handleRemoveItem(index)} hitSlop={8}>
-                    <Ionicons name="trash-outline" size={18} color="#DC2626" />
+                    <MaterialIcons name="delete-outline" size={20} color={Colors.light.danger} />
                   </Pressable>
                 </View>
               ))}
 
               <Pressable style={styles.addMoreButton} onPress={() => searchInputRef.current?.focus()}>
-                <Ionicons name="add" size={18} color={Colors.light.primary} />
+                <MaterialIcons name="add" size={20} color={Colors.light.primary} />
                 <ThemedText style={styles.addMoreText}>Add another item</ThemedText>
               </Pressable>
             </View>
@@ -607,10 +608,9 @@ export default function QuickSellScreen({
           {needsPrescriptionFlow && !activeProduct && (
             <View style={styles.scheduleSection}>
               <View style={styles.scheduleBanner}>
-                <Ionicons name="shield-checkmark" size={18} color="#B91C1C" />
+                <MaterialIcons name="verified-user" size={20} color={Colors.light.danger} />
                 <ThemedText style={styles.scheduleBannerText}>
-                  Schedule {scheduledItems.map((e) => SCHEDULE_LABEL[e.product.scheduleFlag]).join('/')} item
-                  in this sale — patient and doctor are required, and a bill is created immediately.
+                  Schedule {scheduledItems.map((e) => SCHEDULE_LABEL[e.product.scheduleFlag]).join('/')} item hai. Patient aur doctor ka naam zaroori hai, bill turant banega.
                 </ThemedText>
               </View>
 
@@ -653,7 +653,7 @@ export default function QuickSellScreen({
                 {cart.length} item{cart.length === 1 ? '' : 's'}
               </ThemedText>
               <ThemedText style={styles.saveBarTotal}>
-                {total != null ? `₹${total.toLocaleString('en-IN')}` : 'No price entered'}
+                {total != null ? `₹${total.toLocaleString('en-IN')}` : 'Price nahi daala'}
               </ThemedText>
             </View>
             <View style={{ flex: 1 }}>
@@ -672,146 +672,147 @@ export default function QuickSellScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  container: { flex: 1, backgroundColor: Colors.light.surface },
   scrollContent: { padding: 16, paddingBottom: 32 },
 
   searchBar: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFFFFF',
-    paddingHorizontal: 14, borderRadius: 14, borderWidth: 1.5, borderColor: '#E2E8F0',
+    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: Colors.light.card,
+    paddingHorizontal: 14, borderRadius: Radius.sm, borderWidth: 1.5, borderColor: Colors.light.border,
     marginBottom: 12,
   },
-  searchInput: { flex: 1, paddingVertical: 13, fontSize: 15, color: '#0F172A' },
+  searchInput: { flex: 1, paddingVertical: 13, fontSize: FontSize.body, color: Colors.light.text },
 
   resultRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFFFFF',
-    borderRadius: 14, padding: 14, marginBottom: 8, borderWidth: 1, borderColor: '#F1F5F9',
+    flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: Colors.light.card,
+    borderRadius: Radius.md, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: Colors.light.lightGray,
   },
-  resultName: { fontSize: 14, fontWeight: '700', color: '#0F172A' },
-  resultMeta: { fontSize: 12, color: Colors.light.textMuted, marginTop: 2 },
-  emptyHint: { textAlign: 'center', color: Colors.light.textMuted, marginTop: 24, fontSize: 13 },
+  resultName: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.text },
+  resultMeta: { fontSize: FontSize.small, color: Colors.light.textMuted, marginTop: 2 },
+  emptyHint: { textAlign: 'center', color: Colors.light.textMuted, marginTop: 24, fontSize: FontSize.body },
 
   builderCard: {
-    backgroundColor: '#FFFFFF', borderRadius: 18, padding: 16,
-    borderWidth: 1, borderColor: '#E2E8F0',
+    backgroundColor: Colors.light.card, borderRadius: Radius.md, padding: 16,
+    borderWidth: 1, borderColor: Colors.light.border,
   },
   builderLoading: { alignItems: 'center', paddingVertical: 40, gap: 10 },
-  loadingText: { fontSize: 13, color: '#64748B' },
+  loadingText: { fontSize: FontSize.body, color: Colors.light.textMuted },
   builderHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 16 },
   builderTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  builderTitle: { fontSize: 16, fontWeight: '700', color: '#0F172A', flexShrink: 1 },
-  builderStock: { fontSize: 12, color: '#64748B', marginTop: 3 },
+  builderTitle: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.text, flexShrink: 1 },
+  builderStock: { fontSize: FontSize.small, color: Colors.light.textMuted, marginTop: 3 },
 
   h1Badge: {
-    borderWidth: 1.5, borderColor: '#DC2626', borderRadius: 6,
+    borderWidth: 1.5, borderColor: Colors.light.danger, borderRadius: Radius.sm,
     paddingHorizontal: 5, paddingVertical: 1,
   },
-  h1BadgeText: { fontSize: 10, fontWeight: '800', color: '#DC2626', letterSpacing: 0.3 },
+  h1BadgeText: { fontSize: FontSize.small, fontWeight: '800', color: Colors.light.danger, },
 
+  addSpacer: { height: 16 },
   fieldLabel: {
-    fontSize: 11, fontWeight: '700', color: '#64748B', textTransform: 'uppercase',
-    letterSpacing: 0.4, marginBottom: 6, marginTop: 8,
+    fontSize: FontSize.small, fontWeight: '700', color: Colors.light.textMuted, textTransform: 'uppercase',
+ marginBottom: 6, marginTop: 8,
   },
 
   batchSelector: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F8FAFC',
-    borderRadius: 12, padding: 13, borderWidth: 1.5, borderColor: '#E2E8F0',
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: Colors.light.surface,
+    borderRadius: Radius.sm, padding: 13, borderWidth: 1.5, borderColor: Colors.light.border,
   },
-  batchSelectorTitle: { fontSize: 14, fontWeight: '700', color: '#0F172A' },
-  batchSelectorMeta: { fontSize: 12, color: '#64748B', marginTop: 2 },
+  batchSelectorTitle: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.text },
+  batchSelectorMeta: { fontSize: FontSize.small, color: Colors.light.textMuted, marginTop: 2 },
   batchChangeButton: {
     flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: Colors.light.primaryLight,
-    borderRadius: 8, paddingHorizontal: 8, paddingVertical: 5,
+    borderRadius: Radius.sm, paddingHorizontal: 8, paddingVertical: 5,
   },
-  batchChangeButtonText: { fontSize: 12, fontWeight: '800', color: Colors.light.primary },
+  batchChangeButtonText: { fontSize: FontSize.small, fontWeight: '800', color: Colors.light.primary },
 
   fefoBadge: {
-    backgroundColor: Colors.light.primaryLight, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2,
+    backgroundColor: Colors.light.primaryLight, borderRadius: Radius.sm, paddingHorizontal: 6, paddingVertical: 2,
   },
-  fefoBadgeText: { fontSize: 9, fontWeight: '800', color: Colors.light.primary, letterSpacing: 0.4 },
+  fefoBadgeText: { fontSize: FontSize.small, fontWeight: '800', color: Colors.light.primary, },
 
   qtyHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   unitToggle: {
-    flexDirection: 'row', backgroundColor: '#F1F5F9', borderRadius: 10, padding: 3, marginTop: 8,
+    flexDirection: 'row', backgroundColor: Colors.light.lightGray, borderRadius: Radius.sm, padding: 3, marginTop: 8,
   },
-  unitOption: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 8 },
-  unitOptionActive: { backgroundColor: '#FFFFFF' },
-  unitOptionText: { fontSize: 11, fontWeight: '700', color: Colors.light.textMuted },
+  unitOption: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: Radius.sm },
+  unitOptionActive: { backgroundColor: Colors.light.card },
+  unitOptionText: { fontSize: FontSize.small, fontWeight: '700', color: Colors.light.textMuted },
   unitOptionTextActive: { color: Colors.light.primary },
 
   stepperRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   stepperButton: {
-    width: 44, height: 44, borderRadius: 12, backgroundColor: Colors.light.primaryLight,
+    width: 44, height: 44, borderRadius: Radius.sm, backgroundColor: Colors.light.primaryLight,
     alignItems: 'center', justifyContent: 'center',
   },
   stepperInput: {
-    width: 70, height: 44, borderRadius: 12, borderWidth: 1.5, borderColor: '#E2E8F0',
-    backgroundColor: '#F8FAFC', textAlign: 'center', fontSize: 16, fontWeight: '700',
-    color: '#0F172A',
+    width: 70, height: 44, borderRadius: Radius.sm, borderWidth: 1.5, borderColor: Colors.light.border,
+    backgroundColor: Colors.light.surface, textAlign: 'center', fontSize: FontSize.heading, fontWeight: '700',
+    color: Colors.light.text,
   },
   qtySummary: { flex: 1, alignItems: 'flex-end' },
-  qtySummaryText: { fontSize: 13, fontWeight: '600', color: Colors.light.primary },
+  qtySummaryText: { fontSize: FontSize.body, fontWeight: '600', color: Colors.light.primary },
 
   splitBox: {
     flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: Colors.light.primaryLight,
-    borderRadius: 12, padding: 12, marginTop: 12,
+    borderRadius: Radius.md, padding: 12, marginTop: 12,
   },
-  splitText: { flex: 1, fontSize: 12, fontWeight: '600', color: Colors.light.primaryDark, lineHeight: 17 },
+  splitText: { flex: 1, fontSize: FontSize.small, fontWeight: '600', color: Colors.light.primaryDark, },
 
   warningBox: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: '#FFFBEB',
-    borderRadius: 12, padding: 12, marginTop: 12, borderWidth: 1, borderColor: '#FDE68A',
+    flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: Colors.light.warningLight,
+    borderRadius: Radius.md, padding: 12, marginTop: 12, borderWidth: 1, borderColor: Colors.light.warningBorder,
   },
-  warningText: { flex: 1, fontSize: 12, fontWeight: '600', color: '#92400E', lineHeight: 17 },
+  warningText: { flex: 1, fontSize: FontSize.small, fontWeight: '600', color: Colors.light.warning, },
 
   textInput: {
-    backgroundColor: '#F8FAFC', borderWidth: 1.5, borderColor: '#E2E8F0', borderRadius: 12,
-    paddingHorizontal: 13, paddingVertical: 12, fontSize: 14, color: '#0F172A', marginBottom: 4,
+    backgroundColor: Colors.light.surface, borderWidth: 1.5, borderColor: Colors.light.border, borderRadius: Radius.sm,
+    paddingHorizontal: 13, paddingVertical: 12, fontSize: FontSize.body, color: Colors.light.text, marginBottom: 4,
   },
 
   cartSection: { marginTop: 20 },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: '#0F172A', marginBottom: 10 },
+  sectionTitle: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.text, marginBottom: 10 },
   cartRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFFFFF',
-    borderRadius: 14, padding: 14, marginBottom: 8, borderWidth: 1, borderColor: '#F1F5F9',
+    flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: Colors.light.card,
+    borderRadius: Radius.md, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: Colors.light.lightGray,
   },
-  cartName: { fontSize: 14, fontWeight: '700', color: '#0F172A', flexShrink: 1 },
-  cartMeta: { fontSize: 12, color: '#64748B', marginTop: 2 },
+  cartName: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.text, flexShrink: 1 },
+  cartMeta: { fontSize: FontSize.small, color: Colors.light.textMuted, marginTop: 2 },
   addMoreButton: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    paddingVertical: 12, borderRadius: 12, borderWidth: 1.5, borderColor: Colors.light.primaryBorder,
+    paddingVertical: 12, borderRadius: Radius.sm, borderWidth: 1.5, borderColor: Colors.light.primaryBorder,
     borderStyle: 'dashed',
   },
-  addMoreText: { fontSize: 13, fontWeight: '700', color: Colors.light.primary },
+  addMoreText: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.primary },
 
   scheduleSection: { marginTop: 20 },
   scheduleBanner: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: '#FEF2F2',
-    borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#FECACA', marginBottom: 4,
+    flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: Colors.light.dangerLight,
+    borderRadius: Radius.md, padding: 12, borderWidth: 1, borderColor: Colors.light.dangerBorder, marginBottom: 4,
   },
-  scheduleBannerText: { flex: 1, fontSize: 12, fontWeight: '600', color: '#991B1B', lineHeight: 17 },
+  scheduleBannerText: { flex: 1, fontSize: FontSize.small, fontWeight: '600', color: Colors.light.danger, },
 
   saveBar: {
-    flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: '#FFFFFF',
-    paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderTopColor: '#E2E8F0',
+    flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: Colors.light.card,
+    paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderTopColor: Colors.light.border,
   },
-  saveBarLabel: { fontSize: 11, color: Colors.light.textMuted, fontWeight: '600' },
-  saveBarTotal: { fontSize: 17, fontWeight: '800', color: '#0F172A' },
+  saveBarLabel: { fontSize: FontSize.small, color: Colors.light.textMuted, fontWeight: '600' },
+  saveBarTotal: { fontSize: FontSize.heading, fontWeight: '800', color: Colors.light.text },
 
-  overlay: { flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.6)', justifyContent: 'flex-end' },
+  overlay: { flex: 1, backgroundColor: Colors.light.overlay, justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24,
+    backgroundColor: Colors.light.card, borderTopLeftRadius: Radius.md, borderTopRightRadius: Radius.md,
     padding: 20, paddingBottom: 32,
   },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  sheetTitle: { fontSize: 17, fontWeight: '700', color: '#0F172A' },
-  sheetSubtitle: { fontSize: 12, color: Colors.light.textMuted, marginTop: 4, marginBottom: 14 },
+  sheetTitle: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.text },
+  sheetSubtitle: { fontSize: FontSize.small, color: Colors.light.textMuted, marginTop: 4, marginBottom: 14 },
   batchRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#F8FAFC',
-    borderRadius: 12, padding: 14, marginBottom: 8, borderWidth: 1.5, borderColor: '#E2E8F0',
+    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: Colors.light.surface,
+    borderRadius: Radius.md, padding: 14, marginBottom: 12, borderWidth: 1.5, borderColor: Colors.light.border,
   },
   batchRowSelected: { borderColor: Colors.light.primary, backgroundColor: Colors.light.primaryLight },
   batchRowTop: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  batchNumber: { fontSize: 14, fontWeight: '700', color: '#0F172A' },
-  batchMeta: { fontSize: 12, color: '#64748B', marginTop: 2 },
-  batchEmptyTag: { fontSize: 10, fontWeight: '700', color: Colors.light.textMuted, textTransform: 'uppercase' },
+  batchNumber: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.text },
+  batchMeta: { fontSize: FontSize.small, color: Colors.light.textMuted, marginTop: 2 },
+  batchEmptyTag: { fontSize: FontSize.small, fontWeight: '700', color: Colors.light.textMuted, textTransform: 'uppercase' },
 });

@@ -1,18 +1,16 @@
-import React, { useState } from 'react';
-import { StyleSheet, Platform, ActivityIndicator } from 'react-native';
+import React from 'react';
+import { ActivityIndicator, StyleSheet } from 'react-native';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
 import PressableScale from '@/components/ui/PressableScale';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
- * Primary Button Component
- * Teal background, darker while pressed, white text, optional icon.
+ * The one filled button on a screen: teal, for the main job (save, confirm, record payment).
+ * Everything else on the screen is a SecondaryButton (outline). `danger` makes it red, for
+ * dialogs whose main job is a delete or reject.
  *
- * This is the app's "do the thing" button — save, confirm, record payment — so it gets a
- * scale-down and a light haptic tick: the feedback that tells you a commit-type tap
- * landed. While `loading`, it shows a spinner in place of the label instead of swapping
- * the text to "Loading...", which used to resize the label mid-tap.
+ * While `loading` it shows a spinner in place of the label.
  */
 export default function PrimaryButton({
   title,
@@ -21,25 +19,31 @@ export default function PrimaryButton({
   disabled = false,
   fullWidth = true,
   loading = false,
+  danger = false,
+  style,
 }) {
-  const [pressed, setPressed] = useState(false);
   const inactive = disabled || loading;
   return (
     <PressableScale
-      style={[styles.button, fullWidth && styles.fullWidth, pressed && styles.pressed, disabled && styles.disabled]}
+      style={({ pressed }) => [
+        styles.button,
+        fullWidth && styles.fullWidth,
+        pressed && styles.pressed,
+        danger && styles.danger,
+        disabled && styles.disabled,
+        style,
+      ]}
       onPress={onPress}
-      onPressIn={() => setPressed(true)}
-      onPressOut={() => setPressed(false)}
       disabled={inactive}
       haptic={inactive ? false : 'light'}
       accessibilityRole="button"
       accessibilityState={{ disabled: inactive, busy: loading }}
     >
       {loading ? (
-        <ActivityIndicator color="#FFFFFF" />
+        <ActivityIndicator color={Colors.light.white} />
       ) : (
         <>
-          {icon && <Ionicons name={icon} size={20} color="#FFFFFF" style={styles.icon} />}
+          {icon && <MaterialIcons name={icon} size={20} color={Colors.light.white} />}
           <ThemedText style={styles.text}>{title}</ThemedText>
         </>
       )}
@@ -49,42 +53,19 @@ export default function PrimaryButton({
 
 const styles = StyleSheet.create({
   button: {
-    height: 54,
+    minHeight: 48,
     backgroundColor: Colors.light.primary,
-    borderRadius: 16,
+    borderRadius: Radius.sm,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 24,
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.light.primary,
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.35,
-        shadowRadius: 14,
-      },
-      android: {
-        elevation: 6,
-      },
-    }),
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
   },
-  fullWidth: {
-    width: '100%',
-  },
-  pressed: {
-    backgroundColor: Colors.light.primaryDark,
-  },
-  disabled: {
-    backgroundColor: Colors.light.iconMuted,
-    opacity: 0.5,
-  },
-  icon: {
-    marginRight: 10,
-  },
-  text: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    letterSpacing: 0.3,
-  },
+  fullWidth: { width: '100%' },
+  pressed: { backgroundColor: Colors.light.primaryDark },
+  danger: { backgroundColor: Colors.light.danger },
+  disabled: { backgroundColor: Colors.light.primaryDisabled },
+  text: { flexShrink: 1, fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.white, textAlign: 'center' },
 });

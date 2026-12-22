@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { ThemedText } from '@/components/themed-text';
 import AppBar from '@/components/ui/AppBar';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
 
 const GROUPS = [
   {
@@ -70,8 +70,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.light.surface },
   content: { padding: Spacing.lg, gap: Spacing.lg },
   groupTitle: {
-    fontSize: 16,
-    lineHeight: 24,
+    fontSize: FontSize.heading,
     fontWeight: '700',
     color: Colors.light.text,
     marginBottom: Spacing.sm,
@@ -93,5 +92,5 @@ const styles = StyleSheet.create({
   },
   rowDivider: { borderTopWidth: 1, borderTopColor: Colors.light.lightGray },
   rowPressed: { backgroundColor: Colors.light.primaryLight },
-  rowTitle: { flex: 1, fontSize: 14, lineHeight: 20, fontWeight: '600', color: Colors.light.text },
+  rowTitle: { flex: 1, fontSize: FontSize.body, fontWeight: '600', color: Colors.light.text },
 });

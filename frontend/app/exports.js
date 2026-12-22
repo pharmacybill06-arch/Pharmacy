@@ -68,12 +68,12 @@ function ExportScreenContent() {
         Sharing = await import('expo-sharing');
       } catch (moduleError) {
         console.error('[Export] expo-sharing native module unavailable:', moduleError);
-        showToast(`Saved to ${fileName}, but sharing isn't available in this build — update the app to enable it.`, 'warning', 'Saved');
+        showToast(`${fileName} save ho gayi, par share ke liye app update karein.`, 'warning', 'Saved');
         return;
       }
 
       if (!(await Sharing.isAvailableAsync())) {
-        showToast(`Saved to ${fileName}, but sharing is not available on this device.`, 'warning', 'Saved');
+        showToast(`${fileName} save ho gayi, par is phone me share nahi hota.`, 'warning', 'Saved');
         return;
       }
 
@@ -84,15 +84,15 @@ function ExportScreenContent() {
         UTI: format === 'csv' ? 'public.comma-separated-values-text' : 'org.openxmlformats.spreadsheetml.sheet',
       });
 
-      showToast(`${rowCount} row${rowCount === 1 ? '' : 's'} exported`, 'success', fileName);
+      showToast(`${rowCount} rows export ho gayi`, 'success', fileName);
     } catch (error) {
       console.error('[Export] Generation failed:', error);
       if (error.code === 'NO_DATA') {
-        showToast('No data in this range. Try a wider date range.', 'warning', 'Nothing to export');
+        showToast('In dates me koi data nahi hai. Badi date range chunein.', 'warning', 'Nothing to export');
       } else if (error.code === 'ROW_LIMIT') {
         showToast(error.message, 'warning', 'Too many rows');
       } else {
-        showToast(error.message || 'Failed to generate export', 'error', 'Export Failed');
+        showToast(error.message || 'Export nahi ban paya', 'error', 'Export Failed');
       }
     } finally {
       setIsGenerating(false);

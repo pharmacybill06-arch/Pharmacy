@@ -6,7 +6,7 @@ import {
     Text,
 } from 'react-native';
 import EditableField from '../EditableField';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 export default function InvoiceMetadataSection({
   data,
@@ -23,7 +23,7 @@ export default function InvoiceMetadataSection({
 
   return (
     <View style={styles.section}>
-      <Collapsible title="Invoice Metadata">
+      <Collapsible title="Invoice Details">
         <View style={styles.fieldGroup}>
           <EditableField
             label="Invoice Number *"
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   label: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '600',
   },
   toggleGroup: {
@@ -122,21 +122,15 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 10,
     paddingHorizontal: 12,
-    borderRadius: 6,
+    borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: '#ccc',
+    borderColor: Colors.light.border,
     alignItems: 'center',
   },
-  toggleButtonActive: {
-    backgroundColor: Colors.light.primary,
-    borderColor: Colors.light.primary,
-  },
+  toggleButtonActive: { backgroundColor: Colors.light.primaryLight, borderColor: Colors.light.primary },
   toggleText: {
-    fontSize: 14,
-    color: '#666',
+    fontSize: FontSize.body,
+    color: Colors.light.textMuted,
   },
-  toggleTextActive: {
-    color: '#fff',
-    fontWeight: '600',
-  },
+  toggleTextActive: { color: Colors.light.primary, fontWeight: '700' },
 });

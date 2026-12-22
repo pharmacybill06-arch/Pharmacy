@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, TextInput, Modal, Pressable, Platform } from 'react-native';
+import { View, StyleSheet, TextInput } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '@/constants/theme';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * DateField Component
@@ -62,12 +62,12 @@ export default function DateField({
           autoCapitalize="none"
           autoCorrect={false}
         />
-        <Ionicons name="calendar-outline" size={20} color="#64748B" style={styles.icon} />
+        <MaterialIcons name="event" size={20} color={Colors.light.textMuted} style={styles.icon} />
       </View>
 
       {error && (
         <View style={styles.errorRow}>
-          <Ionicons name="alert-circle" size={14} color="#DC2626" />
+          <MaterialIcons name="error" size={16} color={Colors.light.danger} />
           <ThemedText style={styles.errorText}>{error}</ThemedText>
         </View>
       )}
@@ -84,34 +84,33 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   label: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#0F172A',
+    color: Colors.light.text,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
   },
   required: {
-    color: '#DC2626',
+    color: Colors.light.danger,
     marginLeft: 4,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.light.surface,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    borderRadius: 14,
+    borderColor: Colors.light.border,
+    borderRadius: Radius.sm,
     paddingHorizontal: 14,
     minHeight: 48,
   },
   inputContainerError: {
-    borderColor: '#DC2626',
-    backgroundColor: '#FEF2F2',
+    borderColor: Colors.light.danger,
+    backgroundColor: Colors.light.dangerLight,
   },
   input: {
     flex: 1,
-    fontSize: 15,
-    color: '#0F172A',
+    fontSize: FontSize.body,
+    color: Colors.light.text,
     paddingVertical: 12,
     fontWeight: '500',
   },
@@ -125,7 +124,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   errorText: {
-    fontSize: 12,
-    color: '#DC2626',
+    fontSize: FontSize.small,
+    color: Colors.light.danger,
   },
 });

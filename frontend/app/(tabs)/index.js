@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { View, ScrollView, StyleSheet, Pressable, Platform, ActivityIndicator } from 'react-native';
+import { View, ScrollView, StyleSheet, Pressable, ActivityIndicator } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -11,15 +11,16 @@ import ScreenTransition from '@/components/ui/ScreenTransition';
 import { billApi, ledgerApi, expiryApi } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { buildReturnParams } from '@/components/expiry/ExpiryActionPanel';
-import { Colors } from '@/constants/theme';
+import { useStatusBar } from '@/hooks/use-status-bar';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 import { getExpiryColors, NO_DATE_LABEL } from '@/utils/expiryStatus';
 
 // Setu brand
 const TEAL = Colors.light.primary;
 const AMBER = Colors.light.accent;
-const AMBER_DARK = '#9A5B05';
+const AMBER_DARK = Colors.light.warning;
 const AMBER_TINT = Colors.light.accentLight;
-const RED = '#C2410C';
+const RED = Colors.light.danger;
 
 const NEEDS_ATTENTION_LIMIT = 5;
 
@@ -41,8 +42,8 @@ const AttentionRow = React.memo(({ item, onPress, onReturn }) => {
     <Pressable style={({ pressed }) => [styles.attnRow, pressed && styles.pressed]} onPress={onPress}>
       <View style={[styles.attnBar, { backgroundColor: u.accent }]} />
       <View style={styles.attnMain}>
-        <ThemedText style={styles.attnName} numberOfLines={1}>{item.name || 'Unnamed item'}</ThemedText>
-        <ThemedText style={styles.attnMeta} numberOfLines={1}>
+        <ThemedText style={styles.attnName}>{item.name || 'Unnamed item'}</ThemedText>
+        <ThemedText style={styles.attnMeta}>
           Exp {item.expiryDate} · Qty {qty ?? '—'}{item.distributor ? ` · ${item.distributor}` : ''}
         </ThemedText>
       </View>
@@ -51,7 +52,7 @@ const AttentionRow = React.memo(({ item, onPress, onReturn }) => {
           <ThemedText style={[styles.attnPillText, { color: u.text }]}>{u.label}</ThemedText>
         </View>
         <Pressable style={styles.returnBtn} onPress={onReturn} hitSlop={6}>
-          <MaterialIcons name="assignment-return" size={14} color={TEAL} />
+          <MaterialIcons name="assignment-return" size={16} color={TEAL} />
           <ThemedText style={styles.returnBtnText}>Return</ThemedText>
         </Pressable>
       </View>
@@ -61,6 +62,7 @@ const AttentionRow = React.memo(({ item, onPress, onReturn }) => {
 AttentionRow.displayName = 'AttentionRow';
 
 export default function HomeScreen() {
+  useStatusBar('light');
   const router = useRouter();
   const { user } = useAuth();
   const userId = user?.id;
@@ -117,11 +119,11 @@ export default function HomeScreen() {
         {/* Header — teal reaches under the status bar */}
         <View style={[styles.appBar, { paddingTop: insets.top + 12 }]}>
           <View style={styles.logoBadge}>
-            <MaterialIcons name="local-pharmacy" size={22} color="#FFFFFF" />
+            <MaterialIcons name="local-pharmacy" size={24} color={Colors.light.white} />
           </View>
           <View style={{ flex: 1 }}>
             <ThemedText style={styles.appBarTitle}>Setu</ThemedText>
-            <ThemedText style={styles.appBarSubtitle} numberOfLines={1}>
+            <ThemedText style={styles.appBarSubtitle}>
               {user?.shopName || 'Pharmacy'}
             </ThemedText>
           </View>
@@ -141,11 +143,11 @@ export default function HomeScreen() {
             <View style={styles.alertCard}>
               <Pressable style={({ pressed }) => [styles.alertRow, pressed && styles.pressed]} onPress={openExpiry}>
                 <View style={[styles.alertIcon, { backgroundColor: AMBER_TINT }]}>
-                  <MaterialIcons name="event-busy" size={22} color={AMBER} />
+                  <MaterialIcons name="event-busy" size={24} color={AMBER} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <ThemedText style={styles.alertAmount}>
-                    {expiryLoading ? '—' : `${expiryItems.length} batch`}
+                    {expiryLoading ? '—' : `${expiryItems.length} batches`}
                   </ThemedText>
                   <ThemedText style={styles.alertLabel}>
                     {expiryLoading
@@ -157,14 +159,14 @@ export default function HomeScreen() {
               </Pressable>
               <View style={styles.alertDivider} />
               <Pressable style={({ pressed }) => [styles.alertRow, pressed && styles.pressed]} onPress={() => go('/ledger')}>
-                <View style={[styles.alertIcon, { backgroundColor: '#FFF1EB' }]}>
-                  <MaterialIcons name="account-balance-wallet" size={22} color={RED} />
+                <View style={[styles.alertIcon, { backgroundColor: Colors.light.dangerLight }]}>
+                  <MaterialIcons name="account-balance-wallet" size={24} color={RED} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <ThemedText style={[styles.alertAmount, (overdue.totalOverdue || 0) > 0 && { color: RED }]}>
                     {overdueLoading ? '—' : rupees(overdue.totalOverdue)}
                   </ThemedText>
-                  <ThemedText style={styles.alertLabel} numberOfLines={1}>
+                  <ThemedText style={styles.alertLabel}>
                     {overdueLoading
                       ? 'Khata check ho raha hai…'
                       : `distributors ka overdue${overdue.distributorsWithOverdue ? ` (${overdue.distributorsWithOverdue})` : ''}`}
@@ -213,7 +215,7 @@ export default function HomeScreen() {
               </View>
             ) : topItems.length === 0 ? (
               <View style={styles.stateBox}>
-                <MaterialIcons name="verified" size={32} color={TEAL} />
+                <MaterialIcons name="verified" size={40} color={TEAL} />
                 <ThemedText style={styles.stateText}>90 din mein kuch expire nahi ho raha.</ThemedText>
               </View>
             ) : (
@@ -235,14 +237,8 @@ export default function HomeScreen() {
   );
 }
 
-const cardShadow = Platform.select({
-  ios: { shadowColor: '#0F172A', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8 },
-  android: { elevation: 1 },
-  default: {},
-});
-
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#F6F8F7' },
+  root: { flex: 1, backgroundColor: Colors.light.surface },
   body: { flex: 1 },
   pressed: { opacity: 0.8 },
 
@@ -252,62 +248,61 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingBottom: 16,
   },
   logoBadge: {
     width: 40,
     height: 40,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.18)',
+    borderRadius: Radius.sm,
+    backgroundColor: Colors.light.onPrimaryTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  appBarTitle: { fontSize: 22, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.3 },
-  appBarSubtitle: { fontSize: 12, fontWeight: '500', color: 'rgba(255,255,255,0.8)' },
+  appBarTitle: { fontSize: FontSize.title, fontWeight: '800', color: Colors.light.white },
+  appBarSubtitle: { fontSize: FontSize.small, fontWeight: '500', color: Colors.light.onPrimaryMuted },
   profileAvatar: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.light.card,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
     borderColor: AMBER,
   },
-  profileAvatarText: { fontSize: 16, fontWeight: '800', color: TEAL },
+  profileAvatarText: { fontSize: FontSize.heading, fontWeight: '800', color: TEAL },
 
   scrollContent: { paddingHorizontal: 16, paddingTop: 16 },
 
   // Alert card
   alertCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: '#F3DDB8',
+    borderColor: Colors.light.warningBorder,
     borderLeftWidth: 4,
     borderLeftColor: AMBER,
     marginBottom: 12,
-    ...cardShadow,
   },
   alertRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
-  alertIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  alertAmount: { fontSize: 20, fontWeight: '800', color: '#0F172A', letterSpacing: -0.3 },
-  alertLabel: { fontSize: 12, fontWeight: '500', color: '#64748B', marginTop: 1 },
-  alertSub: { fontSize: 11, fontWeight: '600', color: Colors.light.textMuted, marginTop: 2 },
-  alertDivider: { height: 1, backgroundColor: '#F1F5F9', marginHorizontal: 14 },
+  alertIcon: { width: 40, height: 40, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
+  alertAmount: { fontSize: FontSize.title, fontWeight: '800', color: Colors.light.text },
+  alertLabel: { fontSize: FontSize.small, fontWeight: '500', color: Colors.light.textMuted, marginTop: 1 },
+  alertSub: { fontSize: FontSize.small, fontWeight: '600', color: Colors.light.textMuted, marginTop: 2 },
+  alertDivider: { height: 1, backgroundColor: Colors.light.lightGray, marginHorizontal: 14 },
 
   needsDetailsCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     backgroundColor: AMBER_TINT,
-    borderRadius: 14,
+    borderRadius: Radius.md,
     paddingHorizontal: 14,
     paddingVertical: 10,
     marginBottom: 12,
   },
-  needsDetailsText: { flex: 1, fontSize: 13, fontWeight: '700', color: AMBER_DARK },
+  needsDetailsText: { flex: 1, fontSize: FontSize.body, fontWeight: '700', color: AMBER_DARK },
 
   // Needs Attention
   sectionHeader: {
@@ -317,50 +312,48 @@ const styles = StyleSheet.create({
     marginTop: 24,
     marginBottom: 12,
   },
-  sectionTitle: { fontSize: 17, fontWeight: '700', color: '#0F172A', letterSpacing: -0.3 },
-  viewAll: { fontSize: 13, fontWeight: '700', color: TEAL },
-  attnList: { gap: 10 },
+  sectionTitle: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.text },
+  viewAll: { fontSize: FontSize.body, fontWeight: '700', color: TEAL },
+  attnList: { gap: 12 },
   attnRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radius.md,
     paddingVertical: 12,
     paddingRight: 12,
     borderWidth: 1,
-    borderColor: '#EEF2F1',
+    borderColor: Colors.light.border,
     overflow: 'hidden',
-    ...cardShadow,
   },
-  attnBar: { width: 4, alignSelf: 'stretch', marginRight: 12 },
+  attnBar: { width: 4, alignSelf: 'stretch', marginVertical: -12, marginRight: 12 },
   attnMain: { flex: 1, gap: 2 },
-  attnName: { fontSize: 14, fontWeight: '700', color: '#0F172A' },
-  attnMeta: { fontSize: 12, color: '#64748B' },
-  attnValue: { fontSize: 12, fontWeight: '700', color: AMBER_DARK },
+  attnName: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.text },
+  attnMeta: { fontSize: FontSize.small, color: Colors.light.textMuted },
   attnRight: { alignItems: 'flex-end', gap: 8, marginLeft: 8 },
-  attnPill: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
-  attnPillText: { fontSize: 11, fontWeight: '800' },
+  attnPill: { borderRadius: Radius.sm, paddingHorizontal: 8, paddingVertical: 3 },
+  attnPillText: { fontSize: FontSize.small, fontWeight: '800' },
   returnBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     borderWidth: 1,
     borderColor: Colors.light.primaryBorder,
-    borderRadius: 8,
+    borderRadius: Radius.sm,
     paddingHorizontal: 8,
     paddingVertical: 4,
   },
-  returnBtnText: { fontSize: 11, fontWeight: '700', color: TEAL },
+  returnBtnText: { fontSize: FontSize.small, fontWeight: '700', color: TEAL },
   stateBox: {
     alignItems: 'center',
     gap: 8,
     paddingVertical: 24,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: '#EEF2F1',
+    borderColor: Colors.light.border,
   },
-  stateText: { fontSize: 13, color: '#64748B', textAlign: 'center', paddingHorizontal: 16 },
-  retryBtn: { backgroundColor: TEAL, borderRadius: 10, paddingHorizontal: 20, paddingVertical: 8 },
-  retryBtnText: { color: '#FFFFFF', fontWeight: '700' },
+  stateText: { fontSize: FontSize.body, color: Colors.light.textMuted, textAlign: 'center', paddingHorizontal: 16 },
+  retryBtn: { borderWidth: 1, borderColor: Colors.light.primary, backgroundColor: Colors.light.card, borderRadius: Radius.sm, paddingHorizontal: 16, paddingVertical: 8 },
+  retryBtnText: { color: TEAL, fontWeight: '700' },
 });

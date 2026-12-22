@@ -10,12 +10,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppBar from '@/components/ui/AppBar';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import DateField from '@/components/ui/DateField';
 import { ddmmyyyyToIso, isoToDdmmyyyy } from '@/utils/dateFormat';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * Export Data — Excel/CSV export of everything in Setu.
@@ -29,9 +29,9 @@ const EXPORT_TYPES = [
   {
     key: 'purchases',
     title: 'Purchase Entries',
-    subtitle: 'For import into Marg, Logic, Tally',
-    detail: 'One row per bill line, plus a GST summary sheet for your accountant.',
-    icon: 'receipt-outline',
+    subtitle: 'Marg, Logic, Tally ke liye',
+    detail: 'Har item ki ek row, saath me accountant ke liye GST summary.',
+    icon: 'receipt-long',
     color: Colors.light.primary,
     background: Colors.light.primaryLight,
     hasDateRange: true,
@@ -40,34 +40,34 @@ const EXPORT_TYPES = [
   {
     key: 'expiry',
     title: 'Expiry Report',
-    subtitle: 'The return list for your distributor',
-    detail: 'Product, batch, expiry and quantity — optionally one sheet per distributor.',
-    icon: 'alert-circle-outline',
-    color: '#D97706',
-    background: '#FEF3C7',
+    subtitle: 'Distributor ke liye return list',
+    detail: 'Product, batch, expiry aur qty. Chahein to har distributor ki alag sheet.',
+    icon: 'error-outline',
+    color: Colors.light.warning,
+    background: Colors.light.warningLight,
     hasExpiryWindow: true,
     hasGrouping: true,
   },
   {
     key: 'sales',
     title: 'Sale Register',
-    subtitle: 'Daily sales, with the H1 register',
-    detail: 'Date, product, batch, quantity and price. Filter to Schedule H1/NRX only.',
-    icon: 'cart-outline',
-    color: '#059669',
-    background: '#ECFDF5',
+    subtitle: 'Roz ki sale, H1 register ke saath',
+    detail: 'Date, product, batch, qty aur price. Sirf H1/NRX bhi nikal sakte hain.',
+    icon: 'shopping-cart',
+    color: Colors.light.success,
+    background: Colors.light.successLight,
     hasDateRange: true,
     hasScheduleFilter: true,
   },
   {
     key: 'ledger',
     title: 'Distributor Ledger',
-    subtitle: 'Statement and payment list',
-    detail: 'One distributor per workbook: running balance, then every payment.',
+    subtitle: 'Statement aur payment list',
+    detail: 'Ek file me ek distributor: chalta balance aur saare payment.',
     icon: 'account-balance-wallet',
-    ionIcon: 'wallet-outline',
-    color: '#DC2626',
-    background: '#FEF2F2',
+    ionIcon: 'account-balance-wallet',
+    color: Colors.light.danger,
+    background: Colors.light.dangerLight,
     requiresDistributor: true,
   },
 ];
@@ -125,7 +125,7 @@ function DistributorPicker({ visible, distributors, selectedIds, multi, onToggle
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
         <AppBar title="Select Distributor" onBack={onClose} />
         <View style={styles.searchBar}>
-          <Ionicons name="search" size={18} color={Colors.light.iconMuted} />
+          <MaterialIcons name="search" size={20} color={Colors.light.iconMuted} />
           <TextInput
             style={styles.searchInput}
             value={query}
@@ -148,13 +148,13 @@ function DistributorPicker({ visible, distributors, selectedIds, multi, onToggle
                     {d.name.charAt(0).toUpperCase()}
                   </ThemedText>
                 </View>
-                <ThemedText style={styles.pickerRowText} numberOfLines={1}>{d.name}</ThemedText>
-                {selected && <Ionicons name="checkmark-circle" size={22} color={Colors.light.primary} />}
+                <ThemedText style={styles.pickerRowText}>{d.name}</ThemedText>
+                {selected && <MaterialIcons name="check-circle" size={24} color={Colors.light.primary} />}
               </Pressable>
             );
           })}
           {filtered.length === 0 && (
-            <ThemedText style={styles.emptyHint}>No distributors found</ThemedText>
+            <ThemedText style={styles.emptyHint}>Koi distributor nahi mila</ThemedText>
           )}
         </ScrollView>
         {multi && (
@@ -274,8 +274,7 @@ export default function ExportScreen({
         <AppBar title="Export Data" onBack={onBack} />
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <ThemedText style={styles.introText}>
-            Take your data out as a clean Excel file — for your ERP, your accountant, or
-            your distributor.
+            Apna data Excel file me nikalein: ERP, accountant ya distributor ke liye.
           </ThemedText>
 
           {EXPORT_TYPES.map((type) => (
@@ -285,14 +284,14 @@ export default function ExportScreen({
               onPress={() => { resetFilters(); setSelectedType(type.key); }}
             >
               <View style={[styles.typeIcon, { backgroundColor: type.background }]}>
-                <Ionicons name={type.ionIcon || type.icon} size={24} color={type.color} />
+                <MaterialIcons name={type.ionIcon || type.icon} size={24} color={type.color} />
               </View>
               <View style={{ flex: 1 }}>
                 <ThemedText style={styles.typeTitle}>{type.title}</ThemedText>
                 <ThemedText style={styles.typeSubtitle}>{type.subtitle}</ThemedText>
                 <ThemedText style={styles.typeDetail}>{type.detail}</ThemedText>
               </View>
-              <Ionicons name="chevron-forward" size={20} color="#CBD5E1" />
+              <MaterialIcons name="chevron-right" size={20} color={Colors.light.textMuted} />
             </Pressable>
           ))}
         </ScrollView>
@@ -375,15 +374,15 @@ export default function ExportScreen({
               Distributor{config.requiresDistributor ? '' : ' (optional)'}
             </ThemedText>
             <Pressable style={styles.selectorRow} onPress={() => setPickerVisible(true)}>
-              <Ionicons name="business-outline" size={18} color="#64748B" />
-              <ThemedText style={styles.selectorText} numberOfLines={1}>
+              <MaterialIcons name="business" size={20} color={Colors.light.textMuted} />
+              <ThemedText style={styles.selectorText}>
                 {distributorIds.length === 0
                   ? config.requiresDistributor ? 'Choose a distributor' : 'All distributors'
                   : distributorIds.length === 1
                   ? distributors.find((d) => d.id === distributorIds[0])?.name || '1 selected'
                   : `${distributorIds.length} selected`}
               </ThemedText>
-              <Ionicons name="chevron-forward" size={18} color={Colors.light.iconMuted} />
+              <MaterialIcons name="chevron-right" size={20} color={Colors.light.iconMuted} />
             </Pressable>
           </View>
         )}
@@ -400,7 +399,7 @@ export default function ExportScreen({
                 <View style={{ flex: 1 }}>
                   <ThemedText style={styles.toggleLabel}>One sheet per distributor</ThemedText>
                   <ThemedText style={styles.toggleHint}>
-                    Send each distributor only their own return list
+                    Har distributor ko sirf uski list bhejein
                   </ThemedText>
                 </View>
                 <View style={[styles.toggle, groupByDistributor && styles.toggleOn]}>
@@ -413,7 +412,7 @@ export default function ExportScreen({
                 <View style={{ flex: 1 }}>
                   <ThemedText style={styles.toggleLabel}>Schedule H1 / NRX only</ThemedText>
                   <ThemedText style={styles.toggleHint}>
-                    The register a drug inspector asks for
+                    Drug inspector yahi register mangta hai
                   </ThemedText>
                 </View>
                 <View style={[styles.toggle, scheduleOnly && styles.toggleOn]}>
@@ -429,7 +428,7 @@ export default function ExportScreen({
           <Pressable style={styles.toggleRow} onPress={() => setIncludeArchived((v) => !v)}>
             <View style={{ flex: 1 }}>
               <ThemedText style={styles.toggleLabel}>Include archived records</ThemedText>
-              <ThemedText style={styles.toggleHint}>Off by default</ThemedText>
+              <ThemedText style={styles.toggleHint}>Normally off rehta hai</ThemedText>
             </View>
             <View style={[styles.toggle, includeArchived && styles.toggleOn]}>
               <View style={[styles.toggleKnob, includeArchived && styles.toggleKnobOn]} />
@@ -458,12 +457,12 @@ export default function ExportScreen({
           </View>
           {format === 'csv' && config.key === 'purchases' && (
             <ThemedText style={styles.formatHint}>
-              CSV holds the purchase rows only. Choose Excel to also get the GST Summary sheet.
+              CSV me sirf purchase rows aati hain. GST summary ke liye Excel chunein.
             </ThemedText>
           )}
           {format === 'csv' && config.hasGrouping && groupByDistributor && (
             <ThemedText style={styles.formatHint}>
-              CSV is a single sheet — choose Excel to get one sheet per distributor.
+              CSV me ek hi sheet hoti hai. Alag sheet ke liye Excel chunein.
             </ThemedText>
           )}
         </View>
@@ -474,17 +473,17 @@ export default function ExportScreen({
             <ActivityIndicator color={Colors.light.primary} />
           ) : missingDistributor ? (
             <ThemedText style={styles.previewTextEmpty}>
-              Choose a distributor to continue
+              Aage badhne ke liye distributor chunein
             </ThemedText>
           ) : (
             <>
-              <Ionicons
-                name={noData ? 'information-circle-outline' : 'checkmark-circle'}
+              <MaterialIcons
+                name={noData ? 'info-outline' : 'check-circle'}
                 size={20}
-                color={noData ? '#B45309' : '#059669'}
+                color={noData ? Colors.light.warning : Colors.light.success}
               />
               <ThemedText style={[styles.previewText, noData && styles.previewTextEmpty]}>
-                {preview?.summary || 'Choose your filters'}
+                {preview?.summary || 'Filter chunein'}
               </ThemedText>
             </>
           )}
@@ -494,7 +493,7 @@ export default function ExportScreen({
       <View style={styles.footer}>
         <PrimaryButton
           title={isGenerating ? 'Generating…' : 'Generate & Share'}
-          icon="share-social-outline"
+          icon="share"
           onPress={handleGenerate}
           loading={isGenerating}
           disabled={isGenerating || previewLoading || noData || missingDistributor}
@@ -514,99 +513,99 @@ export default function ExportScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  container: { flex: 1, backgroundColor: Colors.light.surface },
   scrollContent: { padding: 16, paddingBottom: 32 },
 
-  introText: { fontSize: 13.5, color: '#64748B', lineHeight: 20, marginBottom: 18 },
+  introText: { fontSize: FontSize.body, color: Colors.light.textMuted, marginBottom: 18 },
 
   typeCard: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: 14, backgroundColor: '#FFFFFF',
-    borderRadius: 18, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: '#F1F5F9',
+    flexDirection: 'row', alignItems: 'flex-start', gap: 14, backgroundColor: Colors.light.card,
+    borderRadius: Radius.md, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: Colors.light.lightGray,
   },
-  typeCardPressed: { opacity: 0.85, backgroundColor: '#F8FAFC' },
+  typeCardPressed: { opacity: 0.85, backgroundColor: Colors.light.surface },
   typeIcon: {
-    width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center',
+    width: 48, height: 48, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center',
   },
-  typeTitle: { fontSize: 15.5, fontWeight: '700', color: '#0F172A' },
-  typeSubtitle: { fontSize: 12.5, fontWeight: '600', color: Colors.light.primary, marginTop: 2 },
-  typeDetail: { fontSize: 12, color: Colors.light.textMuted, marginTop: 5, lineHeight: 17 },
+  typeTitle: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.text },
+  typeSubtitle: { fontSize: FontSize.small, fontWeight: '600', color: Colors.light.primary, marginTop: 2 },
+  typeDetail: { fontSize: FontSize.small, color: Colors.light.textMuted, marginTop: 5, },
 
   section: { marginBottom: 20 },
   sectionTitle: {
-    fontSize: 11.5, fontWeight: '700', color: '#64748B', textTransform: 'uppercase',
-    letterSpacing: 0.4, marginBottom: 10,
+    fontSize: FontSize.small, fontWeight: '700', color: Colors.light.textMuted, textTransform: 'uppercase',
+ marginBottom: 10,
   },
 
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
-    paddingHorizontal: 14, paddingVertical: 9, borderRadius: 12, backgroundColor: '#FFFFFF',
-    borderWidth: 1.5, borderColor: '#E2E8F0',
+    paddingHorizontal: 14, paddingVertical: 9, borderRadius: Radius.sm, backgroundColor: Colors.light.card,
+    borderWidth: 1.5, borderColor: Colors.light.border,
   },
   formatChip: {
     flex: 1, alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12,
-    borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#E2E8F0',
+    borderRadius: Radius.sm, backgroundColor: Colors.light.card, borderWidth: 1.5, borderColor: Colors.light.border,
   },
   chipActive: { backgroundColor: Colors.light.primaryLight, borderColor: Colors.light.primary },
-  chipText: { fontSize: 13, fontWeight: '600', color: '#64748B' },
+  chipText: { fontSize: FontSize.body, fontWeight: '600', color: Colors.light.textMuted },
   chipTextActive: { color: Colors.light.primary, fontWeight: '700' },
 
-  rangeHint: { fontSize: 12.5, color: Colors.light.textMuted, marginTop: 10, fontWeight: '600' },
-  formatHint: { fontSize: 12, color: Colors.light.textMuted, marginTop: 10, lineHeight: 17 },
+  rangeHint: { fontSize: FontSize.small, color: Colors.light.textMuted, marginTop: 10, fontWeight: '600' },
+  formatHint: { fontSize: FontSize.small, color: Colors.light.textMuted, marginTop: 10, },
 
   row: { flexDirection: 'row', gap: 12, marginTop: 12 },
   halfField: { flex: 1 },
 
   selectorRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFFFFF',
-    borderRadius: 12, padding: 14, borderWidth: 1.5, borderColor: '#E2E8F0',
+    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: Colors.light.card,
+    borderRadius: Radius.sm, padding: 14, borderWidth: 1.5, borderColor: Colors.light.border,
   },
-  selectorText: { flex: 1, fontSize: 14, fontWeight: '600', color: '#0F172A' },
+  selectorText: { flex: 1, fontSize: FontSize.body, fontWeight: '600', color: Colors.light.text },
 
   toggleRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFFFFF',
-    borderRadius: 14, padding: 14, marginBottom: 8, borderWidth: 1, borderColor: '#F1F5F9',
+    flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: Colors.light.card,
+    borderRadius: Radius.sm, padding: 14, marginBottom: 8, borderWidth: 1, borderColor: Colors.light.lightGray,
   },
-  toggleLabel: { fontSize: 13.5, fontWeight: '600', color: '#0F172A' },
-  toggleHint: { fontSize: 11.5, color: Colors.light.textMuted, marginTop: 2 },
+  toggleLabel: { fontSize: FontSize.body, fontWeight: '600', color: Colors.light.text },
+  toggleHint: { fontSize: FontSize.small, color: Colors.light.textMuted, marginTop: 2 },
   toggle: {
-    width: 46, height: 27, borderRadius: 14, backgroundColor: '#E2E8F0',
+    width: 46, height: 27, borderRadius: Radius.sm, backgroundColor: Colors.light.border,
     padding: 3, justifyContent: 'center',
   },
   toggleOn: { backgroundColor: Colors.light.primary },
   toggleKnob: {
-    width: 21, height: 21, borderRadius: 11, backgroundColor: '#FFFFFF',
+    width: 21, height: 21, borderRadius: 11, backgroundColor: Colors.light.card,
   },
   toggleKnobOn: { alignSelf: 'flex-end' },
 
   previewCard: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
-    backgroundColor: '#ECFDF5', borderRadius: 14, padding: 16, minHeight: 56,
+    backgroundColor: Colors.light.successLight, borderRadius: Radius.md, padding: 16, minHeight: 56,
   },
-  previewCardEmpty: { backgroundColor: '#FFFBEB' },
-  previewText: { fontSize: 13.5, fontWeight: '700', color: '#065F46' },
-  previewTextEmpty: { fontSize: 13.5, fontWeight: '700', color: '#92400E' },
+  previewCardEmpty: { backgroundColor: Colors.light.warningLight },
+  previewText: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.success },
+  previewTextEmpty: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.warning },
 
   footer: {
-    padding: 16, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#E2E8F0',
+    padding: 16, backgroundColor: Colors.light.card, borderTopWidth: 1, borderTopColor: Colors.light.border,
   },
 
   searchBar: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFFFFF',
-    marginHorizontal: 16, marginTop: 16, paddingHorizontal: 14, borderRadius: 12,
-    borderWidth: 1.5, borderColor: '#E2E8F0',
+    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: Colors.light.card,
+    marginHorizontal: 16, marginTop: 16, paddingHorizontal: 14, borderRadius: Radius.sm,
+    borderWidth: 1.5, borderColor: Colors.light.border,
   },
-  searchInput: { flex: 1, paddingVertical: 11, fontSize: 14, color: '#0F172A' },
+  searchInput: { flex: 1, paddingVertical: 11, fontSize: FontSize.body, color: Colors.light.text },
   pickerRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFFFFF',
-    borderRadius: 14, padding: 14, marginBottom: 8, borderWidth: 1.5, borderColor: '#E2E8F0',
+    flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: Colors.light.card,
+    borderRadius: Radius.md, padding: 14, marginBottom: 12, borderWidth: 1.5, borderColor: Colors.light.border,
   },
   pickerRowSelected: { borderColor: Colors.light.primary, backgroundColor: Colors.light.primaryLight },
   pickerAvatar: {
-    width: 36, height: 36, borderRadius: 12, backgroundColor: Colors.light.primaryLight,
+    width: 36, height: 36, borderRadius: Radius.sm, backgroundColor: Colors.light.primaryLight,
     justifyContent: 'center', alignItems: 'center',
   },
-  pickerAvatarText: { fontSize: 14, fontWeight: '700', color: Colors.light.primary },
-  pickerRowText: { flex: 1, fontSize: 14, fontWeight: '600', color: '#0F172A' },
-  pickerFooter: { padding: 16, borderTopWidth: 1, borderTopColor: '#E2E8F0', backgroundColor: '#FFFFFF' },
-  emptyHint: { textAlign: 'center', color: Colors.light.textMuted, marginTop: 32, fontSize: 13 },
+  pickerAvatarText: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.primary },
+  pickerRowText: { flex: 1, fontSize: FontSize.body, fontWeight: '600', color: Colors.light.text },
+  pickerFooter: { padding: 16, borderTopWidth: 1, borderTopColor: Colors.light.border, backgroundColor: Colors.light.card },
+  emptyHint: { textAlign: 'center', color: Colors.light.textMuted, marginTop: 32, fontSize: FontSize.body },
 });

@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
-import { View, Alert } from 'react-native';
+import { Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDistributors, DistributorProvider } from '@/contexts/DistributorContext';
@@ -167,19 +167,19 @@ function DistributorsScreenContent() {
     try {
       if (editingDistributor) {
         await updateDistributor(editingDistributor.id, data);
-        showToast('Distributor updated successfully', 'success', 'Updated');
+        showToast('Distributor update ho gaya', 'success', 'Updated');
         
         // Refresh detail view
         await getDistributor(editingDistributor.id);
       } else {
         await createDistributor(userId, data);
-        showToast('Distributor added successfully', 'success', 'Created');
+        showToast('Distributor jud gaya', 'success', 'Added');
       }
       
       setCurrentView(editingDistributor ? 'detail' : 'list');
       setEditingDistributor(null);
     } catch (err) {
-      showToast(err.message || 'Failed to save distributor', 'error', 'Error');
+      showToast(err.message || 'Distributor save nahi hua', 'error', 'Error');
     }
   }, [editingDistributor, userId, createDistributor, updateDistributor, getDistributor]);
 
@@ -187,11 +187,11 @@ function DistributorsScreenContent() {
   const handleDelete = useCallback(async () => {
     try {
       await deleteDistributor(selectedDistributor.id);
-      showToast('Distributor deleted successfully', 'success', 'Deleted');
+      showToast('Distributor delete ho gaya', 'success', 'Deleted');
       setCurrentView('list');
       clearSelectedDistributor();
     } catch (err) {
-      showToast(err.message || 'Failed to delete distributor', 'error', 'Error');
+      showToast(err.message || 'Distributor delete nahi hua', 'error', 'Error');
     }
   }, [selectedDistributor, deleteDistributor, clearSelectedDistributor]);
 
@@ -295,15 +295,15 @@ function DistributorsScreenContent() {
 
     const parts = [
       impact
-        ? `${impact.itemCount} line item${impact.itemCount === 1 ? '' : 's'} will be removed.`
-        : 'Its line items will be removed.',
+        ? `${impact.itemCount} item hat jayenge.`
+        : 'Iske items hat jayenge.',
     ];
     if (impact?.stockAffectedCount > 0) {
       parts.push(
-        `${impact.stockAffectedCount} of them added stock, which will be taken back off the shelf.`
+        `Inme se ${impact.stockAffectedCount} ne stock badhaya tha, wo stock kam ho jayega.`
       );
     }
-    parts.push('This cannot be undone.');
+    parts.push('Ye wapas nahi hoga.');
 
     Alert.alert(
       `Delete invoice ${bill.invoiceNumber || '(no number)'}?`,
@@ -322,12 +322,12 @@ function DistributorsScreenContent() {
               await refreshAfterBillChange();
               const warnings = res?.stock?.warnings || [];
               if (warnings.length > 0) {
-                showToast(warnings[0], 'warning', 'Stock went negative');
+                showToast(warnings[0], 'warning', 'Stock minus me chala gaya');
               } else {
-                showToast('Bill deleted', 'success', 'Deleted');
+                showToast('Bill delete ho gaya', 'success', 'Deleted');
               }
             } catch (err) {
-              showToast(err.message || 'Failed to delete bill', 'error', 'Error');
+              showToast(err.message || 'Bill delete nahi hua', 'error', 'Error');
             }
           },
         },
@@ -346,10 +346,10 @@ function DistributorsScreenContent() {
     try {
       await billApi.updateBill(editingBill.id, formData);
       setEditingBill(null);
-      showToast('Bill updated successfully', 'success', 'Updated');
+      showToast('Bill update ho gaya', 'success', 'Updated');
       await refreshAfterBillChange();
     } catch (err) {
-      showToast(err.message || 'Failed to save bill', 'error', 'Error');
+      showToast(err.message || 'Bill save nahi hua', 'error', 'Error');
     }
   }, [editingBill, refreshAfterBillChange]);
 

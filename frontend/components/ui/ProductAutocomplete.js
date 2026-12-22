@@ -12,9 +12,9 @@ import {
 } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import BottomInsetSpacer from '@/components/ui/BottomInsetSpacer';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useProductSearch, useProductAutofill } from '@/hooks/useProducts';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * Autocomplete Suggestion Item
@@ -25,11 +25,11 @@ const SuggestionItem = React.memo(({ item, onSelect, isSelected }) => (
     onPress={() => onSelect(item)}
   >
     <View style={styles.suggestionContent}>
-      <ThemedText style={styles.suggestionName} numberOfLines={1}>
+      <ThemedText style={styles.suggestionName}>
         {item.name}
       </ThemedText>
       {item.manufacturer && (
-        <ThemedText style={styles.suggestionManufacturer} numberOfLines={1}>
+        <ThemedText style={styles.suggestionManufacturer}>
           {item.manufacturer}
         </ThemedText>
       )}
@@ -152,7 +152,7 @@ export default function ProductAutocomplete({
         {isSearching && (
           <ActivityIndicator
             size="small"
-            color="#64748B"
+            color={Colors.light.icon}
             style={styles.loader}
           />
         )}
@@ -162,7 +162,7 @@ export default function ProductAutocomplete({
       {showSuggestions && results.length > 0 && (
         <View style={styles.suggestionsContainer}>
           <View style={styles.suggestionsHeader}>
-            <Ionicons name="search" size={14} color="#64748B" />
+            <MaterialIcons name="search" size={16} color={Colors.light.textMuted} />
             <ThemedText style={styles.suggestionsTitle}>
               Suggestions ({results.length})
             </ThemedText>
@@ -260,7 +260,7 @@ export function ProductAutocompleteModal({
         {item.defaultRate && (
           <ThemedText style={styles.modalItemRate}>₹{item.defaultRate}</ThemedText>
         )}
-        <Ionicons name="chevron-forward" size={16} color={Colors.light.iconMuted} />
+        <MaterialIcons name="chevron-right" size={16} color={Colors.light.iconMuted} />
       </View>
     </Pressable>
   ), [handleSelect]);
@@ -276,7 +276,7 @@ export function ProductAutocompleteModal({
         {/* Header */}
         <View style={styles.modalHeader}>
           <Pressable style={styles.modalCloseBtn} onPress={onClose}>
-            <Ionicons name="close" size={24} color="#0F172A" />
+            <MaterialIcons name="close" size={24} color={Colors.light.text} />
           </Pressable>
           <ThemedText style={styles.modalTitle}>Select Product</ThemedText>
           <View style={styles.modalCloseBtn} />
@@ -284,7 +284,7 @@ export function ProductAutocompleteModal({
 
         {/* Search Input */}
         <View style={styles.modalSearchContainer}>
-          <Ionicons name="search" size={20} color="#64748B" />
+          <MaterialIcons name="search" size={20} color={Colors.light.textMuted} />
           <TextInput
             style={styles.modalSearchInput}
             value={value}
@@ -296,11 +296,11 @@ export function ProductAutocompleteModal({
             autoCorrect={false}
           />
           {isSearching && (
-            <ActivityIndicator size="small" color="#64748B" />
+            <ActivityIndicator size="small" color={Colors.light.icon} />
           )}
           {value.length > 0 && !isSearching && (
             <Pressable onPress={() => handleTextChange('')}>
-              <Ionicons name="close-circle" size={20} color={Colors.light.iconMuted} />
+              <MaterialIcons name="cancel" size={20} color={Colors.light.iconMuted} />
             </Pressable>
           )}
         </View>
@@ -316,13 +316,13 @@ export function ProductAutocompleteModal({
           ListHeaderComponent={
             value.length > 0 && (
               <Pressable style={styles.createNewItem} onPress={handleCreateNew}>
-                <Ionicons name="add-circle" size={24} color={Colors.light.primary} />
+                <MaterialIcons name="add-circle" size={24} color={Colors.light.primary} />
                 <View style={styles.createNewContent}>
                   <ThemedText style={styles.createNewText}>
                     Use "{value}"
                   </ThemedText>
                   <ThemedText style={styles.createNewSub}>
-                    Create new product entry
+                    Naya product banega
                   </ThemedText>
                 </View>
               </Pressable>
@@ -331,9 +331,9 @@ export function ProductAutocompleteModal({
           ListEmptyComponent={
             value.length >= 2 && !isSearching && (
               <View style={styles.emptyResults}>
-                <Ionicons name="search-outline" size={48} color="#CBD5E1" />
+                <MaterialIcons name="search" size={48} color={Colors.light.textMuted} />
                 <ThemedText style={styles.emptyText}>
-                  No products found for "{value}"
+                  Koi product nahi mila: "{value}"
                 </ThemedText>
               </View>
             )
@@ -356,18 +356,18 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.light.lightGray,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    borderRadius: 10,
+    borderColor: Colors.light.border,
+    borderRadius: Radius.sm,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   inputDisabled: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Colors.light.surface,
     color: Colors.light.textMuted,
   },
   loader: {
@@ -379,18 +379,13 @@ const styles = StyleSheet.create({
     top: '100%',
     left: 0,
     right: 0,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radius.md,
     marginTop: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 8,
     maxHeight: 280,
     zIndex: 1000,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.light.border,
   },
   suggestionsHeader: {
     flexDirection: 'row',
@@ -398,13 +393,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.light.lightGray,
     gap: 6,
   },
   suggestionsTitle: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.light.textMuted,
     textTransform: 'uppercase',
   },
   suggestionsList: {
@@ -416,7 +411,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F9FAFB',
+    borderBottomColor: Colors.light.surface,
   },
   suggestionItemSelected: {
     backgroundColor: Colors.light.primaryLight,
@@ -425,13 +420,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   suggestionName: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   suggestionManufacturer: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: FontSize.small,
+    color: Colors.light.textMuted,
     marginTop: 1,
   },
   suggestionPrice: {
@@ -440,26 +435,26 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   suggestionRate: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '700',
-    color: '#059669',
+    color: Colors.light.success,
   },
   usageBadge: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.light.lightGray,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 4,
+    borderRadius: Radius.sm,
   },
   usageText: {
-    fontSize: 10,
+    fontSize: FontSize.small,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.light.textMuted,
   },
   
   // Modal styles
   modalContainer: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.light.surface,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -467,9 +462,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.light.card,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.light.lightGray,
   },
   modalCloseBtn: {
     width: 40,
@@ -478,24 +473,24 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   modalTitle: {
-    fontSize: 17,
+    fontSize: FontSize.heading,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   modalSearchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.light.card,
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.light.lightGray,
     gap: 10,
   },
   modalSearchInput: {
     flex: 1,
-    fontSize: 16,
-    color: '#0F172A',
+    fontSize: FontSize.heading,
+    color: Colors.light.text,
     fontWeight: '500',
   },
   modalList: {
@@ -504,27 +499,22 @@ const styles = StyleSheet.create({
   modalItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.light.card,
     padding: 14,
-    borderRadius: 12,
+    borderRadius: Radius.md,
     marginBottom: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
   },
   modalItemContent: {
     flex: 1,
   },
   modalItemName: {
-    fontSize: 15,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   modalItemSub: {
-    fontSize: 13,
-    color: '#64748B',
+    fontSize: FontSize.body,
+    color: Colors.light.textMuted,
     marginTop: 2,
   },
   modalItemRight: {
@@ -533,16 +523,16 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   modalItemRate: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '700',
-    color: '#059669',
+    color: Colors.light.success,
   },
   createNewItem: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Colors.light.primaryLight,
     padding: 14,
-    borderRadius: 12,
+    borderRadius: Radius.sm,
     marginBottom: 12,
     gap: 12,
   },
@@ -550,13 +540,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   createNewText: {
-    fontSize: 15,
+    fontSize: FontSize.body,
     fontWeight: '600',
     color: Colors.light.primary,
   },
   createNewSub: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: FontSize.small,
+    color: Colors.light.textMuted,
     marginTop: 2,
   },
   emptyResults: {
@@ -564,8 +554,8 @@ const styles = StyleSheet.create({
     paddingVertical: 40,
   },
   emptyText: {
-    fontSize: 14,
-    color: '#64748B',
+    fontSize: FontSize.body,
+    color: Colors.light.textMuted,
     marginTop: 12,
     textAlign: 'center',
   },

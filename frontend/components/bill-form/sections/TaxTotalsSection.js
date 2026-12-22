@@ -5,7 +5,7 @@ import {
     Text,
 } from 'react-native';
 import EditableField from '../EditableField';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 export default function TaxTotalsSection({
   data,
@@ -98,8 +98,8 @@ const styles = StyleSheet.create({
   totalsContainer: {
     paddingTop: 12,
     gap: 4,
-    backgroundColor: '#f9f9f9',
-    borderRadius: 8,
+    backgroundColor: Colors.light.surface,
+    borderRadius: Radius.md,
     paddingHorizontal: 12,
     paddingVertical: 12,
   },
@@ -110,18 +110,18 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   label: {
-    fontSize: 14,
-    color: '#666',
+    fontSize: FontSize.body,
+    color: Colors.light.textMuted,
     fontWeight: '500',
   },
   value: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#333',
+    color: Colors.light.text,
   },
   divider: {
     height: 1,
-    backgroundColor: '#e0e0e0',
+    backgroundColor: Colors.light.border,
     marginVertical: 8,
   },
   roundOffContainer: {
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     marginVertical: 4,
   },
   roundOffHint: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     color: Colors.light.textMuted,
     fontStyle: 'italic',
   },
@@ -142,17 +142,17 @@ const styles = StyleSheet.create({
     borderTopColor: Colors.light.primary,
   },
   grandTotalLabel: {
-    fontSize: 16,
+    fontSize: FontSize.heading,
     fontWeight: '700',
-    color: '#000',
+    color: Colors.light.black,
   },
   grandTotalValue: {
-    fontSize: 18,
+    fontSize: FontSize.title,
     fontWeight: '700',
     color: Colors.light.primary,
   },
   infoText: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     color: Colors.light.textMuted,
     marginTop: 8,
     fontStyle: 'italic',

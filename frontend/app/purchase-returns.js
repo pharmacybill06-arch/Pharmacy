@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
 import AppBar from '@/components/ui/AppBar';
@@ -38,7 +38,7 @@ import {
   formatQty,
   rupees,
 } from '@/utils/purchaseReturn';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * Purchase Return — one screen, three ways in:
@@ -141,11 +141,11 @@ function ReturnListView({ userId, distributorId, onBack, onNew, onOpen }) {
           <View style={styles.totalsRow}>
             <View style={styles.totalTile}>
               <ThemedText style={styles.totalLabel}>Credit pending</ThemedText>
-              <ThemedText style={[styles.totalValue, { color: '#B45309' }]}>{data.totals.pendingCount} return{data.totals.pendingCount === 1 ? '' : 's'}</ThemedText>
+              <ThemedText style={[styles.totalValue, { color: Colors.light.warning }]}>{data.totals.pendingCount} return{data.totals.pendingCount === 1 ? '' : 's'}</ThemedText>
             </View>
             <View style={styles.totalTile}>
-              <ThemedText style={styles.totalLabel}>Credit mil gaya</ThemedText>
-              <ThemedText style={[styles.totalValue, { color: '#047857' }]}>{rupees(data.totals.credited)}</ThemedText>
+              <ThemedText style={styles.totalLabel}>Credit received</ThemedText>
+              <ThemedText style={[styles.totalValue, { color: Colors.light.success }]}>{rupees(data.totals.credited)}</ThemedText>
             </View>
           </View>
         )}
@@ -166,9 +166,9 @@ function ReturnListView({ userId, distributorId, onBack, onNew, onOpen }) {
           <ActivityIndicator color={Colors.light.primary} style={{ marginTop: 32 }} />
         ) : returns.length === 0 ? (
           <View style={styles.emptyBox}>
-            <Ionicons name="arrow-undo-circle-outline" size={40} color={Colors.light.iconMuted} />
+            <MaterialIcons name="assignment-return" size={40} color={Colors.light.iconMuted} />
             <ThemedText style={styles.empty}>Koi return nahi hai.</ThemedText>
-            <PrimaryButton title="Return goods" icon="arrow-undo" onPress={onNew} fullWidth={false} />
+            <PrimaryButton title="Return Goods" icon="assignment-return" onPress={onNew} fullWidth={false} />
           </View>
         ) : (
           returns.map((r) => (
@@ -281,14 +281,14 @@ function NewReturnView({ userId, params, onBack, onSaved, showToast }) {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <AppBar title="Return goods" onBack={onBack} />
+      <AppBar title="Return Goods" onBack={onBack} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <ThemedText style={styles.sectionLabel}>Distributor *</ThemedText>
         <Pressable style={[styles.selectBox, errors.distributor && styles.selectBoxError]} onPress={() => setDistPickerOpen(true)}>
           <ThemedText style={distributor ? styles.selectText : styles.selectPlaceholder}>
             {distributor?.name || (distributorId ? 'Loading…' : 'Distributor chuniye')}
           </ThemedText>
-          <Ionicons name="chevron-down" size={16} color="#64748B" />
+          <MaterialIcons name="expand-more" size={16} color={Colors.light.textMuted} />
         </Pressable>
         {errors.distributor ? <ThemedText style={styles.fieldError}>{errors.distributor}</ThemedText> : null}
 
@@ -307,8 +307,8 @@ function NewReturnView({ userId, params, onBack, onSaved, showToast }) {
         <View style={[styles.rowBetween, { marginTop: 8 }]}>
           <ThemedText style={styles.sectionLabel}>Items *</ThemedText>
           <Pressable onPress={() => setPickerOpen(true)} hitSlop={8} style={styles.addBtn}>
-            <Ionicons name="add" size={16} color={Colors.light.primary} />
-            <ThemedText style={styles.addBtnText}>Batch add karein</ThemedText>
+            <MaterialIcons name="add" size={16} color={Colors.light.primary} />
+            <ThemedText style={styles.addBtnText}>Add Batch</ThemedText>
           </Pressable>
         </View>
         {errors.items ? <ThemedText style={styles.fieldError}>{errors.items}</ThemedText> : null}
@@ -323,7 +323,7 @@ function NewReturnView({ userId, params, onBack, onSaved, showToast }) {
                 </ThemedText>
               </View>
               <Pressable onPress={() => setLines((p) => p.filter((_, i) => i !== idx))} hitSlop={10}>
-                <Ionicons name="close-circle" size={20} color={Colors.light.iconMuted} />
+                <MaterialIcons name="cancel" size={20} color={Colors.light.iconMuted} />
               </Pressable>
             </View>
             <View style={styles.qtyRow}>
@@ -350,12 +350,14 @@ function NewReturnView({ userId, params, onBack, onSaved, showToast }) {
           </Card>
         ))}
 
-        <FormInput label="Note" value={note} onChangeText={setNote} placeholder="Optional" multiline numberOfLines={2} />
+        <View style={styles.noteField}>
+          <FormInput label="Note" value={note} onChangeText={setNote} placeholder="Optional" multiline numberOfLines={2} />
+        </View>
 
         <ThemedText style={styles.hint}>
           Save karte hi ye qty stock se nikal jaayegi aur sale me nahi bikegi. Credit milne par "Mark as Credited" karein.
         </ThemedText>
-        <PrimaryButton title="Save return" icon="checkmark" onPress={save} loading={saving} disabled={saving} />
+        <PrimaryButton title="Save Return" icon="check" onPress={save} loading={saving} disabled={saving} />
       </ScrollView>
 
       <BatchPicker
@@ -428,12 +430,12 @@ function BatchPicker({ visible, userId, distributorId, excludeIds, onClose, onPi
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.sheetOverlay} onPress={onClose}>
         <Pressable style={styles.sheet} onPress={() => {}}>
-          <ThemedText style={styles.sheetTitle}>Batch chuniye</ThemedText>
+          <ThemedText style={styles.sheetTitle}>Select Batch</ThemedText>
           <TextInput
             style={styles.searchInput}
             value={q}
             onChangeText={setQ}
-            placeholder="Medicine ka naam"
+            placeholder="Medicine name"
             placeholderTextColor={Colors.light.placeholder}
             autoFocus
           />
@@ -448,7 +450,7 @@ function BatchPicker({ visible, userId, distributorId, excludeIds, onClose, onPi
                     Batch {b.batchNumber} · Exp {formatDDMMYYYYOr(b.expiryDate)} · {b.quantityLabel}
                   </ThemedText>
                 </View>
-                {b.fromThisDistributor && <Chip label="Isi distributor ka" variant="primary" />}
+                {b.fromThisDistributor && <Chip label="From this distributor" variant="primary" />}
               </Pressable>
             ))}
           </ScrollView>
@@ -557,7 +559,7 @@ function ReturnDetailView({ userId, returnId, onBack, showToast }) {
           </ThemedText>
           {ret.status === 'CREDITED' && ret.creditNote && (
             <>
-              <ThemedText style={[styles.amountLine, { color: '#047857' }]}>
+              <ThemedText style={[styles.amountLine, { color: Colors.light.success }]}>
                 Credited {rupees(ret.creditNote.creditedAmount)} on {formatDDMMYYYYOr(ret.creditNote.creditDate)}
               </ThemedText>
               <ThemedText style={styles.meta}>
@@ -581,7 +583,7 @@ function ReturnDetailView({ userId, returnId, onBack, showToast }) {
 
         {ret.creditNote?.payment && (
           <>
-            <ThemedText style={styles.sectionLabel}>Ledger me adjust hua</ThemedText>
+            <ThemedText style={styles.sectionLabel}>Adjusted in Ledger</ThemedText>
             <Card style={styles.lineCard}>
               {(ret.creditNote.payment.allocations || []).map((a, i) => (
                 <ThemedText key={i} style={styles.meta}>
@@ -599,17 +601,17 @@ function ReturnDetailView({ userId, returnId, onBack, showToast }) {
 
         {ret.status === 'PENDING' && (
           <View style={{ gap: 10, marginTop: 12 }}>
-            <PrimaryButton title="Mark as Credited" icon="checkmark-done" onPress={() => setCreditOpen(true)} disabled={busy} />
-            <SecondaryButton title="Reject" icon="close" onPress={() => setRejectOpen(true)} disabled={busy} textColor="#B91C1C" />
+            <PrimaryButton title="Mark as Credited" icon="done-all" onPress={() => setCreditOpen(true)} disabled={busy} />
+            <SecondaryButton title="Reject" icon="close" onPress={() => setRejectOpen(true)} disabled={busy} borderColor={Colors.light.dangerBorder} textColor={Colors.light.danger} />
           </View>
         )}
         {ret.status === 'CREDITED' && ret.creditNote && (
           <View style={{ marginTop: 12 }}>
-            <SecondaryButton title="Credit note hatao" icon="arrow-undo-outline" onPress={() => setUndoCreditOpen(true)} disabled={busy} textColor="#B45309" />
+            <SecondaryButton title="Remove Credit Note" icon="assignment-return" onPress={() => setUndoCreditOpen(true)} disabled={busy} />
           </View>
         )}
         <View style={{ marginTop: 10 }}>
-          <SecondaryButton title="Delete return" icon="trash-outline" onPress={() => setDeleteOpen(true)} disabled={busy} textColor="#64748B" />
+          <SecondaryButton title="Delete Return" icon="delete-outline" onPress={() => setDeleteOpen(true)} disabled={busy} borderColor={Colors.light.dangerBorder} textColor={Colors.light.danger} />
         </View>
       </ScrollView>
 
@@ -634,13 +636,13 @@ function ReturnDetailView({ userId, returnId, onBack, showToast }) {
       />
       <ConfirmDialog
         visible={undoCreditOpen}
-        title="Credit note hatayein?"
+        title="Remove Credit Note?"
         message={`Ledger se ${rupees(ret.creditNote?.creditedAmount)} ka credit hat jaayega aur ${
           ret.creditNote?.returns?.length > 1 ? `${ret.creditNote.returns.map((r) => r.returnNumber).join(', ')} sab` : 'ye return'
         } wapas Pending ho jaayega. Stock nahi badlega.`}
         type="warning"
-        confirmText="Haan, hatao"
-        cancelText="Rehne dein"
+        confirmText="Remove"
+        cancelText="Keep"
         onCancel={() => setUndoCreditOpen(false)}
         onConfirm={async () => {
           setUndoCreditOpen(false);
@@ -650,7 +652,7 @@ function ReturnDetailView({ userId, returnId, onBack, showToast }) {
       />
       <ConfirmDialog
         visible={deleteOpen}
-        title="Return delete karein?"
+        title="Delete Return?"
         message={
           ret.status === 'CREDITED'
             ? 'Stock wapas batch me aa jaayega aur ledger se credit hat jaayega.'
@@ -660,7 +662,7 @@ function ReturnDetailView({ userId, returnId, onBack, showToast }) {
         }
         type="danger"
         confirmText="Delete"
-        cancelText="Rehne dein"
+        cancelText="Keep"
         onCancel={() => setDeleteOpen(false)}
         onConfirm={async () => {
           setDeleteOpen(false);
@@ -707,7 +709,7 @@ function CreditSheet({ visible, ret, busy, onClose, onSubmit }) {
           <DateField label="Credit date" required value={date} onChange={setDate} />
           <FormInput label="Credit note no." value={ref} onChangeText={setRef} placeholder="Optional" />
           {err ? <ThemedText style={styles.fieldError}>{err}</ThemedText> : null}
-          <PrimaryButton title="Save credit" icon="checkmark" onPress={submit} loading={busy} disabled={busy} />
+          <PrimaryButton title="Save Credit" icon="check" onPress={submit} loading={busy} disabled={busy} />
           <BottomInsetSpacer />
         </Pressable>
       </Pressable>
@@ -724,12 +726,12 @@ function RejectSheet({ visible, busy, onClose, onSubmit }) {
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.sheetOverlay} onPress={onClose}>
         <Pressable style={styles.sheet} onPress={() => {}}>
-          <ThemedText style={styles.sheetTitle}>Return reject hua</ThemedText>
+          <ThemedText style={styles.sheetTitle}>Reject Return</ThemedText>
           <Pressable style={styles.checkRow} onPress={() => setRestock((v) => !v)}>
-            <Ionicons name={restock ? 'checkbox' : 'square-outline'} size={22} color={restock ? Colors.light.primary : Colors.light.iconMuted} />
+            <MaterialIcons name={restock ? 'check-box' : 'check-box-outline-blank'} size={24} color={restock ? Colors.light.primary : Colors.light.iconMuted} />
             <ThemedText style={styles.checkText}>Maal wapas aa gaya, stock me wapas daalo</ThemedText>
           </Pressable>
-          <PrimaryButton title="Reject" icon="close" onPress={() => onSubmit(restock)} loading={busy} disabled={busy} />
+          <PrimaryButton danger title="Reject" icon="close" onPress={() => onSubmit(restock)} loading={busy} disabled={busy} />
           <BottomInsetSpacer />
         </Pressable>
       </Pressable>
@@ -738,48 +740,49 @@ function RejectSheet({ visible, busy, onClose, onSubmit }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  container: { flex: 1, backgroundColor: Colors.light.surface },
   content: { padding: 16, paddingBottom: 40 },
-  card: { padding: 14, marginBottom: 10 },
-  lineCard: { padding: 12, marginBottom: 8 },
+  card: { padding: 14, marginBottom: 12 },
+  lineCard: { padding: 12, marginBottom: 12 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  cardTitle: { fontSize: 14, fontWeight: '700', color: '#0F172A', flexShrink: 1 },
-  meta: { fontSize: 12, color: '#64748B', marginTop: 3 },
-  amountLine: { fontSize: 13, fontWeight: '700', color: '#0F172A', marginTop: 6 },
-  sectionLabel: { fontSize: 13, fontWeight: '700', color: '#334155', marginTop: 10, marginBottom: 6 },
-  fieldError: { fontSize: 12, color: '#DC2626', marginBottom: 6 },
-  hint: { fontSize: 12, color: '#64748B', marginVertical: 10, lineHeight: 17 },
-  empty: { fontSize: 13, color: Colors.light.textMuted, textAlign: 'center', marginVertical: 12 },
+  cardTitle: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.text, flexShrink: 1 },
+  meta: { fontSize: FontSize.small, color: Colors.light.textMuted, marginTop: 3 },
+  amountLine: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.text, marginTop: 6 },
+  noteField: { marginTop: 12 },
+  sectionLabel: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.textMuted, marginTop: 10, marginBottom: 6 },
+  fieldError: { fontSize: FontSize.small, color: Colors.light.danger, marginBottom: 6 },
+  hint: { fontSize: FontSize.small, color: Colors.light.textMuted, marginVertical: 10, },
+  empty: { fontSize: FontSize.body, color: Colors.light.textMuted, textAlign: 'center', marginVertical: 12 },
   emptyBox: { alignItems: 'center', marginTop: 40, gap: 6 },
-  errorText: { fontSize: 13, color: '#DC2626', textAlign: 'center', marginTop: 32, paddingHorizontal: 16 },
+  errorText: { fontSize: FontSize.body, color: Colors.light.danger, textAlign: 'center', marginTop: 32, paddingHorizontal: 16 },
   totalsRow: { flexDirection: 'row', gap: 10, marginBottom: 12 },
-  totalTile: { flex: 1, backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#E2E8F0', padding: 12 },
-  totalLabel: { fontSize: 11, color: '#64748B' },
-  totalValue: { fontSize: 17, fontWeight: '800', marginTop: 2 },
+  totalTile: { flex: 1, backgroundColor: Colors.light.card, borderRadius: Radius.md, borderWidth: 1, borderColor: Colors.light.border, padding: 12 },
+  totalLabel: { fontSize: FontSize.small, color: Colors.light.textMuted },
+  totalValue: { fontSize: FontSize.heading, fontWeight: '800', marginTop: 2 },
   filterRow: { gap: 8, paddingBottom: 12 },
   reasonWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
-  filterChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16, backgroundColor: '#F1F5F9', borderWidth: 1, borderColor: '#E2E8F0' },
+  filterChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: Radius.sm, backgroundColor: Colors.light.lightGray, borderWidth: 1, borderColor: Colors.light.border },
   filterChipOn: { backgroundColor: Colors.light.primaryLight, borderColor: Colors.light.primary },
-  filterChipText: { fontSize: 12, fontWeight: '600', color: '#334155' },
+  filterChipText: { fontSize: FontSize.small, fontWeight: '600', color: Colors.light.textMuted },
   filterChipTextOn: { color: Colors.light.primaryDark },
   selectBox: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 12, padding: 12, backgroundColor: '#fff', marginBottom: 6,
+    borderWidth: 1, borderColor: Colors.light.border, borderRadius: Radius.md, padding: 12, backgroundColor: Colors.light.card, marginBottom: 6,
   },
-  selectBoxError: { borderColor: '#FCA5A5' },
-  selectText: { fontSize: 14, color: '#0F172A', fontWeight: '600' },
-  selectPlaceholder: { fontSize: 14, color: Colors.light.placeholder },
+  selectBoxError: { borderColor: Colors.light.dangerBorder },
+  selectText: { fontSize: FontSize.body, color: Colors.light.text, fontWeight: '600' },
+  selectPlaceholder: { fontSize: FontSize.body, color: Colors.light.placeholder },
   addBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 4 },
-  addBtnText: { fontSize: 13, fontWeight: '700', color: Colors.light.primary },
+  addBtnText: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.primary },
   qtyRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  sheetOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#fff', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 18, gap: 8 },
-  sheetTitle: { fontSize: 17, fontWeight: '800', color: '#0F172A', marginBottom: 4 },
+  sheetOverlay: { flex: 1, backgroundColor: Colors.light.overlay, justifyContent: 'flex-end' },
+  sheet: { backgroundColor: Colors.light.card, borderTopLeftRadius: Radius.md, borderTopRightRadius: Radius.md, padding: 18, gap: 8 },
+  sheetTitle: { fontSize: FontSize.heading, fontWeight: '800', color: Colors.light.text, marginBottom: 4 },
   searchInput: {
-    borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10,
-    fontSize: 14, color: '#0F172A', backgroundColor: '#F8FAFC',
+    borderWidth: 1, borderColor: Colors.light.border, borderRadius: Radius.sm, paddingHorizontal: 12, paddingVertical: 10,
+    fontSize: FontSize.body, color: Colors.light.text, backgroundColor: Colors.light.surface,
   },
-  pickRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
+  pickRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: Colors.light.lightGray },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
-  checkText: { fontSize: 14, color: '#0F172A', flex: 1 },
+  checkText: { fontSize: FontSize.body, color: Colors.light.text, flex: 1 },
 });

@@ -8,7 +8,7 @@ import { DistributorProvider, useDistributors } from '@/contexts/DistributorCont
 import { billApi, ledgerApi } from '@/services/api';
 import OnAccountPromptDialog from '@/components/ui/OnAccountPromptDialog';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppBar from '@/components/ui/AppBar';
 import DateField from '@/components/ui/DateField';
 import DistributorLedgerListScreen from '@/components/screens/DistributorLedgerListScreen';
@@ -19,8 +19,8 @@ import NonGstBillScreen from '@/components/screens/NonGstBillScreen';
 import Toast from '@/components/ui/Toast';
 import { ddmmyyyyToIso, isoToDdmmyyyy } from '@/utils/dateFormat';
 import ScreenTransition, { useTransitionDirection } from '@/components/ui/ScreenTransition';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 import { useHardwareBack } from '@/components/navigation/tabBar';
-import { Colors } from '@/constants/theme';
 
 
 
@@ -36,7 +36,7 @@ function DistributorPickerModal({ visible, distributors, onSelect, onClose }) {
       <SafeAreaView style={styles.modalContainer} edges={['top', 'bottom']}>
         <AppBar title="Select Distributor" onBack={onClose} />
         <View style={styles.pickerSearchRow}>
-          <Ionicons name="search" size={18} color={Colors.light.iconMuted} />
+          <MaterialIcons name="search" size={20} color={Colors.light.iconMuted} />
           <TextInput
             style={styles.pickerSearchInput}
             value={query}
@@ -56,7 +56,7 @@ function DistributorPickerModal({ visible, distributors, onSelect, onClose }) {
             </Pressable>
           ))}
           {filtered.length === 0 && (
-            <ThemedText style={styles.pickerEmptyText}>No distributors found</ThemedText>
+            <ThemedText style={styles.pickerEmptyText}>Koi distributor nahi mila</ThemedText>
           )}
         </ScrollView>
       </SafeAreaView>
@@ -90,7 +90,7 @@ function OpeningBalanceModal({ visible, distributor, onSave, onClose }) {
             onChangeText={setValue}
             keyboardType="decimal-pad"
           />
-          <ThemedText style={styles.dialogLabel}>Note (why is this changing?)</ThemedText>
+          <ThemedText style={styles.dialogLabel}>Note (reason for change)</ThemedText>
           <TextInput
             style={[styles.dialogInput, { minHeight: 60 }]}
             value={note}
@@ -302,9 +302,9 @@ function LedgerScreenContent() {
       setScanImage(null);
       setScanCache(null);
       if (response.duplicateWarning) {
-        showToast('Saved — note: a payment with the same amount and date already exists for this distributor.', 'warning', 'Possible duplicate');
+        showToast('Save ho gaya. Is distributor ka isi amount aur date ka ek payment pehle se hai.', 'warning', 'Possible Duplicate');
       } else {
-        showToast('Payment recorded successfully', 'success', 'Saved');
+        showToast('Payment save ho gaya', 'success', 'Saved');
       }
       await fetchSummary(userId);
       if (distributorLedger?.distributor?.id === recordingDistributor.id) {
@@ -318,12 +318,12 @@ function LedgerScreenContent() {
       // instead of a dead-end "already recorded".
       if (err.code === 'ARCHIVED_DUPLICATE_TRANSACTION' && err.details?.existingPaymentId) {
         Alert.alert(
-          'Payment archive me hai',
+          'Payment Is Archived',
           'Ye payment archive me hai, wapas laayein?',
           [
-            { text: 'Na', style: 'cancel' },
+            { text: 'No', style: 'cancel' },
             {
-              text: 'Haan, wapas laayein',
+              text: 'Restore',
               onPress: async () => {
                 try {
                   await ledgerApi.unarchivePayment(err.details.existingPaymentId);
@@ -344,9 +344,9 @@ function LedgerScreenContent() {
         return;
       }
       showToast(
-        err.message || 'Failed to record payment',
+        err.message || 'Payment save nahi hua',
         'error',
-        err.message?.includes('already recorded') ? 'Duplicate payment' : 'Error'
+        err.message?.includes('already recorded') ? 'Duplicate Payment' : 'Error'
       );
     }
   }, [recordPayment, userId, recordingDistributor, fetchSummary, distributorLedger, fetchDistributorLedger]);
@@ -367,10 +367,10 @@ function LedgerScreenContent() {
     try {
       await updateOpeningBalance(distributorLedger.distributor.id, { openingBalance: amount, note });
       setOpeningBalanceModalVisible(false);
-      showToast('Opening balance updated', 'success', 'Saved');
+      showToast('Opening balance update ho gaya', 'success', 'Saved');
       await fetchSummary(userId);
     } catch (err) {
-      showToast(err.message || 'Failed to update opening balance', 'error', 'Error');
+      showToast(err.message || 'Opening balance update nahi hua', 'error', 'Error');
     }
   }, [updateOpeningBalance, distributorLedger, fetchSummary, userId]);
 
@@ -395,7 +395,7 @@ function LedgerScreenContent() {
     setView('detail');
     showToast(
       wasEdit
-        ? (res?.released > 0 ? `Saved. ₹${res.released.toLocaleString('en-IN')} advance me gaya.` : 'Bill update ho gaya')
+        ? (res?.released > 0 ? `Saved. ₹${res.released.toLocaleString('en-IN')} advance me gaya.` : 'Bill Updated')
         : `Bina GST bill ${res?.bill?.invoiceNumber || ''} jud gaya`,
       'success',
       'Saved'
@@ -410,7 +410,7 @@ function LedgerScreenContent() {
     setNonGstBill(null);
     setView('detail');
     showToast(
-      res?.released > 0 ? `Archive ho gaya. ₹${res.released.toLocaleString('en-IN')} advance me gaya.` : 'Archive ho gaya',
+      res?.released > 0 ? `Archive ho gaya. ₹${res.released.toLocaleString('en-IN')} advance me gaya.` : 'Archived',
       'success',
       'Archived'
     );
@@ -422,13 +422,13 @@ function LedgerScreenContent() {
     try {
       const res = await billApi.updateBill(billModal.id, data);
       setBillModal(null);
-      showToast('Bill updated', 'success', 'Saved');
+      showToast('Bill update ho gaya', 'success', 'Saved');
       // Completing a "Needs details" bill: ask about advance money, never auto-adjust
       if (res?.onAccountPrompt) setOnAccountPrompt(res.onAccountPrompt);
       await fetchDistributorLedger(distributorLedger.distributor.id);
       await fetchSummary(userId);
     } catch (err) {
-      showToast(err.message || 'Failed to update bill', 'error', 'Error');
+      showToast(err.message || 'Bill update nahi hua', 'error', 'Error');
     }
   }, [billModal, fetchDistributorLedger, distributorLedger, fetchSummary, userId]);
 
@@ -467,12 +467,12 @@ function LedgerScreenContent() {
     if (!editingPayment) return;
     try {
       await updatePayment(editingPayment.id, data, distributorLedger?.distributor?.id);
-      showToast('Payment updated', 'success', 'Saved');
+      showToast('Payment update ho gaya', 'success', 'Saved');
       setEditingPayment(null);
       setView('detail');
       await fetchSummary(userId);
     } catch (err) {
-      showToast(err.message || 'Failed to update payment', 'error', 'Error');
+      showToast(err.message || 'Payment update nahi hua', 'error', 'Error');
     }
   }, [updatePayment, editingPayment, distributorLedger, fetchSummary, userId]);
 
@@ -483,8 +483,8 @@ function LedgerScreenContent() {
    */
   const handleArchivePayment = useCallback((payment) => {
     Alert.alert(
-      'Archive this payment?',
-      `₹${payment.amount} will be removed from the ledger. Archived payments can be restored from the archive view.`,
+      'Archive Payment?',
+      `₹${payment.amount} khata se hat jayega. Archive kiya payment baad me wapas la sakte hain.`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -493,12 +493,12 @@ function LedgerScreenContent() {
           onPress: async () => {
             try {
               await archivePayment(payment.id, distributorLedger?.distributor?.id);
-              showToast('Payment archived', 'success', 'Archived');
+              showToast('Payment archive ho gaya', 'success', 'Archived');
               setEditingPayment(null);
               setView('detail');
               await fetchSummary(userId);
             } catch (err) {
-              showToast(err.message || 'Failed to archive payment', 'error', 'Error');
+              showToast(err.message || 'Payment archive nahi hua', 'error', 'Error');
             }
           },
         },
@@ -637,36 +637,36 @@ export default function LedgerScreen() {
 }
 
 const styles = StyleSheet.create({
-  modalContainer: { flex: 1, backgroundColor: '#F8FAFC' },
+  modalContainer: { flex: 1, backgroundColor: Colors.light.surface },
   pickerSearchRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FFFFFF',
-    marginHorizontal: 16, marginTop: 16, paddingHorizontal: 14, borderRadius: 14,
-    borderWidth: 1, borderColor: '#E2E8F0',
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: Colors.light.card,
+    marginHorizontal: 16, marginTop: 16, paddingHorizontal: 14, borderRadius: Radius.sm,
+    borderWidth: 1, borderColor: Colors.light.border,
   },
-  pickerSearchInput: { flex: 1, paddingVertical: 12, fontSize: 15, color: '#0F172A' },
+  pickerSearchInput: { flex: 1, paddingVertical: 12, fontSize: FontSize.body, color: Colors.light.text },
   pickerRow: {
-    flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 14,
-    padding: 14, marginBottom: 8, borderWidth: 1, borderColor: '#E2E8F0',
+    flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.light.card, borderRadius: Radius.md,
+    padding: 14, marginBottom: 12, borderWidth: 1, borderColor: Colors.light.border,
   },
   pickerAvatar: {
-    width: 36, height: 36, borderRadius: 12, backgroundColor: Colors.light.primaryLight,
+    width: 36, height: 36, borderRadius: Radius.sm, backgroundColor: Colors.light.primaryLight,
     justifyContent: 'center', alignItems: 'center', marginRight: 12,
   },
-  pickerAvatarText: { fontSize: 14, fontWeight: '700', color: Colors.light.primary },
-  pickerRowText: { fontSize: 14, fontWeight: '600', color: '#0F172A' },
+  pickerAvatarText: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.primary },
+  pickerRowText: { fontSize: FontSize.body, fontWeight: '600', color: Colors.light.text },
   pickerEmptyText: { textAlign: 'center', color: Colors.light.textMuted, marginTop: 32 },
 
-  overlay: { flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.6)', justifyContent: 'center', alignItems: 'center', padding: 24 },
-  dialogCard: { backgroundColor: '#FFFFFF', borderRadius: 20, padding: 22, width: '100%', maxWidth: 380 },
-  dialogTitle: { fontSize: 17, fontWeight: '700', color: '#0F172A', marginBottom: 16 },
-  dialogLabel: { fontSize: 12, fontWeight: '600', color: '#64748B', marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.3 },
+  overlay: { flex: 1, backgroundColor: Colors.light.overlay, justifyContent: 'center', alignItems: 'center', padding: 24 },
+  dialogCard: { backgroundColor: Colors.light.card, borderRadius: Radius.md, padding: 22, width: '100%', maxWidth: 380 },
+  dialogTitle: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.text, marginBottom: 16 },
+  dialogLabel: { fontSize: FontSize.small, fontWeight: '600', color: Colors.light.textMuted, marginBottom: 6, textTransform: 'uppercase', },
   dialogInput: {
-    backgroundColor: '#F8FAFC', borderWidth: 1.5, borderColor: '#E2E8F0', borderRadius: 12,
-    paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: '#0F172A', marginBottom: 14,
+    backgroundColor: Colors.light.surface, borderWidth: 1.5, borderColor: Colors.light.border, borderRadius: Radius.sm,
+    paddingHorizontal: 12, paddingVertical: 10, fontSize: FontSize.body, color: Colors.light.text, marginBottom: 14,
   },
   dialogButtons: { flexDirection: 'row', gap: 12, marginTop: 4 },
-  dialogCancel: { flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center', backgroundColor: '#F1F5F9' },
-  dialogCancelText: { fontSize: 14, fontWeight: '600', color: '#475569' },
-  dialogConfirm: { flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center', backgroundColor: Colors.light.primary },
-  dialogConfirmText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
+  dialogCancel: { flex: 1, paddingVertical: 12, borderRadius: Radius.md, alignItems: 'center', backgroundColor: Colors.light.lightGray },
+  dialogCancelText: { fontSize: FontSize.body, fontWeight: '600', color: Colors.light.textMuted },
+  dialogConfirm: { flex: 1, paddingVertical: 12, borderRadius: Radius.md, alignItems: 'center', backgroundColor: Colors.light.primary },
+  dialogConfirmText: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.white },
 });

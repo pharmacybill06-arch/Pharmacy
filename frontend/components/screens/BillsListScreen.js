@@ -1,15 +1,9 @@
 import React, { useState, useCallback } from 'react';
-import {
-  View,
-  StyleSheet,
-  TextInput,
-  Pressable,
-  Platform,
-} from 'react-native';
+import { View, StyleSheet, TextInput, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppBar from '@/components/ui/AppBar';
 import Card from '@/components/ui/Card';
 import Chip from '@/components/ui/Chip';
@@ -17,7 +11,7 @@ import { formatDDMMYYYY, billDisplayDateShort } from '@/utils/dateFormat';
 import { FlashList } from '@shopify/flash-list';
 import PressableScale from '@/components/ui/PressableScale';
 import { SkeletonList } from '@/components/ui/Skeleton';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * Bill List Item Component (Memoized for performance)
@@ -45,7 +39,7 @@ const BillListItem = React.memo(({ item, onPress }) => {
         {/* Top Row: Distributor Name + Amount */}
         <View style={styles.billCardHeader}>
           <View style={styles.distributorNameContainer}>
-            <ThemedText style={styles.pharmacyName} numberOfLines={1}>
+            <ThemedText style={styles.pharmacyName}>
               {getDistributorName()}
             </ThemedText>
             {isLegacyRecord && (
@@ -61,7 +55,7 @@ const BillListItem = React.memo(({ item, onPress }) => {
 
         {/* The invoice number is what people search this list by — show the match. */}
         {item.invoiceNumber ? (
-          <ThemedText style={styles.invoiceNumber} numberOfLines={1}>
+          <ThemedText style={styles.invoiceNumber}>
             #{item.invoiceNumber}
           </ThemedText>
         ) : null}
@@ -136,12 +130,12 @@ export default function BillsListScreen({
   const ListEmptyComponent = useCallback(
     () => (
       <View style={styles.emptyContainer}>
-        <Ionicons name="receipt-outline" size={64} color="#CBD5E1" />
-        <ThemedText style={styles.emptyTitle}>No bills found</ThemedText>
+        <MaterialIcons name="receipt-long" size={48} color={Colors.light.textMuted} />
+        <ThemedText style={styles.emptyTitle}>Koi bill nahi mila</ThemedText>
         <ThemedText style={styles.emptySubtitle}>
           {searchQuery
-            ? 'Try adjusting your search'
-            : 'Start by scanning your first bill'}
+            ? 'Search badal kar dekhein'
+            : 'Pehla bill scan karein'}
         </ThemedText>
       </View>
     ),
@@ -162,7 +156,7 @@ export default function BillsListScreen({
         <View style={styles.content}>
           {/* Search Bar */}
           <View style={styles.searchBar}>
-            <Ionicons name="search-outline" size={20} color="#64748B" />
+            <MaterialIcons name="search" size={20} color={Colors.light.textMuted} />
             <TextInput
               style={styles.searchInput}
               placeholder="Search invoice #, distributor, date..."
@@ -172,7 +166,7 @@ export default function BillsListScreen({
             />
             {searchQuery.length > 0 && (
               <Pressable onPress={() => setSearchQuery('')}>
-                <Ionicons name="close-circle" size={20} color="#64748B" />
+                <MaterialIcons name="cancel" size={20} color={Colors.light.textMuted} />
               </Pressable>
             )}
           </View>
@@ -205,15 +199,15 @@ export default function BillsListScreen({
 
 const styles = StyleSheet.create({
   invoiceNumber: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.light.textMuted,
     marginTop: 2,
     marginBottom: 6,
   },
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.light.surface,
   },
   safeArea: {
     flex: 1,
@@ -225,46 +219,34 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radius.sm,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    height: 50,
+    borderColor: Colors.light.border,
+    minHeight: 50,
     paddingHorizontal: 14,
     marginTop: 16,
     marginBottom: 16,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#0F172A',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.03,
-        shadowRadius: 4,
-      },
-      android: {
-        elevation: 1,
-      },
-    }),
   },
   searchInput: {
     flex: 1,
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '500',
-    color: '#0F172A',
+    color: Colors.light.text,
     marginLeft: 10,
   },
   listContent: {
     paddingBottom: 16,
   },
   billCard: {
-    marginBottom: 10,
+    marginBottom: 12,
   },
   billCardPressed: {
     opacity: 0.8,
-    transform: [{ scale: 0.99 }],
   },
   billCardInner: {
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: Colors.light.lightGray,
   },
   billCardHeader: {
     flexDirection: 'row',
@@ -279,29 +261,29 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   pharmacyName: {
-    fontSize: 15,
+    fontSize: FontSize.heading,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.light.text,
     flexShrink: 1,
   },
   legacyBadge: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Colors.light.warningLight,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: Radius.sm,
     marginLeft: 8,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: Colors.light.warningBorder,
   },
   legacyBadgeText: {
-    fontSize: 10,
+    fontSize: FontSize.small,
     fontWeight: '600',
-    color: '#92400E',
+    color: Colors.light.warning,
   },
   amount: {
-    fontSize: 16,
+    fontSize: FontSize.heading,
     fontWeight: '800',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   billCardFooter: {
     flexDirection: 'row',
@@ -316,13 +298,13 @@ const styles = StyleSheet.create({
     paddingVertical: 64,
   },
   emptyTitle: {
-    fontSize: 17,
+    fontSize: FontSize.heading,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.light.text,
     marginTop: 16,
   },
   emptySubtitle: {
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '500',
     color: Colors.light.textMuted,
     marginTop: 8,
@@ -331,25 +313,25 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   skeletonCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radius.md,
     padding: 16,
-    marginBottom: 10,
+    marginBottom: 12,
     height: 80,
     justifyContent: 'space-between',
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: Colors.light.lightGray,
   },
   skeletonLine: {
     height: 20,
-    backgroundColor: '#F1F5F9',
-    borderRadius: 6,
+    backgroundColor: Colors.light.lightGray,
+    borderRadius: Radius.sm,
     width: '70%',
   },
   skeletonLineSm: {
     height: 16,
-    backgroundColor: '#F8FAFC',
-    borderRadius: 6,
+    backgroundColor: Colors.light.surface,
+    borderRadius: Radius.sm,
     width: '40%',
   },
 });

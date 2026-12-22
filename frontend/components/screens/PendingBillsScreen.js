@@ -10,13 +10,13 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import AppBar from '@/components/ui/AppBar';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import { useHardwareBack } from '@/components/navigation/tabBar';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
 import { SkeletonList } from '@/components/ui/Skeleton';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * Pending Bills — the convert-to-bill queue.
@@ -85,11 +85,11 @@ function ConvertForm({ sale, onBack, onConfirm, isSaving }) {
           {sale.items.map((item) => (
             <View key={item.id} style={styles.itemCard}>
               <View style={styles.itemHeader}>
-                <ThemedText style={styles.itemName} numberOfLines={1}>
+                <ThemedText style={styles.itemName}>
                   {item.productName}
                 </ThemedText>
                 <View style={styles.lockedTag}>
-                  <Ionicons name="lock-closed" size={10} color="#64748B" />
+                  <MaterialIcons name="lock" size={16} color={Colors.light.textMuted} />
                   <ThemedText style={styles.lockedTagText}>locked</ThemedText>
                 </View>
               </View>
@@ -208,9 +208,9 @@ export default function PendingBillsScreen({
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.introCard}>
-          <Ionicons name="time-outline" size={18} color={Colors.light.primary} />
+          <MaterialIcons name="schedule" size={20} color={Colors.light.primary} />
           <ThemedText style={styles.introText}>
-            Every sale is already recorded and stock is deducted. Bill them here whenever you have time.
+            Har sale save hai aur stock kam ho chuka hai. Bill jab time mile tab banayein.
           </ThemedText>
         </View>
 
@@ -218,9 +218,9 @@ export default function PendingBillsScreen({
           <SkeletonList rows={5} />
         ) : sales.length === 0 ? (
           <View style={styles.emptyBox}>
-            <Ionicons name="checkmark-done-circle-outline" size={52} color="#CBD5E1" />
-            <ThemedText style={styles.emptyTitle}>Nothing pending</ThemedText>
-            <ThemedText style={styles.emptySubtitle}>Every recorded sale has been billed.</ThemedText>
+            <MaterialIcons name="task-alt" size={48} color={Colors.light.textMuted} />
+            <ThemedText style={styles.emptyTitle}>Nothing Pending</ThemedText>
+            <ThemedText style={styles.emptySubtitle}>Saari sales ke bill ban chuke hain.</ThemedText>
           </View>
         ) : (
           sales.map((sale) => {
@@ -229,14 +229,14 @@ export default function PendingBillsScreen({
               <View key={sale.id} style={[styles.saleCard, isSelected && styles.saleCardSelected]}>
                 <Pressable style={styles.checkboxArea} onPress={() => toggle(sale.id)} hitSlop={6}>
                   <View style={[styles.checkbox, isSelected && styles.checkboxChecked]}>
-                    {isSelected && <Ionicons name="checkmark" size={14} color="#FFFFFF" />}
+                    {isSelected && <MaterialIcons name="check" size={16} color={Colors.light.white} />}
                   </View>
                 </Pressable>
 
                 <Pressable style={{ flex: 1 }} onPress={() => setConverting(sale)}>
                   <ThemedText style={styles.saleDate}>{formatDate(sale.saleDate)}</ThemedText>
                   {sale.items.map((item) => (
-                    <ThemedText key={item.id} style={styles.saleItemLine} numberOfLines={1}>
+                    <ThemedText key={item.id} style={styles.saleItemLine}>
                       {item.productName} × {item.quantityLabel}
                       {item.batchNumber ? ` — ${item.batchNumber}` : ''}
                     </ThemedText>
@@ -248,7 +248,7 @@ export default function PendingBillsScreen({
                   )}
                 </Pressable>
 
-                <Ionicons name="chevron-forward" size={18} color="#CBD5E1" />
+                <MaterialIcons name="chevron-right" size={20} color={Colors.light.textMuted} />
               </View>
             );
           })
@@ -276,74 +276,74 @@ export default function PendingBillsScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  container: { flex: 1, backgroundColor: Colors.light.surface },
   scrollContent: { padding: 16, paddingBottom: 32 },
 
   introCard: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: Colors.light.primaryLight,
-    borderRadius: 14, padding: 13, marginBottom: 14,
+    borderRadius: Radius.md, padding: 13, marginBottom: 12,
   },
-  introText: { flex: 1, fontSize: 12.5, fontWeight: '600', color: Colors.light.primaryDark, lineHeight: 18 },
+  introText: { flex: 1, fontSize: FontSize.small, fontWeight: '600', color: Colors.light.primaryDark, },
 
   saleCard: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFFFFF',
-    borderRadius: 16, padding: 14, marginBottom: 10, borderWidth: 1.5, borderColor: '#F1F5F9',
+    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: Colors.light.card,
+    borderRadius: Radius.md, padding: 14, marginBottom: 12, borderWidth: 1.5, borderColor: Colors.light.lightGray,
   },
   saleCardSelected: { borderColor: Colors.light.primary, backgroundColor: Colors.light.primaryLight },
   checkboxArea: { padding: 2 },
   checkbox: {
-    width: 22, height: 22, borderRadius: 7, borderWidth: 2, borderColor: '#CBD5E1',
+    width: 22, height: 22, borderRadius: Radius.xs, borderWidth: 2, borderColor: Colors.light.borderStrong,
     alignItems: 'center', justifyContent: 'center',
   },
   checkboxChecked: { backgroundColor: Colors.light.primary, borderColor: Colors.light.primary },
-  saleDate: { fontSize: 12, fontWeight: '700', color: '#64748B', marginBottom: 4 },
-  saleItemLine: { fontSize: 13.5, fontWeight: '600', color: '#0F172A', lineHeight: 19 },
-  saleAmount: { fontSize: 14, fontWeight: '800', color: '#0F172A', marginTop: 4 },
+  saleDate: { fontSize: FontSize.small, fontWeight: '700', color: Colors.light.textMuted, marginBottom: 4 },
+  saleItemLine: { fontSize: FontSize.body, fontWeight: '600', color: Colors.light.text, },
+  saleAmount: { fontSize: FontSize.body, fontWeight: '800', color: Colors.light.text, marginTop: 4 },
 
-  saleDateLine: { fontSize: 12.5, color: '#64748B', fontWeight: '600', marginBottom: 14 },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: '#0F172A', marginBottom: 10, marginTop: 8 },
+  saleDateLine: { fontSize: FontSize.small, color: Colors.light.textMuted, fontWeight: '600', marginBottom: 14 },
+  sectionTitle: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.text, marginBottom: 10, marginTop: 8 },
 
   itemCard: {
-    backgroundColor: '#FFFFFF', borderRadius: 14, padding: 14, marginBottom: 10,
-    borderWidth: 1, borderColor: '#F1F5F9',
+    backgroundColor: Colors.light.card, borderRadius: Radius.md, padding: 14, marginBottom: 12,
+    borderWidth: 1, borderColor: Colors.light.lightGray,
   },
   itemHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  itemName: { flex: 1, fontSize: 14, fontWeight: '700', color: '#0F172A' },
+  itemName: { flex: 1, fontSize: FontSize.body, fontWeight: '700', color: Colors.light.text },
   lockedTag: {
-    flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#F1F5F9',
-    paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6,
+    flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: Colors.light.lightGray,
+    paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.sm,
   },
-  lockedTagText: { fontSize: 9.5, fontWeight: '700', color: '#64748B', textTransform: 'uppercase' },
-  itemMeta: { fontSize: 12, color: '#64748B', marginTop: 3 },
+  lockedTagText: { fontSize: FontSize.small, fontWeight: '700', color: Colors.light.textMuted, textTransform: 'uppercase' },
+  itemMeta: { fontSize: FontSize.small, color: Colors.light.textMuted, marginTop: 3 },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 },
-  priceLabel: { flex: 1, fontSize: 12, fontWeight: '600', color: '#64748B' },
+  priceLabel: { flex: 1, fontSize: FontSize.small, fontWeight: '600', color: Colors.light.textMuted },
   priceInput: {
-    width: 100, backgroundColor: '#F8FAFC', borderWidth: 1.5, borderColor: '#E2E8F0',
-    borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, fontSize: 14,
-    fontWeight: '700', color: '#0F172A', textAlign: 'right',
+    width: 100, backgroundColor: Colors.light.surface, borderWidth: 1.5, borderColor: Colors.light.border,
+    borderRadius: Radius.sm, paddingHorizontal: 12, paddingVertical: 9, fontSize: FontSize.body,
+    fontWeight: '700', color: Colors.light.text, textAlign: 'right',
   },
 
   fieldLabel: {
-    fontSize: 11, fontWeight: '700', color: '#64748B', textTransform: 'uppercase',
-    letterSpacing: 0.4, marginBottom: 6, marginTop: 8,
+    fontSize: FontSize.small, fontWeight: '700', color: Colors.light.textMuted, textTransform: 'uppercase',
+ marginBottom: 6, marginTop: 8,
   },
   textInput: {
-    backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#E2E8F0', borderRadius: 12,
-    paddingHorizontal: 13, paddingVertical: 12, fontSize: 14, color: '#0F172A',
+    backgroundColor: Colors.light.card, borderWidth: 1.5, borderColor: Colors.light.border, borderRadius: Radius.sm,
+    paddingHorizontal: 13, paddingVertical: 12, fontSize: FontSize.body, color: Colors.light.text,
   },
 
   saveBar: {
-    flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: '#FFFFFF',
-    paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderTopColor: '#E2E8F0',
+    flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: Colors.light.card,
+    paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderTopColor: Colors.light.border,
   },
-  saveBarLabel: { fontSize: 11, color: Colors.light.textMuted, fontWeight: '600' },
-  saveBarTotal: { fontSize: 17, fontWeight: '800', color: '#0F172A' },
+  saveBarLabel: { fontSize: FontSize.small, color: Colors.light.textMuted, fontWeight: '600' },
+  saveBarTotal: { fontSize: FontSize.heading, fontWeight: '800', color: Colors.light.text },
 
   loadingBox: { paddingVertical: 48, alignItems: 'center' },
   emptyBox: {
-    alignItems: 'center', paddingVertical: 48, gap: 8, backgroundColor: '#FFFFFF',
-    borderRadius: 20, borderWidth: 1, borderColor: '#F1F5F9', borderStyle: 'dashed',
+    alignItems: 'center', paddingVertical: 48, gap: 8, backgroundColor: Colors.light.card,
+    borderRadius: Radius.md, borderWidth: 1, borderColor: Colors.light.lightGray, borderStyle: 'dashed',
   },
-  emptyTitle: { fontSize: 15, fontWeight: '700', color: '#334155' },
-  emptySubtitle: { fontSize: 13, color: Colors.light.textMuted, textAlign: 'center', paddingHorizontal: 24 },
+  emptyTitle: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.textMuted },
+  emptySubtitle: { fontSize: FontSize.body, color: Colors.light.textMuted, textAlign: 'center', paddingHorizontal: 24 },
 });

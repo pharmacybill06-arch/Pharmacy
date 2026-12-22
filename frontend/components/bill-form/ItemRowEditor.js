@@ -9,10 +9,10 @@ import EditableField from './EditableField';
 import ProductAutocomplete from '@/components/ui/ProductAutocomplete';
 import UnitPickerField from '@/components/ui/UnitPickerField';
 import { PACK_LABELS, BASE_UNITS } from '@/constants/units';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 export default function ItemRowEditor({
   item,
@@ -204,15 +204,15 @@ export default function ItemRowEditor({
       {/* Product Match Badge */}
       {isProductMatched && (
         <View style={styles.productMatchBadge}>
-          <Ionicons name="checkmark-circle" size={16} color="#059669" />
-          <Text style={styles.productMatchText}>Linked to catalog</Text>
+          <MaterialIcons name="check-circle" size={16} color={Colors.light.success} />
+          <Text style={styles.productMatchText}>Linked to product list</Text>
         </View>
       )}
       
       {!isProductMatched && fields.name && (
         <View style={styles.newProductBadge}>
-          <Ionicons name="sparkles" size={16} color={Colors.light.primary} />
-          <Text style={styles.newProductText}>New product - will be added to catalog</Text>
+          <MaterialIcons name="auto-awesome" size={16} color={Colors.light.primary} />
+          <Text style={styles.newProductText}>Naya product hai, list me jud jayega</Text>
         </View>
       )}
 
@@ -495,9 +495,9 @@ export default function ItemRowEditor({
 
 const styles = StyleSheet.create({
   expandedContent: {
-    backgroundColor: '#f9f9f9',
+    backgroundColor: Colors.light.surface,
     borderTopWidth: 1,
-    borderTopColor: '#e0e0e0',
+    borderTopColor: Colors.light.border,
     paddingHorizontal: 12,
     paddingVertical: 16,
   },
@@ -519,10 +519,10 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   calculationPreview: {
-    backgroundColor: '#fff',
-    borderRadius: 6,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderColor: Colors.light.border,
     paddingHorizontal: 12,
     paddingVertical: 10,
     marginTop: 8,
@@ -534,27 +534,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   previewLabel: {
-    fontSize: 12,
-    color: '#666',
+    fontSize: FontSize.small,
+    color: Colors.light.textMuted,
   },
   previewValue: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '600',
-    color: '#333',
+    color: Colors.light.text,
   },
   previewTotal: {
     borderTopWidth: 1,
-    borderTopColor: '#e0e0e0',
+    borderTopColor: Colors.light.border,
     paddingVertical: 6,
     marginVertical: 4,
   },
   previewTotalLabel: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '700',
-    color: '#000',
+    color: Colors.light.black,
   },
   previewTotalValue: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '700',
     color: Colors.light.primary,
   },
@@ -562,30 +562,30 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 12,
     marginVertical: 8,
-    borderRadius: 6,
-    backgroundColor: '#fff3f3',
+    borderRadius: Radius.sm,
+    backgroundColor: Colors.light.dangerLight,
     borderWidth: 1,
-    borderColor: '#ff6b6b',
+    borderColor: Colors.light.danger,
     alignItems: 'center',
   },
   removeButtonText: {
-    color: '#ff6b6b',
+    color: Colors.light.danger,
     fontWeight: '600',
-    fontSize: 13,
+    fontSize: FontSize.body,
   },
   reviewBadgeContainer: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#fff8e1',
+    backgroundColor: Colors.light.warningLight,
     borderWidth: 1,
-    borderColor: '#ffc107',
-    borderRadius: 8,
+    borderColor: Colors.light.accent,
+    borderRadius: Radius.sm,
     padding: 12,
     marginBottom: 12,
     gap: 10,
   },
   reviewBadgeIcon: {
-    fontSize: 20,
+    fontSize: FontSize.title,
   },
   reviewBadgeContent: {
     flex: 1,
@@ -593,39 +593,39 @@ const styles = StyleSheet.create({
   },
   reviewBadgeTitle: {
     fontWeight: '600',
-    fontSize: 13,
-    color: '#f57f17',
+    fontSize: FontSize.body,
+    color: Colors.light.warning,
   },
   reviewBadgeReason: {
-    fontSize: 12,
-    color: '#e65100',
+    fontSize: FontSize.small,
+    color: Colors.light.warning,
     marginTop: 2,
   },
   productMatchBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#D1FAE5',
-    borderRadius: 6,
+    backgroundColor: Colors.light.successLight,
+    borderRadius: Radius.sm,
     padding: 8,
     marginBottom: 12,
     gap: 6,
   },
   productMatchText: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '600',
-    color: '#059669',
+    color: Colors.light.success,
   },
   newProductBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Colors.light.primaryLight,
-    borderRadius: 6,
+    borderRadius: Radius.sm,
     padding: 8,
     marginBottom: 12,
     gap: 6,
   },
   newProductText: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '600',
     color: Colors.light.primary,
   },
@@ -633,9 +633,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   fieldLabel: {
-    fontSize: 10,
+    fontSize: FontSize.small,
     fontWeight: '600',
-    color: '#666',
+    color: Colors.light.textMuted,
     marginBottom: 4,
     textTransform: 'uppercase',
   },

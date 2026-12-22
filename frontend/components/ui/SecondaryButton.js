@@ -1,80 +1,49 @@
 import React from 'react';
-import { Pressable, StyleSheet, Platform } from 'react-native';
+import { StyleSheet } from 'react-native';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+import PressableScale from '@/components/ui/PressableScale';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
-/**
- * Secondary Button Component
- * White background, border, dark text, optional icon
- */
+/** Outline button for every action that is not the screen's main one. Pass red colours for delete. */
 export default function SecondaryButton({
   title,
   onPress,
   icon,
   disabled = false,
   fullWidth = true,
-  borderColor = '#E2E8F0',
-  textColor = '#0F172A',
+  borderColor = Colors.light.borderStrong,
+  textColor = Colors.light.text,
+  style,
 }) {
   return (
-    <Pressable
-      style={({ pressed }) => [
-        styles.button,
-        { borderColor },
-        fullWidth && styles.fullWidth,
-        pressed && styles.pressed,
-        disabled && styles.disabled,
-      ]}
+    <PressableScale
+      style={[styles.button, { borderColor }, fullWidth && styles.fullWidth, disabled && styles.disabled, style]}
       onPress={onPress}
       disabled={disabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
     >
-      {icon && <Ionicons name={icon} size={20} color={textColor} style={styles.icon} />}
-      <ThemedText style={[styles.text, { color: textColor }]}>
-        {title}
-      </ThemedText>
-    </Pressable>
+      {icon && <MaterialIcons name={icon} size={20} color={textColor} />}
+      <ThemedText style={[styles.text, { color: textColor }]}>{title}</ThemedText>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    height: 54,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderWidth: 1.5,
+    minHeight: 48,
+    backgroundColor: Colors.light.card,
+    borderRadius: Radius.sm,
+    borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 24,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#0F172A',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.04,
-        shadowRadius: 3,
-      },
-      android: {
-        elevation: 1,
-      },
-    }),
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
   },
-  fullWidth: {
-    width: '100%',
-  },
-  pressed: {
-    opacity: 0.8,
-    backgroundColor: '#F8FAFC',
-    transform: [{ scale: 0.98 }],
-  },
-  disabled: {
-    opacity: 0.4,
-  },
-  icon: {
-    marginRight: 10,
-  },
-  text: {
-    fontSize: 16,
-    fontWeight: '600',
-    letterSpacing: 0.2,
-  },
+  fullWidth: { width: '100%' },
+  disabled: { opacity: 0.4 },
+  text: { flexShrink: 1, fontSize: FontSize.heading, fontWeight: '600', textAlign: 'center' },
 });

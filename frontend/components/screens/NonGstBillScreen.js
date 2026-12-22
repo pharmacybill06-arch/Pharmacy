@@ -5,7 +5,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
 import AppBar from '@/components/ui/AppBar';
@@ -14,13 +14,13 @@ import PrimaryButton from '@/components/ui/PrimaryButton';
 import SecondaryButton from '@/components/ui/SecondaryButton';
 import { billApi, getFileUrl, NON_GST_REASONS } from '@/services/api';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 const FIELD_LABEL = {
   amount: 'Amount',
   invoiceDate: 'Date',
   invoiceNumber: 'Number',
-  nonGstReason: 'Wajah',
+  nonGstReason: 'Reason',
   note: 'Note',
   photo: 'Photo',
   archived: 'Archive',
@@ -103,7 +103,7 @@ export default function NonGstBillScreen({ distributor, userId, existingBill = n
   }, [isEdit, userId, existingBill, loadHistory]);
 
   const choosePhoto = () => {
-    Alert.alert('Photo', 'Kahan se?', [
+    Alert.alert('Photo', 'Choose photo from', [
       { text: 'Camera', onPress: () => pickPhoto('camera') },
       { text: 'Gallery', onPress: () => pickPhoto('gallery') },
       { text: 'Cancel', style: 'cancel' },
@@ -115,7 +115,7 @@ export default function NonGstBillScreen({ distributor, userId, existingBill = n
     const amountNum = parseFloat(amount);
     if (!(amountNum > 0)) { setFormError('Amount zaroori hai'); return; }
     if (!dateStr || dateStr.length !== 10) { setFormError('Date zaroori hai (DD-MM-YYYY)'); return; }
-    if (!reason) { setFormError('Wajah chunein'); return; }
+    if (!reason) { setFormError('Reason chunein'); return; }
     setSaving(true);
     try {
       const payload = { amount: amountNum, invoiceDate: dateStr, invoiceNumber: number.trim(), nonGstReason: reason, note, confirmOldDate };
@@ -135,9 +135,9 @@ export default function NonGstBillScreen({ distributor, userId, existingBill = n
       onSaved?.(res);
     } catch (err) {
       if (err.code === 'CONFIRM_OLD_INVOICE_DATE') {
-        Alert.alert('Purani date', err.message, [
-          { text: 'Na', style: 'cancel' },
-          { text: 'Haan, sahi hai', onPress: () => save(true) },
+        Alert.alert('Old Date', err.message, [
+          { text: 'No', style: 'cancel' },
+          { text: 'Yes, Save', onPress: () => save(true) },
         ]);
       } else {
         setFormError(err.details?.errors?.[0]?.message || err.message || 'Save nahi hua');
@@ -149,7 +149,7 @@ export default function NonGstBillScreen({ distributor, userId, existingBill = n
 
   const archive = () => {
     Alert.alert(
-      'Archive karein?',
+      'Archive Bill?',
       'Bill khata se hat jayega (delete nahi hoga). Is bill pe lagi payment advance me chali jayegi.',
       [
         { text: 'Cancel', style: 'cancel' },
@@ -169,7 +169,7 @@ export default function NonGstBillScreen({ distributor, userId, existingBill = n
     );
   };
 
-  const title = isEdit ? `Bina GST bill ${existingBill.invoiceNumber || ''}`.trim() : 'Bina GST ka bill';
+  const title = isEdit ? `Bill Without GST ${existingBill.invoiceNumber || ''}`.trim() : 'Bill Without GST';
 
   return (
     <ThemedView style={styles.container}>
@@ -179,7 +179,7 @@ export default function NonGstBillScreen({ distributor, userId, existingBill = n
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             {distributor?.name ? <ThemedText style={styles.distributor}>{distributor.name}</ThemedText> : null}
             <View style={styles.infoBox}>
-              <Ionicons name="information-circle-outline" size={16} color="#B45309" />
+              <MaterialIcons name="info-outline" size={16} color={Colors.light.warning} />
               <ThemedText style={styles.infoText}>Is bill ka stock nahi chadhega aur items nahi puche jayenge.</ThemedText>
             </View>
 
@@ -200,12 +200,12 @@ export default function NonGstBillScreen({ distributor, userId, existingBill = n
               style={styles.input}
               value={number}
               onChangeText={setNumber}
-              placeholder="Khali chhodein: app KB-001 jaisa number dega"
+              placeholder="Auto number if left blank"
               placeholderTextColor={Colors.light.placeholder}
               autoCapitalize="characters"
             />
 
-            <ThemedText style={styles.label}>Wajah *</ThemedText>
+            <ThemedText style={styles.label}>Reason *</ThemedText>
             <View style={styles.reasons}>
               {NON_GST_REASONS.map((r) => (
                 <Pressable
@@ -213,9 +213,9 @@ export default function NonGstBillScreen({ distributor, userId, existingBill = n
                   onPress={() => setReason(r.code)}
                   style={[styles.reason, reason === r.code && styles.reasonActive]}
                 >
-                  <Ionicons
+                  <MaterialIcons
                     name={reason === r.code ? 'radio-button-on' : 'radio-button-off'}
-                    size={18}
+                    size={20}
                     color={reason === r.code ? Colors.light.primary : Colors.light.iconMuted}
                   />
                   <ThemedText style={[styles.reasonText, reason === r.code && styles.reasonTextActive]}>{r.label}</ThemedText>
@@ -229,7 +229,7 @@ export default function NonGstBillScreen({ distributor, userId, existingBill = n
               value={note}
               onChangeText={setNote}
               multiline
-              placeholder="Kuch likhna ho to"
+              placeholder="Optional"
               placeholderTextColor={Colors.light.placeholder}
             />
 
@@ -238,24 +238,24 @@ export default function NonGstBillScreen({ distributor, userId, existingBill = n
               <Image source={{ uri: photo ? photo.uri : getFileUrl(photoPath) }} style={styles.photo} resizeMode="cover" />
             ) : null}
             <SecondaryButton
-              title={photo || photoPath ? 'Photo badlein' : 'Photo jodo'}
-              icon="camera-outline"
+              title={photo || photoPath ? 'Change Photo' : 'Add Photo'}
+              icon="photo-camera"
               onPress={choosePhoto}
             />
 
             {formError ? <ThemedText style={styles.error}>{formError}</ThemedText> : null}
 
             <View style={{ height: 12 }} />
-            <PrimaryButton title={isEdit ? 'Save changes' : 'Bill jodo'} icon="checkmark-circle-outline" onPress={() => save(false)} loading={saving} />
+            <PrimaryButton title={isEdit ? 'Save Changes' : 'Add Bill'} icon="check-circle-outline" onPress={() => save(false)} loading={saving} />
 
             {isEdit && (
               <>
                 <View style={{ height: 10 }} />
-                <SecondaryButton title="Archive karein" icon="archive-outline" onPress={archive} borderColor="#FECACA" textColor="#DC2626" />
+                <SecondaryButton title="Archive" icon="archive" onPress={archive} borderColor={Colors.light.dangerBorder} textColor={Colors.light.danger} />
 
                 {history.length > 0 && (
                   <View style={styles.history}>
-                    <ThemedText style={styles.historyTitle}>Edit history</ThemedText>
+                    <ThemedText style={styles.historyTitle}>Edit History</ThemedText>
                     {history.map((hRow) => (
                       <View key={hRow.id} style={styles.historyRow}>
                         <ThemedText style={styles.historyDate}>{formatDDMMYYYY(hRow.editedAt)}</ThemedText>
@@ -278,33 +278,33 @@ export default function NonGstBillScreen({ distributor, userId, existingBill = n
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  container: { flex: 1, backgroundColor: Colors.light.surface },
   content: { padding: 16 },
-  distributor: { fontSize: 15, fontWeight: '700', color: '#0F172A', marginBottom: 8 },
+  distributor: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.text, marginBottom: 8 },
   infoBox: {
-    flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: '#FFFBEB',
-    borderRadius: 12, padding: 10, borderWidth: 1, borderColor: '#FDE68A', marginBottom: 16,
+    flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: Colors.light.warningLight,
+    borderRadius: Radius.md, padding: 10, borderWidth: 1, borderColor: Colors.light.warningBorder, marginBottom: 16,
   },
-  infoText: { flex: 1, fontSize: 12, color: '#92400E' },
-  label: { fontSize: 12, fontWeight: '600', color: '#64748B', marginBottom: 6, marginTop: 4, textTransform: 'uppercase', letterSpacing: 0.3 },
+  infoText: { flex: 1, fontSize: FontSize.small, color: Colors.light.warning },
+  label: { fontSize: FontSize.small, fontWeight: '600', color: Colors.light.textMuted, marginBottom: 6, marginTop: 4, textTransform: 'uppercase', },
   input: {
-    backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#E2E8F0', borderRadius: 12,
-    paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: '#0F172A', marginBottom: 12,
+    backgroundColor: Colors.light.card, borderWidth: 1.5, borderColor: Colors.light.border, borderRadius: Radius.sm,
+    paddingHorizontal: 12, paddingVertical: 10, fontSize: FontSize.body, color: Colors.light.text, marginBottom: 12,
   },
   reasons: { gap: 8, marginBottom: 12 },
   reason: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFFFFF',
-    borderWidth: 1.5, borderColor: '#E2E8F0', borderRadius: 12, padding: 12,
+    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: Colors.light.card,
+    borderWidth: 1.5, borderColor: Colors.light.border, borderRadius: Radius.md, padding: 12,
   },
-  reasonActive: { borderColor: Colors.light.primary, backgroundColor: '#ECFDF5' },
-  reasonText: { fontSize: 14, color: '#334155' },
+  reasonActive: { borderColor: Colors.light.primary, backgroundColor: Colors.light.successLight },
+  reasonText: { fontSize: FontSize.body, color: Colors.light.textMuted },
   reasonTextActive: { color: Colors.light.primary, fontWeight: '700' },
-  photo: { width: '100%', height: 180, borderRadius: 12, marginBottom: 8, backgroundColor: '#F1F5F9' },
-  error: { color: '#DC2626', fontSize: 13, marginTop: 10 },
-  history: { marginTop: 20, backgroundColor: '#FFFFFF', borderRadius: 14, padding: 12, borderWidth: 1, borderColor: '#E2E8F0' },
-  historyTitle: { fontSize: 13, fontWeight: '700', color: '#0F172A', marginBottom: 8 },
-  historyRow: { paddingVertical: 6, borderTopWidth: 1, borderTopColor: '#F1F5F9' },
-  historyDate: { fontSize: 10, color: Colors.light.textMuted },
-  historyText: { fontSize: 12, color: '#334155' },
-  historyNote: { fontSize: 11, color: '#B45309' },
+  photo: { width: '100%', height: 180, borderRadius: Radius.md, marginBottom: 8, backgroundColor: Colors.light.lightGray },
+  error: { color: Colors.light.danger, fontSize: FontSize.body, marginTop: 10 },
+  history: { marginTop: 20, backgroundColor: Colors.light.card, borderRadius: Radius.md, padding: 12, borderWidth: 1, borderColor: Colors.light.border },
+  historyTitle: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.text, marginBottom: 8 },
+  historyRow: { paddingVertical: 6, borderTopWidth: 1, borderTopColor: Colors.light.lightGray },
+  historyDate: { fontSize: FontSize.small, color: Colors.light.textMuted },
+  historyText: { fontSize: FontSize.small, color: Colors.light.textMuted },
+  historyNote: { fontSize: FontSize.small, color: Colors.light.warning },
 });

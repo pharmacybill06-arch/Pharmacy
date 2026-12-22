@@ -7,9 +7,9 @@ import {
   StyleSheet,
 } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
-import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { gstinApi } from '@/services/api';
-import { Colors } from '@/constants/theme';
+import { Colors, FontSize, Radius } from '@/constants/theme';
 
 /**
  * GSTLookup Component
@@ -38,7 +38,7 @@ export default function GSTLookup({ onDistributorFound, onError, initialGstin = 
 
   const handleLookup = useCallback(async () => {
     if (!gstin || gstin.length !== 15) {
-      const msg = 'Please enter a valid 15-character GSTIN';
+      const msg = '15 akshar ka sahi GSTIN bharein';
       setError(msg);
       onError?.(msg);
       return;
@@ -60,16 +60,16 @@ export default function GSTLookup({ onDistributorFound, onError, initialGstin = 
           _apiData: response.data,
         });
       } else if (response.success && !response.valid) {
-        const msg = response.message || 'GSTIN not found in GST records';
+        const msg = response.message || 'Ye GSTIN GST records me nahi mila';
         setError(msg);
         onError?.(msg);
       } else {
-        const msg = response.error || 'Failed to lookup GSTIN';
+        const msg = response.error || 'GSTIN check nahi hua';
         setError(msg);
         onError?.(msg);
       }
     } catch (err) {
-      const msg = err.message || 'GST lookup failed. Please try again.';
+      const msg = err.message || 'GST check nahi hua. Dobara try karein.';
       setError(msg);
       onError?.(msg);
     } finally {
@@ -84,7 +84,7 @@ export default function GSTLookup({ onDistributorFound, onError, initialGstin = 
       {/* GSTIN Input Row */}
       <View style={styles.inputRow}>
         <View style={styles.inputWrapper}>
-          <Ionicons name="document-text-outline" size={18} color="#64748B" style={styles.inputIcon} />
+          <MaterialIcons name="description" size={20} color={Colors.light.textMuted} style={styles.inputIcon} />
           <TextInput
             style={styles.input}
             value={gstin}
@@ -99,7 +99,7 @@ export default function GSTLookup({ onDistributorFound, onError, initialGstin = 
           />
           {gstin.length > 0 && !loading && (
             <Pressable onPress={() => { setGstin(''); setResult(null); setError(null); }} style={styles.clearButton}>
-              <Ionicons name="close-circle" size={18} color={Colors.light.iconMuted} />
+              <MaterialIcons name="cancel" size={20} color={Colors.light.iconMuted} />
             </Pressable>
           )}
         </View>
@@ -112,11 +112,11 @@ export default function GSTLookup({ onDistributorFound, onError, initialGstin = 
           disabled={!isValidFormat || loading}
         >
           {loading ? (
-            <ActivityIndicator color="#FFFFFF" size="small" />
+            <ActivityIndicator color={Colors.light.primary} size="small" />
           ) : (
             <>
-              <Ionicons name="search" size={16} color="#FFFFFF" />
-              <ThemedText style={styles.lookupButtonText}>Fetch</ThemedText>
+              <MaterialIcons name="search" size={16} color={Colors.light.primary} />
+              <ThemedText style={styles.lookupButtonText}>Find</ThemedText>
             </>
           )}
         </Pressable>
@@ -130,7 +130,7 @@ export default function GSTLookup({ onDistributorFound, onError, initialGstin = 
       {/* Error Display */}
       {error && (
         <View style={styles.errorContainer}>
-          <Ionicons name="alert-circle" size={16} color="#DC2626" />
+          <MaterialIcons name="error" size={16} color={Colors.light.danger} />
           <ThemedText style={styles.errorText}>{error}</ThemedText>
         </View>
       )}
@@ -139,14 +139,14 @@ export default function GSTLookup({ onDistributorFound, onError, initialGstin = 
       {result && (
         <View style={styles.resultContainer}>
           <View style={styles.resultHeader}>
-            <Ionicons name="checkmark-circle" size={18} color="#059669" />
-            <ThemedText style={styles.resultTitle}>GST Details Found</ThemedText>
+            <MaterialIcons name="check-circle" size={20} color={Colors.light.success} />
+            <ThemedText style={styles.resultTitle}>GST Details</ThemedText>
           </View>
           
           <View style={styles.resultBody}>
             {/* Business Name */}
             <View style={styles.resultRow}>
-              <Ionicons name="business-outline" size={15} color="#64748B" />
+              <MaterialIcons name="business" size={16} color={Colors.light.textMuted} />
               <View style={styles.resultInfo}>
                 <ThemedText style={styles.resultLabel}>Business Name</ThemedText>
                 <ThemedText style={styles.resultValue}>
@@ -158,7 +158,7 @@ export default function GSTLookup({ onDistributorFound, onError, initialGstin = 
             {/* Legal Name (if different from trade name) */}
             {result.legalName && result.tradeName && result.legalName !== result.tradeName && (
               <View style={styles.resultRow}>
-                <Ionicons name="person-outline" size={15} color="#64748B" />
+                <MaterialIcons name="person-outline" size={16} color={Colors.light.textMuted} />
                 <View style={styles.resultInfo}>
                   <ThemedText style={styles.resultLabel}>Legal Name</ThemedText>
                   <ThemedText style={styles.resultValue}>{result.legalName}</ThemedText>
@@ -168,7 +168,7 @@ export default function GSTLookup({ onDistributorFound, onError, initialGstin = 
 
             {/* GSTIN */}
             <View style={styles.resultRow}>
-              <Ionicons name="document-text-outline" size={15} color="#64748B" />
+              <MaterialIcons name="description" size={16} color={Colors.light.textMuted} />
               <View style={styles.resultInfo}>
                 <ThemedText style={styles.resultLabel}>GSTIN</ThemedText>
                 <ThemedText style={styles.resultValue}>{result.gstin}</ThemedText>
@@ -177,12 +177,12 @@ export default function GSTLookup({ onDistributorFound, onError, initialGstin = 
 
             {/* Status */}
             <View style={styles.resultRow}>
-              <Ionicons name="shield-checkmark-outline" size={15} color={result.status === 'Active' ? '#059669' : '#DC2626'} />
+              <MaterialIcons name="verified-user" size={16} color={result.status === 'Active' ? Colors.light.success : Colors.light.danger} />
               <View style={styles.resultInfo}>
                 <ThemedText style={styles.resultLabel}>Status</ThemedText>
                 <ThemedText style={[
                   styles.resultValue,
-                  { color: result.status === 'Active' ? '#059669' : '#DC2626' }
+                  { color: result.status === 'Active' ? Colors.light.success : Colors.light.danger }
                 ]}>
                   {result.status || 'N/A'}
                 </ThemedText>
@@ -192,7 +192,7 @@ export default function GSTLookup({ onDistributorFound, onError, initialGstin = 
             {/* Taxpayer Type */}
             {result.taxpayerType && (
               <View style={styles.resultRow}>
-                <Ionicons name="briefcase-outline" size={15} color="#64748B" />
+                <MaterialIcons name="work-outline" size={16} color={Colors.light.textMuted} />
                 <View style={styles.resultInfo}>
                   <ThemedText style={styles.resultLabel}>Type</ThemedText>
                   <ThemedText style={styles.resultValue}>{result.taxpayerType}</ThemedText>
@@ -203,7 +203,7 @@ export default function GSTLookup({ onDistributorFound, onError, initialGstin = 
             {/* Address */}
             {result.address?.full && (
               <View style={styles.resultRow}>
-                <Ionicons name="location-outline" size={15} color="#64748B" />
+                <MaterialIcons name="location-on" size={16} color={Colors.light.textMuted} />
                 <View style={styles.resultInfo}>
                   <ThemedText style={styles.resultLabel}>Address</ThemedText>
                   <ThemedText style={styles.resultValue}>{result.address.full}</ThemedText>
@@ -214,7 +214,7 @@ export default function GSTLookup({ onDistributorFound, onError, initialGstin = 
             {/* Registration Date */}
             {result.registrationDate && (
               <View style={styles.resultRow}>
-                <Ionicons name="calendar-outline" size={15} color="#64748B" />
+                <MaterialIcons name="event" size={16} color={Colors.light.textMuted} />
                 <View style={styles.resultInfo}>
                   <ThemedText style={styles.resultLabel}>Registered</ThemedText>
                   <ThemedText style={styles.resultValue}>{result.registrationDate}</ThemedText>
@@ -224,9 +224,9 @@ export default function GSTLookup({ onDistributorFound, onError, initialGstin = 
           </View>
 
           <View style={styles.resultFooter}>
-            <Ionicons name="information-circle-outline" size={14} color={Colors.light.primary} />
+            <MaterialIcons name="info-outline" size={16} color={Colors.light.primary} />
             <ThemedText style={styles.footerText}>
-              This distributor info will be used for the bill
+              Bill me yahi distributor jayega
             </ThemedText>
           </View>
         </View>
@@ -248,10 +248,10 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.light.lightGray,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    borderRadius: 12,
+    borderColor: Colors.light.border,
+    borderRadius: Radius.sm,
     paddingHorizontal: 12,
   },
   inputIcon: {
@@ -259,11 +259,10 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontSize: 14,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#0F172A',
+    color: Colors.light.text,
     paddingVertical: 12,
-    letterSpacing: 0.5,
     fontFamily: 'monospace',
   },
   clearButton: {
@@ -273,53 +272,52 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.light.primary,
-    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.light.primary,
+    borderRadius: Radius.sm,
     paddingHorizontal: 16,
     paddingVertical: 12,
     gap: 6,
     minWidth: 80,
   },
-  lookupButtonDisabled: {
-    backgroundColor: Colors.light.primaryDisabled,
-  },
+  lookupButtonDisabled: { opacity: 0.4 },
   lookupButtonText: {
-    color: '#FFFFFF',
-    fontSize: 13,
+    color: Colors.light.primary,
+    fontSize: FontSize.body,
     fontWeight: '700',
   },
   charCount: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     fontWeight: '500',
     color: Colors.light.textMuted,
     textAlign: 'right',
     marginTop: 4,
   },
   charCountValid: {
-    color: '#059669',
+    color: Colors.light.success,
   },
   errorContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.light.dangerLight,
     borderWidth: 1,
-    borderColor: '#FECACA',
-    borderRadius: 8,
+    borderColor: Colors.light.dangerBorder,
+    borderRadius: Radius.md,
     padding: 10,
     marginTop: 8,
   },
   errorText: {
-    fontSize: 12,
+    fontSize: FontSize.small,
     fontWeight: '500',
-    color: '#DC2626',
+    color: Colors.light.danger,
     flex: 1,
   },
   resultContainer: {
-    backgroundColor: '#F0FDF4',
+    backgroundColor: Colors.light.successLight,
     borderWidth: 1,
-    borderColor: '#BBF7D0',
-    borderRadius: 12,
+    borderColor: Colors.light.successBorder,
+    borderRadius: Radius.md,
     marginTop: 10,
     overflow: 'hidden',
   },
@@ -327,14 +325,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#DCFCE7',
+    backgroundColor: Colors.light.successLight,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
   resultTitle: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '700',
-    color: '#059669',
+    color: Colors.light.success,
   },
   resultBody: {
     padding: 12,
@@ -349,15 +347,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   resultLabel: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     fontWeight: '500',
-    color: '#64748B',
+    color: Colors.light.textMuted,
     marginBottom: 1,
   },
   resultValue: {
-    fontSize: 13,
+    fontSize: FontSize.body,
     fontWeight: '600',
-    color: '#0F172A',
+    color: Colors.light.text,
   },
   resultFooter: {
     flexDirection: 'row',
@@ -365,12 +363,12 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: Colors.light.primaryLight,
     borderTopWidth: 1,
-    borderTopColor: '#BBF7D0',
+    borderTopColor: Colors.light.successBorder,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
   footerText: {
-    fontSize: 11,
+    fontSize: FontSize.small,
     fontWeight: '500',
     color: Colors.light.primary,
     flex: 1,

@@ -1,6 +1,7 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useCallback, useState } from 'react';
 import { LayoutAnimation, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Colors, FontSize } from '@/constants/theme';
 
 
 export function Collapsible({ children, title }) {
@@ -18,10 +19,10 @@ export function Collapsible({ children, title }) {
       <Pressable
         style={styles.heading}
         onPress={toggleCollapsible}>
-        <Ionicons
-          name={isOpen ? 'chevron-down' : 'chevron-forward-outline'}
-          size={18}
-          color="#11181C"
+        <MaterialIcons
+          name={isOpen ? 'expand-more' : 'chevron-forward-outline'}
+          size={20}
+          color={Colors.light.text}
           style={{ marginRight: 8 }}
         />
         <Text style={styles.title}>{title}</Text>
@@ -38,9 +39,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   title: {
-    fontSize: 16,
+    fontSize: FontSize.heading,
     fontWeight: '600',
-    color: '#11181C',
+    color: Colors.light.text,
   },
   content: {
     marginLeft: 24,
