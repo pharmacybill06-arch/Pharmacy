@@ -9,6 +9,7 @@ import SharedPaymentScreen from '@/components/screens/SharedPaymentScreen';
 import Toast from '@/components/ui/Toast';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
 import ScreenTransition, { useTransitionDirection } from '@/components/ui/ScreenTransition';
+import { useHardwareBack } from '@/components/navigation/tabBar';
 
 /**
  * Payments Screen Content
@@ -179,6 +180,8 @@ function PaymentsScreenContent() {
 
   // How deep the current in-place view is: list 0, shared-payment 1.
   const transition = useTransitionDirection(currentView === 'shared' ? 1 : 0);
+  // Phone back does what the back arrow on screen does, instead of leaving the whole route
+  useHardwareBack(currentView !== 'list' ? handleBack : null);
 
   // Render current view
   if (currentView === 'shared') {
