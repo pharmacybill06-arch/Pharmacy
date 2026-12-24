@@ -9,10 +9,11 @@ import {
   TextInput,
   ActivityIndicator,
   RefreshControl,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { ThemedView } from '@/components/themed-view';
@@ -26,7 +27,6 @@ import PrimaryButton from '@/components/ui/PrimaryButton';
 import SecondaryButton from '@/components/ui/SecondaryButton';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import Toast from '@/components/ui/Toast';
-import BottomInsetSpacer from '@/components/ui/BottomInsetSpacer';
 import ListFooterLoader from '@/components/ui/ListFooterLoader';
 import { useHardwareBack } from '@/components/navigation/tabBar';
 import { purchaseReturnApi, distributorApi } from '@/services/api';
@@ -645,6 +645,39 @@ function newLine(batch, qtyBase, sourceBillItemId) {
   return { batch, packs, loose, sourceBillItemId };
 }
 
+// ─── Bottom sheet ────────────────────────────────────────────────────────────
+
+/**
+ * Bottom sheet that stays clear of the keyboard and the phone's navigation bar. The app
+ * draws edge to edge, so Android does neither for a Modal by itself. The insets come from
+ * the screen, because inside a Modal they can read 0.
+ */
+function Sheet({ visible, onClose, children }) {
+  const insets = useSafeAreaInsets();
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+
+  useEffect(() => {
+    if (!visible) return undefined;
+    const shown = Keyboard.addListener('keyboardDidShow', (e) => setKeyboardHeight(e.endCoordinates.height));
+    const hidden = Keyboard.addListener('keyboardDidHide', () => setKeyboardHeight(0));
+    return () => {
+      shown.remove();
+      hidden.remove();
+      setKeyboardHeight(0);
+    };
+  }, [visible]);
+
+  return (
+    <Modal visible={visible} transparent statusBarTranslucent navigationBarTranslucent animationType="slide" onRequestClose={onClose}>
+      <Pressable style={[styles.sheetOverlay, { paddingTop: insets.top, paddingBottom: keyboardHeight }]} onPress={onClose}>
+        <Pressable style={[styles.sheet, { paddingBottom: 18 + insets.bottom }]} onPress={() => {}}>
+          {children}
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
 // ─── Batch picker ────────────────────────────────────────────────────────────
 
 function BatchPicker({ visible, userId, distributorId, excludeIds, onClose, onPick }) {
@@ -671,37 +704,32 @@ function BatchPicker({ visible, userId, distributorId, excludeIds, onClose, onPi
   const shown = batches.filter((b) => !excludeIds.includes(b.batchId));
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.sheetOverlay} onPress={onClose}>
-        <Pressable style={styles.sheet} onPress={() => {}}>
-          <ThemedText style={styles.sheetTitle}>Select Batch</ThemedText>
-          <TextInput
-            style={styles.searchInput}
-            value={q}
-            onChangeText={setQ}
-            placeholder="Medicine name"
-            placeholderTextColor={Colors.light.placeholder}
-            autoFocus
-          />
-          <ScrollView style={{ maxHeight: 420 }} keyboardShouldPersistTaps="handled">
-            {loading && <ActivityIndicator color={Colors.light.primary} style={{ marginVertical: 12 }} />}
-            {!loading && shown.length === 0 && <ThemedText style={styles.empty}>Stock wala koi batch nahi mila</ThemedText>}
-            {shown.map((b) => (
-              <Pressable key={b.batchId} style={styles.pickRow} onPress={() => onPick(b)}>
-                <View style={{ flex: 1 }}>
-                  <ThemedText style={styles.cardTitle}>{b.productName}</ThemedText>
-                  <ThemedText style={styles.meta}>
-                    Batch {b.batchNumber} · Exp {formatDDMMYYYYOr(b.expiryDate)} · {b.quantityLabel}
-                  </ThemedText>
-                </View>
-                {b.fromThisDistributor && <Chip label="From this distributor" variant="primary" />}
-              </Pressable>
-            ))}
-          </ScrollView>
-          <BottomInsetSpacer />
-        </Pressable>
-      </Pressable>
-    </Modal>
+    <Sheet visible={visible} onClose={onClose}>
+      <ThemedText style={styles.sheetTitle}>Select Batch</ThemedText>
+      <TextInput
+        style={styles.searchInput}
+        value={q}
+        onChangeText={setQ}
+        placeholder="Medicine name"
+        placeholderTextColor={Colors.light.placeholder}
+        autoFocus
+      />
+      <ScrollView style={styles.sheetList} keyboardShouldPersistTaps="handled">
+        {loading && <ActivityIndicator color={Colors.light.primary} style={{ marginVertical: 12 }} />}
+        {!loading && shown.length === 0 && <ThemedText style={styles.empty}>Stock wala koi batch nahi mila</ThemedText>}
+        {shown.map((b) => (
+          <Pressable key={b.batchId} style={styles.pickRow} onPress={() => onPick(b)}>
+            <View style={{ flex: 1 }}>
+              <ThemedText style={styles.cardTitle}>{b.productName}</ThemedText>
+              <ThemedText style={styles.meta}>
+                Batch {b.batchNumber} · Exp {formatDDMMYYYYOr(b.expiryDate)} · {b.quantityLabel}
+              </ThemedText>
+            </View>
+            {b.fromThisDistributor && <Chip label="From this distributor" variant="primary" />}
+          </Pressable>
+        ))}
+      </ScrollView>
+    </Sheet>
   );
 }
 
@@ -715,22 +743,17 @@ function SelectSheet({ visible, title, options, onClose, onPick }) {
     [options, q]
   );
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.sheetOverlay} onPress={onClose}>
-        <Pressable style={styles.sheet} onPress={() => {}}>
-          <ThemedText style={styles.sheetTitle}>{title}</ThemedText>
-          <TextInput style={styles.searchInput} value={q} onChangeText={setQ} placeholder="Search" placeholderTextColor={Colors.light.placeholder} />
-          <ScrollView style={{ maxHeight: 420 }} keyboardShouldPersistTaps="handled">
-            {shown.map((o) => (
-              <Pressable key={o.value ?? 'all'} style={styles.pickRow} onPress={() => onPick(o.value)}>
-                <ThemedText style={styles.cardTitle}>{o.label}</ThemedText>
-              </Pressable>
-            ))}
-          </ScrollView>
-          <BottomInsetSpacer />
-        </Pressable>
-      </Pressable>
-    </Modal>
+    <Sheet visible={visible} onClose={onClose}>
+      <ThemedText style={styles.sheetTitle}>{title}</ThemedText>
+      <TextInput style={styles.searchInput} value={q} onChangeText={setQ} placeholder="Search" placeholderTextColor={Colors.light.placeholder} />
+      <ScrollView style={styles.sheetList} keyboardShouldPersistTaps="handled">
+        {shown.map((o) => (
+          <Pressable key={o.value ?? 'all'} style={styles.pickRow} onPress={() => onPick(o.value)}>
+            <ThemedText style={styles.cardTitle}>{o.label}</ThemedText>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </Sheet>
   );
 }
 
@@ -945,22 +968,19 @@ function CreditSheet({ visible, ret, busy, onClose, onSubmit }) {
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.sheetOverlay} onPress={onClose}>
-        <Pressable style={styles.sheet} onPress={() => {}}>
-          <ThemedText style={styles.sheetTitle}>Mark as Credited</ThemedText>
-          <ThemedText style={styles.meta}>
-            Distributor ne jitna actual credit diya wo daalein. Ye ledger me payment ki tarah purane bills pe adjust hoga.
-          </ThemedText>
-          <FormInput label="Credited amount ₹" required value={amount} onChangeText={setAmount} keyboardType="decimal-pad" />
-          <DateField label="Credit date" required value={date} onChange={setDate} />
-          <FormInput label="Credit note no." value={ref} onChangeText={setRef} placeholder="Optional" />
-          {err ? <ThemedText style={styles.fieldError}>{err}</ThemedText> : null}
-          <PrimaryButton title="Save Credit" icon="check" onPress={submit} loading={busy} disabled={busy} />
-          <BottomInsetSpacer />
-        </Pressable>
-      </Pressable>
-    </Modal>
+    <Sheet visible={visible} onClose={onClose}>
+      <ScrollView style={styles.sheetForm} contentContainerStyle={styles.sheetFormContent} keyboardShouldPersistTaps="handled">
+        <ThemedText style={styles.sheetTitle}>Mark as Credited</ThemedText>
+        <ThemedText style={styles.meta}>
+          Distributor ne jitna actual credit diya wo daalein. Ye ledger me payment ki tarah purane bills pe adjust hoga.
+        </ThemedText>
+        <FormInput label="Credited amount ₹" required value={amount} onChangeText={setAmount} keyboardType="decimal-pad" />
+        <DateField label="Credit date" required value={date} onChange={setDate} />
+        <FormInput label="Credit note no." value={ref} onChangeText={setRef} placeholder="Optional" />
+        {err ? <ThemedText style={styles.fieldError}>{err}</ThemedText> : null}
+        <PrimaryButton title="Save Credit" icon="check" onPress={submit} loading={busy} disabled={busy} />
+      </ScrollView>
+    </Sheet>
   );
 }
 
@@ -970,19 +990,14 @@ function RejectSheet({ visible, busy, onClose, onSubmit }) {
     if (visible) setRestock(false);
   }, [visible]);
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.sheetOverlay} onPress={onClose}>
-        <Pressable style={styles.sheet} onPress={() => {}}>
-          <ThemedText style={styles.sheetTitle}>Reject Return</ThemedText>
-          <Pressable style={styles.checkRow} onPress={() => setRestock((v) => !v)}>
-            <MaterialIcons name={restock ? 'check-box' : 'check-box-outline-blank'} size={24} color={restock ? Colors.light.primary : Colors.light.iconMuted} />
-            <ThemedText style={styles.checkText}>Maal wapas aa gaya, stock me wapas daalo</ThemedText>
-          </Pressable>
-          <PrimaryButton danger title="Reject" icon="close" onPress={() => onSubmit(restock)} loading={busy} disabled={busy} />
-          <BottomInsetSpacer />
-        </Pressable>
+    <Sheet visible={visible} onClose={onClose}>
+      <ThemedText style={styles.sheetTitle}>Reject Return</ThemedText>
+      <Pressable style={styles.checkRow} onPress={() => setRestock((v) => !v)}>
+        <MaterialIcons name={restock ? 'check-box' : 'check-box-outline-blank'} size={24} color={restock ? Colors.light.primary : Colors.light.iconMuted} />
+        <ThemedText style={styles.checkText}>Maal wapas aa gaya, stock me wapas daalo</ThemedText>
       </Pressable>
-    </Modal>
+      <PrimaryButton danger title="Reject" icon="close" onPress={() => onSubmit(restock)} loading={busy} disabled={busy} />
+    </Sheet>
   );
 }
 
@@ -1037,7 +1052,10 @@ const styles = StyleSheet.create({
   addBtnText: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.primary },
   qtyRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
   sheetOverlay: { flex: 1, backgroundColor: Colors.light.overlay, justifyContent: 'flex-end' },
-  sheet: { backgroundColor: Colors.light.card, borderTopLeftRadius: Radius.md, borderTopRightRadius: Radius.md, padding: 18, gap: 8 },
+  sheet: { backgroundColor: Colors.light.card, borderTopLeftRadius: Radius.md, borderTopRightRadius: Radius.md, padding: 18, gap: 8, maxHeight: '100%' },
+  sheetList: { maxHeight: 420, flexShrink: 1 },
+  sheetForm: { flexShrink: 1 },
+  sheetFormContent: { gap: 8 },
   sheetTitle: { fontSize: FontSize.heading, fontWeight: '800', color: Colors.light.text, marginBottom: 4 },
   searchInput: {
     borderWidth: 1, borderColor: Colors.light.border, borderRadius: Radius.sm, paddingHorizontal: 12, paddingVertical: 10,
