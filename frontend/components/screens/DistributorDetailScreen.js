@@ -110,6 +110,8 @@ export default function DistributorDetailScreen({
   paymentStats = null,
   recentPayments = [],
   onViewPayments,
+  // Returns waiting for credit; null until known
+  pendingReturns = null,
 }) {
   const router = useRouter();
   // Hooks must run on every render, so they sit above the early return below. They used
@@ -264,21 +266,19 @@ export default function DistributorDetailScreen({
         />
       </View>
 
-      {/* Purchase Return: send goods back to this distributor */}
-      <View style={styles.actionButtons}>
+      {/* Purchase Return: send goods back to this distributor, or see what was sent */}
+      <View style={styles.returnButtons}>
         <SecondaryButton
           title="Return Goods"
           icon="assignment-return"
           onPress={() =>
             router.push({ pathname: '/purchase-returns', params: { view: 'new', distributorId: distributor.id } })
           }
-          style={styles.actionButton}
         />
         <SecondaryButton
-          title="Returns"
+          title={pendingReturns === null ? 'Returns dekho' : `Returns dekho · ${pendingReturns} pending`}
           icon="format-list-bulleted"
           onPress={() => router.push({ pathname: '/purchase-returns', params: { distributorId: distributor.id } })}
-          style={styles.actionButton}
         />
       </View>
 
@@ -575,6 +575,10 @@ const styles = StyleSheet.create({
   },
   actionButtons: {
     flexDirection: 'row',
+    gap: 12,
+    marginBottom: 24,
+  },
+  returnButtons: {
     gap: 12,
     marginBottom: 24,
   },

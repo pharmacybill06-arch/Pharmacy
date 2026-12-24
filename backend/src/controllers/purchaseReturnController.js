@@ -27,8 +27,8 @@ exports.getReasons = (req, res) => {
 exports.list = async (req, res) => {
   try {
     const { userId } = req.params;
-    const { distributorId, status } = req.query;
-    res.json(await purchaseReturnService.listReturns(userId, { distributorId, status }));
+    const { distributorId, status, search, limit, offset } = req.query;
+    res.json(await purchaseReturnService.listReturns(userId, { distributorId, status, search, limit, offset }));
   } catch (error) {
     handle(res, error, 'Failed to fetch purchase returns');
   }

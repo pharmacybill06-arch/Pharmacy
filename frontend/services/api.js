@@ -1469,9 +1469,16 @@ export const batchApi = {
 // ============================================================================
 
 export const purchaseReturnApi = {
-  /** @param {{distributorId?:string,status?:'PENDING'|'CREDITED'|'REJECTED'}} filters */
+  /**
+   * Filters combine. search looks in medicine name, batch number and return number.
+   * totals in the response is the distributor's summary; status and search don't change it.
+   * @param {{distributorId?:string,status?:'PENDING'|'CREDITED'|'REJECTED',search?:string,limit?:number,offset?:number}} filters
+   */
   list: async (userId, filters = {}) => {
     const params = new URLSearchParams();
+    if (filters.search) params.append('search', filters.search);
+    if (filters.limit) params.append('limit', String(filters.limit));
+    if (filters.offset) params.append('offset', String(filters.offset));
     if (filters.distributorId) params.append('distributorId', filters.distributorId);
     if (filters.status) params.append('status', filters.status);
     const qs = params.toString();
