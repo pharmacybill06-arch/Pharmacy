@@ -220,23 +220,7 @@ function LedgerScreenContent() {
   const hideToast = () => setToast((t) => ({ ...t, visible: false }));
 
   const handleBack = useCallback(() => {
-    if (view === 'non-gst' && distributorLedger?.distributor) {
-    return (
-      <ScreenTransition key={nonGstBill ? `non-gst-${nonGstBill.id}` : 'non-gst-new'} direction={transition}>
-        <NonGstBillScreen
-          distributor={distributorLedger.distributor}
-          userId={userId}
-          existingBill={nonGstBill}
-          onBack={handleBack}
-          onSaved={handleNonGstSaved}
-          onArchived={handleNonGstArchived}
-        />
-        <Toast {...toast} onHide={hideToast} />
-      </ScreenTransition>
-    );
-  }
-
-  if (view === 'scan') {
+    if (view === 'scan') {
       setScanImage(null);
       setScanCache(null);
       setView('list');
@@ -509,7 +493,23 @@ function LedgerScreenContent() {
   // How deep the current in-place view is: list 0, detail 1, edit 2+.
   const transition = useTransitionDirection((view === 'edit-payment' && editingPayment) || view === 'record' || view === 'non-gst' ? 2 : view === 'detail' || view === 'scan' ? 1 : 0);
   // Phone back does what the back arrow on screen does, instead of leaving the whole route
-  useHardwareBack(['detail', 'scan', 'record', 'edit-payment'].includes(view) ? handleBack : null);
+  useHardwareBack(['detail', 'scan', 'record', 'edit-payment', 'non-gst'].includes(view) ? handleBack : null);
+
+  if (view === 'non-gst' && distributorLedger?.distributor) {
+    return (
+      <ScreenTransition key={nonGstBill ? `non-gst-${nonGstBill.id}` : 'non-gst-new'} direction={transition}>
+        <NonGstBillScreen
+          distributor={distributorLedger.distributor}
+          userId={userId}
+          existingBill={nonGstBill}
+          onBack={handleBack}
+          onSaved={handleNonGstSaved}
+          onArchived={handleNonGstArchived}
+        />
+        <Toast {...toast} onHide={hideToast} />
+      </ScreenTransition>
+    );
+  }
 
   if (view === 'edit-payment' && editingPayment) {
     return (
