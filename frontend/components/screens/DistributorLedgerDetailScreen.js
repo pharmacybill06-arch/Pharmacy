@@ -137,8 +137,13 @@ const PaymentRow = React.memo(({ payment, onPress }) => (
 ));
 PaymentRow.displayName = 'PaymentRow';
 
-const LedgerStatementRow = React.memo(({ row }) => (
-  <View style={styles.ledgerRow}>
+// A Bina GST bill row opens its edit form, same as tapping it in the Bills tab.
+const LedgerStatementRow = React.memo(({ row, onPress }) => (
+  <Pressable
+    disabled={!onPress}
+    onPress={onPress}
+    style={({ pressed }) => [styles.ledgerRow, pressed && onPress && styles.rowPressed]}
+  >
     <View style={styles.ledgerRowLeft}>
       <ThemedText style={styles.ledgerDate}>{formatDate(row.date)}</ThemedText>
       <ThemedText style={styles.ledgerParticulars} numberOfLines={2}>{row.particulars}</ThemedText>
@@ -153,7 +158,7 @@ const LedgerStatementRow = React.memo(({ row }) => (
       </ThemedText>
       <ThemedText style={styles.ledgerRunning}>{formatAmount(row.runningBalance)}</ThemedText>
     </View>
-  </View>
+  </Pressable>
 ));
 LedgerStatementRow.displayName = 'LedgerStatementRow';
 
@@ -295,7 +300,16 @@ export default function DistributorLedgerDetailScreen({
               {ledgerRows.length === 0 ? (
                 <ThemedText style={styles.emptyTabText}>Abhi ledger khali hai.</ThemedText>
               ) : (
-                ledgerRows.map((row, idx) => <LedgerStatementRow key={idx} row={row} />)
+                ledgerRows.map((row, idx) => {
+                  const nonGstBill = row.isNonGst ? bills.find((b) => b.id === row.billId) : null;
+                  return (
+                    <LedgerStatementRow
+                      key={idx}
+                      row={row}
+                      onPress={nonGstBill && onBillPress ? () => onBillPress(nonGstBill) : undefined}
+                    />
+                  );
+                })
               )}
             </View>
           )}
