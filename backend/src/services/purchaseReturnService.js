@@ -111,9 +111,13 @@ function decorate(ret) {
   };
 }
 
+function returnNumberOf(n) {
+  return `PR-${String(n).padStart(4, '0')}`;
+}
+
 async function nextReturnNumber(tx, userId) {
   const count = await tx.purchaseReturn.count({ where: { userId } });
-  return `PR-${String(count + 1).padStart(4, '0')}`;
+  return returnNumberOf(count + 1);
 }
 
 /**
@@ -233,31 +237,85 @@ async function createReturn(userId, data = {}) {
   }
 }
 
-async function listReturns(userId, { distributorId, status, includeDeleted } = {}) {
-  const where = { userId };
-  if (!includeDeleted) where.isDeleted = false;
-  if (distributorId) where.distributorId = distributorId;
+const MAX_PAGE_SIZE = 100;
+
+/** `%` and `_` typed by the user are plain characters, not LIKE wildcards. */
+function escapeLike(text) {
+  return text.replace(/[\\%_]/g, '\\$&');
+}
+
+/**
+ * Search text -> where clause over return number, medicine name and batch number.
+ * "deplattcv" finds "Deplatt CV 20", and "pr 12" / "PR12" finds PR-0012.
+ */
+function searchClause(search) {
+  const text = String(search ?? '').trim();
+  if (!text) return null;
+  const like = { contains: escapeLike(text), mode: 'insensitive' };
+  const nameNormalized = text.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const returnNo = /^pr[\s-]*0*(\d+)$/i.exec(text);
+  return {
+    OR: [
+      { returnNumber: like },
+      ...(returnNo ? [{ returnNumber: returnNumberOf(returnNo[1]) }] : []),
+      { items: { some: { product: { name: like } } } },
+      ...(nameNormalized.length >= 3 ? [{ items: { some: { product: { nameNormalized: { contains: nameNormalized } } } } }] : []),
+      { items: { some: { batch: { batchNumber: like } } } },
+    ],
+  };
+}
+
+/**
+ * Returns, newest first. distributorId, status and search all combine.
+ * With `limit` one page is sent (starting at `offset`); without it every match is, which
+ * is what app builds from before paging expect.
+ *   total  - returns matching all the filters
+ *   totals - pending/credited summary of the distributor (or of the whole shop when none
+ *            is given). It deliberately ignores status and search.
+ */
+async function listReturns(userId, { distributorId, status, search, limit, offset, includeDeleted } = {}) {
+  const scope = { userId };
+  if (!includeDeleted) scope.isDeleted = false;
+  if (distributorId) scope.distributorId = distributorId;
+
+  const where = { ...scope };
   if (status) {
     if (!STATUSES.includes(status)) throw fail(400, 'INVALID_STATUS', `Status must be one of: ${STATUSES.join(', ')}`);
     where.status = status;
   }
-  const rows = await prisma.purchaseReturn.findMany({
-    where,
-    include: returnInclude(),
-    orderBy: [{ returnDate: 'desc' }, { createdAt: 'desc' }],
-  });
+  const matching = searchClause(search);
+  if (matching) where.AND = [matching];
 
-  // Credited total counts each credit note once, even when it covers several returns.
-  const seenNotes = new Map();
-  for (const r of rows) {
-    if (r.status === 'CREDITED' && r.creditNote && !r.creditNote.isDeleted) seenNotes.set(r.creditNote.id, r.creditNote.creditedAmount);
-  }
-  const totals = {
-    pendingCount: rows.filter((r) => r.status === 'PENDING').length,
-    credited: round2([...seenNotes.values()].reduce((a, b) => a + b, 0)),
-  };
+  const take = parseInt(limit, 10);
+  const paged = take > 0;
+  const skip = Math.max(0, parseInt(offset, 10) || 0);
 
-  return { returns: rows.map(decorate), totals };
+  const [rows, total, totals] = await Promise.all([
+    prisma.purchaseReturn.findMany({
+      where,
+      include: returnInclude(),
+      // id last: returns saved on the same date must not swap places between pages
+      orderBy: [{ returnDate: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }],
+      ...(paged && { take: Math.min(take, MAX_PAGE_SIZE), skip }),
+    }),
+    prisma.purchaseReturn.count({ where }),
+    returnTotals(userId, scope),
+  ]);
+
+  return { returns: rows.map(decorate), total, totals };
+}
+
+async function returnTotals(userId, scope) {
+  const [pendingCount, creditedCount, credit] = await Promise.all([
+    prisma.purchaseReturn.count({ where: { ...scope, status: 'PENDING' } }),
+    prisma.purchaseReturn.count({ where: { ...scope, status: 'CREDITED' } }),
+    // Summed over credit notes, so a note that covers several returns counts once
+    prisma.creditNote.aggregate({
+      where: { userId, isDeleted: false, returns: { some: { ...scope, status: 'CREDITED' } } },
+      _sum: { creditedAmount: true },
+    }),
+  ]);
+  return { pendingCount, creditedCount, credited: round2(credit._sum.creditedAmount || 0) };
 }
 
 async function getReturn(userId, returnId) {

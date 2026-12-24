@@ -1,10 +1,10 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Alert } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDistributors, DistributorProvider } from '@/contexts/DistributorContext';
 import { PaymentProvider } from '@/contexts/PaymentContext';
-import { paymentApi, billApi } from '@/services/api';
+import { paymentApi, billApi, purchaseReturnApi } from '@/services/api';
 import DistributorsListScreen from '@/components/screens/DistributorsListScreen';
 import DistributorFormScreen from '@/components/screens/DistributorFormScreen';
 import DistributorDetailScreen from '@/components/screens/DistributorDetailScreen';
@@ -149,6 +149,29 @@ function DistributorsScreenContent() {
     }
     fetchPaymentData();
   }, [currentView, selectedDistributor?.id]);
+
+  // Pending returns of the open distributor. Read on focus, not once, so the number is
+  // right after crediting a return and coming back. Same totals the returns list shows.
+  const [pendingReturns, setPendingReturns] = useState(null);
+  const openDistributorId = currentView === 'detail' ? selectedDistributor?.id : null;
+  useEffect(() => {
+    setPendingReturns(null);
+  }, [openDistributorId]);
+  useFocusEffect(
+    useCallback(() => {
+      if (!userId || !openDistributorId) return undefined;
+      let stale = false;
+      purchaseReturnApi
+        .list(userId, { distributorId: openDistributorId, limit: 1 })
+        .then((res) => {
+          if (!stale) setPendingReturns(res.totals.pendingCount);
+        })
+        .catch(() => {}); // the button still works without its count
+      return () => {
+        stale = true;
+      };
+    }, [userId, openDistributorId])
+  );
 
   // Open add form
   const handleAddPress = useCallback(() => {
@@ -456,6 +479,7 @@ function DistributorsScreenContent() {
           paymentStats={distributorPaymentStats}
           recentPayments={distributorRecentPayments}
           onViewPayments={handleViewPayments}
+          pendingReturns={pendingReturns}
         />
         <Toast
           visible={toast.visible}

@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   View,
   StyleSheet,
   ScrollView,
+  FlatList,
   Pressable,
   Modal,
   TextInput,
@@ -26,6 +27,8 @@ import SecondaryButton from '@/components/ui/SecondaryButton';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import Toast from '@/components/ui/Toast';
 import BottomInsetSpacer from '@/components/ui/BottomInsetSpacer';
+import ListFooterLoader from '@/components/ui/ListFooterLoader';
+import { useHardwareBack } from '@/components/navigation/tabBar';
 import { purchaseReturnApi, distributorApi } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { invalidateBillData } from '@/lib/queryClient';
@@ -45,7 +48,8 @@ import { Colors, FontSize, Radius } from '@/constants/theme';
  *   - Distributor detail  "Return goods"      -> ?view=new&distributorId=…
  *   - Product batch row   "Return this batch" -> ?view=new&productId=…&batchId=…[&distributorId=…]
  *   - Expiry panel        "Return"            -> ?view=new&…&reason=NEAR_EXPIRY&billItemId=…
- * Without view=new it shows the list of returns (optionally for one distributor).
+ * Without view=new it shows the list of returns. ?distributorId=… (Distributor detail
+ * "Returns dekho") opens it already filtered to that distributor.
  * Saving takes the qty out of stock straight away; "Mark as Credited" puts the credit
  * in the distributor's ledger, where it settles bills like a payment.
  */
@@ -59,44 +63,81 @@ export default function PurchaseReturnsRoute() {
   const [toast, setToast] = useState({ visible: false, message: '', type: 'info', title: '' });
   const showToast = useCallback((message, type = 'info', title = '') => setToast({ visible: true, message, type, title }), []);
 
-  const back = () => {
+  // Kept here so a return started from a filtered list is for that distributor
+  const [filterDistributorId, setFilterDistributorId] = useState(params.distributorId || null);
+
+  const [distributors, setDistributors] = useState([]);
+  useEffect(() => {
+    if (!userId) return;
+    distributorApi
+      .getDistributors(userId)
+      .then((res) => setDistributors(res.distributors || []))
+      .catch(() => {});
+  }, [userId]);
+
+  const back = useCallback(() => {
     if (view === 'detail' || (view === 'new' && params.view !== 'new')) {
       setView('list');
       setSelectedId(null);
-    } else {
+    } else if (router.canGoBack()) {
       router.back();
+    } else {
+      router.replace('/'); // opened with nothing behind it: go Home, don't leave the app
     }
-  };
+  }, [view, params.view, router]);
+  useHardwareBack(back);
+
+  // Once opened, the list stays mounted under the detail/form, so coming back lands on
+  // the same filters and scroll position.
+  const listOpened = useRef(false);
+  if (view === 'list') listOpened.current = true;
 
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
-        {view === 'new' ? (
-          <NewReturnView
-            userId={userId}
-            params={params}
-            onBack={back}
-            showToast={showToast}
-            onSaved={(ret) => {
-              showToast(`${ret.returnNumber} save ho gaya. Stock kam ho gaya.`, 'success', 'Return');
-              setSelectedId(ret.id);
-              setView('detail');
-            }}
-          />
-        ) : view === 'detail' && selectedId ? (
-          <ReturnDetailView userId={userId} returnId={selectedId} onBack={back} showToast={showToast} />
-        ) : (
-          <ReturnListView
-            userId={userId}
-            distributorId={params.distributorId}
-            onBack={back}
-            onNew={() => setView('new')}
-            onOpen={(id) => {
-              setSelectedId(id);
-              setView('detail');
-            }}
-          />
-        )}
+        <View style={{ flex: 1 }}>
+          {listOpened.current && (
+            <View
+              style={{ flex: 1 }}
+              aria-hidden={view !== 'list'}
+              importantForAccessibility={view === 'list' ? 'auto' : 'no-hide-descendants'}
+            >
+              <ReturnListView
+                userId={userId}
+                active={view === 'list'}
+                distributors={distributors}
+                distributorId={filterDistributorId}
+                onDistributorChange={setFilterDistributorId}
+                onBack={back}
+                onNew={() => setView('new')}
+                onOpen={(id) => {
+                  setSelectedId(id);
+                  setView('detail');
+                }}
+              />
+            </View>
+          )}
+          {view !== 'list' && (
+            <View style={styles.overList}>
+              {view === 'new' ? (
+                <NewReturnView
+                  userId={userId}
+                  distributors={distributors}
+                  params={params.view === 'new' ? params : { distributorId: filterDistributorId }}
+                  onBack={back}
+                  showToast={showToast}
+                  onSaved={(ret) => {
+                    showToast(`${ret.returnNumber} save ho gaya. Stock kam ho gaya.`, 'success', 'Return');
+                    setSelectedId(ret.id);
+                    setView('detail');
+                  }}
+                />
+              ) : (
+                <ReturnDetailView userId={userId} returnId={selectedId} onBack={back} showToast={showToast} />
+              )}
+            </View>
+          )}
+        </View>
       </SafeAreaView>
       <Toast {...toast} onHide={() => setToast((t) => ({ ...t, visible: false }))} />
     </ThemedView>
@@ -105,101 +146,312 @@ export default function PurchaseReturnsRoute() {
 
 // ─── List ────────────────────────────────────────────────────────────────────
 
-function ReturnListView({ userId, distributorId, onBack, onNew, onOpen }) {
-  const [status, setStatus] = useState(null);
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+const PAGE_SIZE = 20;
+const RELOAD_CHUNK = 100; // most rows the server sends at once
+const SEARCH_DELAY_MS = 300;
 
-  const load = useCallback(async () => {
-    if (!userId) return;
-    setLoading(true);
-    setError(null);
-    try {
-      setData(await purchaseReturnApi.list(userId, { distributorId, status }));
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setLoading(false);
-    }
-  }, [userId, distributorId, status]);
+const STATUS_FILTERS = [
+  { value: null, label: 'All' },
+  { value: 'PENDING', label: 'Credit pending' },
+  { value: 'CREDITED', label: 'Credited' },
+  { value: 'REJECTED', label: 'Rejected' },
+];
+
+/**
+ * Returns with distributor + status + search filters, all applied on the server and
+ * loaded page by page as the user scrolls.
+ * active: false while a detail/form covers the list; the rows are refreshed on return.
+ */
+function ReturnListView({ userId, active, distributors, distributorId, onDistributorChange, onBack, onNew, onOpen }) {
+  const [status, setStatus] = useState(null);
+  const [searchText, setSearchText] = useState('');
+  const [search, setSearch] = useState(''); // searchText once typing settles
+  const [data, setData] = useState(null); // { returns, total, totals, distributorId }
+  const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState(null);
+  const [distPickerOpen, setDistPickerOpen] = useState(false);
+  const requestSeq = useRef(0); // only the newest request may touch the list
+  const loadingMoreRef = useRef(false);
+  const loadedCount = useRef(0);
+  loadedCount.current = data?.returns.length || 0;
 
   useEffect(() => {
-    load();
-  }, [load]);
+    const t = setTimeout(() => setSearch(searchText.trim()), searchText.trim() ? SEARCH_DELAY_MS : 0);
+    return () => clearTimeout(t);
+  }, [searchText]);
+
+  const fetchPage = useCallback(
+    (offset, limit) => purchaseReturnApi.list(userId, { distributorId, status, search, offset, limit }),
+    [userId, distributorId, status, search]
+  );
+
+  /** Load from the top; count = how many rows to bring (more than a page after a refresh). */
+  const load = useCallback(
+    async (count = PAGE_SIZE) => {
+      if (!userId) return;
+      const seq = ++requestSeq.current;
+      loadingMoreRef.current = false;
+      setLoadingMore(false);
+      setLoading(true);
+      setError(null);
+      try {
+        const offsets = [];
+        for (let o = 0; o < count; o += RELOAD_CHUNK) offsets.push(o);
+        const pages = await Promise.all(offsets.map((o) => fetchPage(o, Math.min(RELOAD_CHUNK, count - o))));
+        if (seq !== requestSeq.current) return;
+        setData({ ...pages[0], returns: mergeReturns(pages.map((p) => p.returns)), distributorId });
+      } catch (e) {
+        if (seq === requestSeq.current) setError(e.message);
+      } finally {
+        if (seq === requestSeq.current) setLoading(false);
+      }
+    },
+    [userId, fetchPage, distributorId]
+  );
+
+  // Coming back from a return keeps as many rows as were loaded (so the scroll position
+  // holds); a changed filter starts again from the first page.
+  const shownLoad = useRef(null);
+  useEffect(() => {
+    if (!active) return;
+    const sameFilters = shownLoad.current === load;
+    shownLoad.current = load;
+    load(sameFilters ? Math.max(PAGE_SIZE, loadedCount.current) : PAGE_SIZE);
+  }, [active, load]);
 
   const returns = data?.returns || [];
+  const hasMore = !!data && returns.length < data.total;
+
+  const loadMore = async () => {
+    if (!hasMore || loading || loadingMoreRef.current) return;
+    loadingMoreRef.current = true;
+    setLoadingMore(true);
+    const seq = requestSeq.current;
+    try {
+      const page = await fetchPage(returns.length, PAGE_SIZE);
+      if (seq !== requestSeq.current) return;
+      setData((prev) => {
+        const merged = mergeReturns([prev.returns, page.returns]);
+        // Nothing new came: that was the end, whatever total says
+        return { ...prev, returns: merged, total: merged.length === prev.returns.length ? merged.length : page.total, totals: page.totals };
+      });
+    } catch (e) {
+      if (seq === requestSeq.current) setError(e.message);
+    } finally {
+      if (seq === requestSeq.current) {
+        loadingMoreRef.current = false;
+        setLoadingMore(false);
+      }
+    }
+  };
+
+  const refresh = async () => {
+    setRefreshing(true);
+    await load();
+    setRefreshing(false);
+  };
+
+  const distributorName =
+    distributors.find((d) => d.id === distributorId)?.name || returns.find((r) => r.distributorId === distributorId)?.distributor?.name;
+  const filtered = !!(distributorId || status || search);
+  // Never show the previous distributor's numbers while the new ones load
+  const totals = distributorId && data?.distributorId === distributorId ? data.totals : null;
+
+  // An element, not a component: a component made here would remount on every render and
+  // close the keyboard while typing in the search box.
+  const header = (
+    <>
+      <View style={[styles.selectBox, styles.filterBox, distributorId && styles.selectBoxOn]}>
+        <Pressable
+          style={styles.selectMain}
+          onPress={() => setDistPickerOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel={`Distributor filter: ${distributorId ? distributorName || 'Loading…' : 'Sab distributors'}`}
+        >
+          <MaterialIcons name="storefront" size={20} color={distributorId ? Colors.light.primary : Colors.light.iconMuted} />
+          <ThemedText style={[styles.selectText, styles.selectLabel, distributorId && styles.selectTextOn]} numberOfLines={2}>
+            {distributorId ? distributorName || 'Loading…' : 'Sab distributors'}
+          </ThemedText>
+          {!distributorId && <MaterialIcons name="expand-more" size={20} color={Colors.light.textMuted} />}
+        </Pressable>
+        {distributorId ? (
+          <Pressable
+            onPress={() => onDistributorChange(null)}
+            style={styles.clearBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Distributor filter hatao"
+          >
+            <MaterialIcons name="close" size={20} color={Colors.light.primary} />
+          </Pressable>
+        ) : null}
+      </View>
+
+      <View style={styles.searchBar}>
+        <MaterialIcons name="search" size={20} color={Colors.light.iconMuted} />
+        <TextInput
+          style={styles.searchBarInput}
+          value={searchText}
+          onChangeText={setSearchText}
+          placeholder="Dawai, batch ya return number"
+          placeholderTextColor={Colors.light.placeholder}
+          autoCorrect={false}
+          autoCapitalize="none"
+          returnKeyType="search"
+        />
+        {loading && data ? <ActivityIndicator size="small" color={Colors.light.primary} /> : null}
+        {searchText ? (
+          <Pressable onPress={() => setSearchText('')} hitSlop={12} accessibilityRole="button" accessibilityLabel="Search saaf karo">
+            <MaterialIcons name="cancel" size={20} color={Colors.light.textMuted} />
+          </Pressable>
+        ) : null}
+      </View>
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.filterRow}
+      >
+        {STATUS_FILTERS.map((s) => (
+          <Pressable
+            key={s.label}
+            onPress={() => setStatus(s.value)}
+            style={[styles.filterChip, status === s.value && styles.filterChipOn]}
+            accessibilityRole="button"
+            accessibilityState={{ selected: status === s.value }}
+          >
+            <ThemedText style={[styles.filterChipText, status === s.value && styles.filterChipTextOn]}>{s.label}</ThemedText>
+          </Pressable>
+        ))}
+      </ScrollView>
+
+      {totals && (
+        <View style={styles.totalsRow}>
+          <View style={styles.totalTile}>
+            <ThemedText style={styles.totalLabel}>Credit pending</ThemedText>
+            <ThemedText style={[styles.totalValue, { color: Colors.light.warning }]}>{countReturns(totals.pendingCount)}</ThemedText>
+          </View>
+          <View style={styles.totalTile}>
+            <ThemedText style={styles.totalLabel}>Credit mil chuka</ThemedText>
+            <ThemedText style={[styles.totalValue, { color: Colors.light.success }]}>
+              {countReturns(totals.creditedCount)} · {rupees(totals.credited)}
+            </ThemedText>
+          </View>
+        </View>
+      )}
+
+      {error ? (
+        <View style={styles.emptyBox}>
+          <ThemedText style={styles.errorText}>{error}</ThemedText>
+          <SecondaryButton title="Retry" icon="refresh" onPress={() => load()} fullWidth={false} />
+        </View>
+      ) : null}
+    </>
+  );
+
+  let empty = null;
+  if (loading || !data) {
+    empty = error ? null : <ActivityIndicator color={Colors.light.primary} style={{ marginTop: 32 }} />;
+  } else if (!error) {
+    empty = (
+      <View style={styles.emptyBox}>
+        <MaterialIcons name={filtered ? 'search-off' : 'assignment-return'} size={40} color={Colors.light.iconMuted} />
+        <ThemedText style={styles.empty}>{filtered ? 'Is filter me koi return nahi mila.' : 'Koi return nahi hai.'}</ThemedText>
+        {!filtered && <PrimaryButton title="Return Goods" icon="assignment-return" onPress={onNew} fullWidth={false} />}
+      </View>
+    );
+  }
 
   return (
     <>
       <AppBar title="Purchase Returns" onBack={onBack} rightIcon="add" onRightPress={onNew} />
-      <ScrollView
+      <FlatList
+        data={returns}
+        keyExtractor={(r) => r.id}
+        renderItem={({ item }) => <ReturnRow ret={item} search={search} showDistributor={!distributorId} onOpen={onOpen} />}
+        ListHeaderComponent={header}
+        ListEmptyComponent={empty}
+        ListFooterComponent={<ListFooterLoader loading={loadingMore} />}
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.5}
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}
-      >
-        {data?.totals && (
-          <View style={styles.totalsRow}>
-            <View style={styles.totalTile}>
-              <ThemedText style={styles.totalLabel}>Credit pending</ThemedText>
-              <ThemedText style={[styles.totalValue, { color: Colors.light.warning }]}>{data.totals.pendingCount} return{data.totals.pendingCount === 1 ? '' : 's'}</ThemedText>
-            </View>
-            <View style={styles.totalTile}>
-              <ThemedText style={styles.totalLabel}>Credit received</ThemedText>
-              <ThemedText style={[styles.totalValue, { color: Colors.light.success }]}>{rupees(data.totals.credited)}</ThemedText>
-            </View>
-          </View>
-        )}
-
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
-          {[null, 'PENDING', 'CREDITED', 'REJECTED'].map((s) => (
-            <Pressable key={s || 'all'} onPress={() => setStatus(s)} style={[styles.filterChip, status === s && styles.filterChipOn]}>
-              <ThemedText style={[styles.filterChipText, status === s && styles.filterChipTextOn]}>
-                {s ? RETURN_STATUS[s].label : 'All'}
-              </ThemedText>
-            </Pressable>
-          ))}
-        </ScrollView>
-
-        {error ? (
-          <ThemedText style={styles.errorText}>{error}</ThemedText>
-        ) : !data && loading ? (
-          <ActivityIndicator color={Colors.light.primary} style={{ marginTop: 32 }} />
-        ) : returns.length === 0 ? (
-          <View style={styles.emptyBox}>
-            <MaterialIcons name="assignment-return" size={40} color={Colors.light.iconMuted} />
-            <ThemedText style={styles.empty}>Koi return nahi hai.</ThemedText>
-            <PrimaryButton title="Return Goods" icon="assignment-return" onPress={onNew} fullWidth={false} />
-          </View>
-        ) : (
-          returns.map((r) => (
-            <Pressable key={r.id} onPress={() => onOpen(r.id)}>
-              <Card style={styles.card}>
-                <View style={styles.rowBetween}>
-                  <ThemedText style={styles.cardTitle}>{r.returnNumber} · {r.distributor?.name}</ThemedText>
-                  <Chip label={RETURN_STATUS[r.status]?.label || r.status} variant={RETURN_STATUS[r.status]?.variant} />
-                </View>
-                <ThemedText style={styles.meta}>
-                  {formatDDMMYYYYOr(r.returnDate)} · {reasonLabel(r.reason)} · {r.items.length} item{r.items.length === 1 ? '' : 's'}
-                </ThemedText>
-                {r.status === 'CREDITED' && (
-                  <ThemedText style={styles.amountLine}>
-                    Credited {rupees(r.creditedAmount)}
-                    {r.creditNote?.returns?.length > 1 ? ` (credit note, ${r.creditNote.returns.length} returns)` : ''}
-                  </ThemedText>
-                )}
-              </Card>
-            </Pressable>
-          ))
-        )}
-      </ScrollView>
+        keyboardShouldPersistTaps="handled"
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
+      />
+      <SelectSheet
+        visible={distPickerOpen}
+        title="Distributor"
+        options={[{ value: null, label: 'Sab distributors' }, ...distributors.map((d) => ({ value: d.id, label: d.name }))]}
+        onClose={() => setDistPickerOpen(false)}
+        onPick={(v) => {
+          onDistributorChange(v);
+          setDistPickerOpen(false);
+        }}
+      />
     </>
   );
 }
 
+const MAX_ROW_ITEMS = 3;
+
+const ReturnRow = React.memo(function ReturnRow({ ret, search, showDistributor, onOpen }) {
+  const st = RETURN_STATUS[ret.status] || {};
+  // A long return shows its first few medicines, the ones that matched the search on top
+  const q = search.toLowerCase();
+  const matches = (it) => !!q && [it.product?.name, it.batch?.batchNumber].some((t) => t?.toLowerCase().includes(q));
+  const items = q ? [...ret.items.filter(matches), ...ret.items.filter((it) => !matches(it))] : ret.items;
+  const hidden = items.length - MAX_ROW_ITEMS;
+  const sharedBy = ret.creditNote?.returns?.length || 0;
+
+  return (
+    <Pressable onPress={() => onOpen(ret.id)} accessibilityRole="button">
+      <Card style={styles.card}>
+        <View style={styles.rowBetween}>
+          <ThemedText style={styles.cardTitle}>
+            {ret.returnNumber} · {formatDDMMYYYYOr(ret.returnDate)}
+          </ThemedText>
+          <Chip label={ret.status === 'PENDING' ? 'Credit pending' : st.label || ret.status} variant={st.variant} />
+        </View>
+        {showDistributor && <ThemedText style={styles.meta}>{ret.distributor?.name}</ThemedText>}
+        {items.slice(0, MAX_ROW_ITEMS).map((it) => (
+          <View key={it.id} style={styles.rowItem}>
+            <ThemedText style={styles.rowItemName}>{it.product?.name}</ThemedText>
+            <ThemedText style={styles.meta}>
+              Batch {it.batch?.batchNumber} · {it.qtyLabel || formatQty(it.qtyBase, it.product)}
+            </ThemedText>
+          </View>
+        ))}
+        {hidden > 0 && <ThemedText style={styles.meta}>+{hidden} aur dawai</ThemedText>}
+        <ThemedText style={[styles.meta, styles.rowItem]}>Wajah: {reasonLabel(ret.reason)}</ThemedText>
+        {ret.status === 'CREDITED' && (
+          <ThemedText style={[styles.amountLine, { color: Colors.light.success }]}>
+            Credited {rupees(ret.creditedAmount)}
+            {sharedBy > 1 ? ` (${sharedBy} returns ka ek credit note)` : ''}
+          </ThemedText>
+        )}
+      </Card>
+    </Pressable>
+  );
+});
+
+/** Pages joined in order; a row that moved between two requests is kept once. */
+function mergeReturns(pages) {
+  const byId = new Map();
+  pages.flat().forEach((r) => {
+    if (!byId.has(r.id)) byId.set(r.id, r);
+  });
+  return [...byId.values()];
+}
+
+function countReturns(n) {
+  return `${n} return${n === 1 ? '' : 's'}`;
+}
+
 // ─── New return ──────────────────────────────────────────────────────────────
 
-function NewReturnView({ userId, params, onBack, onSaved, showToast }) {
-  const [distributors, setDistributors] = useState([]);
+function NewReturnView({ userId, distributors, params, onBack, onSaved, showToast }) {
   const [distributorId, setDistributorId] = useState(params.distributorId || null);
   const [reason, setReason] = useState(RETURN_REASONS.some((r) => r.value === params.reason) ? params.reason : null);
   const [returnDate, setReturnDate] = useState(formatDDMMYYYY(new Date()));
@@ -209,14 +461,6 @@ function NewReturnView({ userId, params, onBack, onSaved, showToast }) {
   const [distPickerOpen, setDistPickerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState({});
-
-  useEffect(() => {
-    if (!userId) return;
-    distributorApi
-      .getDistributors(userId)
-      .then((res) => setDistributors(res.distributors || []))
-      .catch(() => {});
-  }, [userId]);
 
   // Prefill from "Return this batch" / expiry panel
   useEffect(() => {
@@ -463,6 +707,9 @@ function BatchPicker({ visible, userId, distributorId, excludeIds, onClose, onPi
 
 function SelectSheet({ visible, title, options, onClose, onPick }) {
   const [q, setQ] = useState('');
+  useEffect(() => {
+    if (visible) setQ('');
+  }, [visible]);
   const shown = useMemo(
     () => options.filter((o) => o.label.toLowerCase().includes(q.trim().toLowerCase())),
     [options, q]
@@ -475,7 +722,7 @@ function SelectSheet({ visible, title, options, onClose, onPick }) {
           <TextInput style={styles.searchInput} value={q} onChangeText={setQ} placeholder="Search" placeholderTextColor={Colors.light.placeholder} />
           <ScrollView style={{ maxHeight: 420 }} keyboardShouldPersistTaps="handled">
             {shown.map((o) => (
-              <Pressable key={o.value} style={styles.pickRow} onPress={() => onPick(o.value)}>
+              <Pressable key={o.value ?? 'all'} style={styles.pickRow} onPress={() => onPick(o.value)}>
                 <ThemedText style={styles.cardTitle}>{o.label}</ThemedText>
               </Pressable>
             ))}
@@ -755,6 +1002,18 @@ const styles = StyleSheet.create({
   empty: { fontSize: FontSize.body, color: Colors.light.textMuted, textAlign: 'center', marginVertical: 12 },
   emptyBox: { alignItems: 'center', marginTop: 40, gap: 6 },
   errorText: { fontSize: FontSize.body, color: Colors.light.danger, textAlign: 'center', marginTop: 32, paddingHorizontal: 16 },
+  overList: { ...StyleSheet.absoluteFillObject, backgroundColor: Colors.light.surface },
+  rowItem: { marginTop: 8 },
+  rowItemName: { fontSize: FontSize.body, fontWeight: '600', color: Colors.light.text },
+  selectMain: { flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 12 },
+  selectLabel: { flex: 1 },
+  selectTextOn: { color: Colors.light.primaryDark },
+  clearBtn: { width: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  searchBar: {
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: Colors.light.card, borderRadius: Radius.sm,
+    borderWidth: 1, borderColor: Colors.light.border, paddingHorizontal: 12, marginBottom: 12,
+  },
+  searchBarInput: { flex: 1, paddingVertical: 10, fontSize: FontSize.body, color: Colors.light.text },
   totalsRow: { flexDirection: 'row', gap: 10, marginBottom: 12 },
   totalTile: { flex: 1, backgroundColor: Colors.light.card, borderRadius: Radius.md, borderWidth: 1, borderColor: Colors.light.border, padding: 12 },
   totalLabel: { fontSize: FontSize.small, color: Colors.light.textMuted },
@@ -769,6 +1028,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     borderWidth: 1, borderColor: Colors.light.border, borderRadius: Radius.md, padding: 12, backgroundColor: Colors.light.card, marginBottom: 6,
   },
+  filterBox: { minHeight: 48, paddingVertical: 0, paddingRight: 0, marginBottom: 12 },
+  selectBoxOn: { borderColor: Colors.light.primary, backgroundColor: Colors.light.primaryLight },
   selectBoxError: { borderColor: Colors.light.dangerBorder },
   selectText: { fontSize: FontSize.body, color: Colors.light.text, fontWeight: '600' },
   selectPlaceholder: { fontSize: FontSize.body, color: Colors.light.placeholder },

@@ -253,3 +253,68 @@ test('expiry panel: no return window, old Return action retired, batch link for 
     assert.ok(!w2.items.some((i) => i.id === item.id), 'fully returned line leaves the panel');
   }
 });
+
+test('list: distributor + status + search filter on the server, summary, paging', async () => {
+  const U = 'user_return_list';
+  await h.createUser(U);
+  const mkDist = (name) => h.prisma.distributor.create({ data: { userId: U, name } });
+  const [bhalla, verma] = [await mkDist('Bhalla'), await mkDist('Verma')];
+  const deplatt = await makeProduct(U, 'Deplatt CV 20');
+  const dolo = await makeProduct(U, 'Dolo 650');
+  const depBatch = await makeBatch(deplatt.id, 'DPX_77', 1000);
+  const doloBatch = await makeBatch(dolo.id, 'DL01', 1000);
+
+  const make = async (distributor, batch) => {
+    const r = await h.api('POST', `/purchase-returns/user/${U}`, {
+      distributorId: distributor.id, reason: 'EXPIRED', returnDate: '2026-12-05', items: [{ batchId: batch.id, qtyBase: 10 }],
+    });
+    assert.equal(r.status, 201, JSON.stringify(r.body));
+    return r.body.purchaseReturn;
+  };
+  const b1 = await make(bhalla, depBatch); // PR-0001
+  const b2 = await make(bhalla, doloBatch); // PR-0002
+  const b3 = await make(bhalla, depBatch); // PR-0003
+  await make(verma, depBatch); // PR-0004
+  let r = await h.api('POST', `/purchase-returns/user/${U}/credit-notes`, { returnIds: [b1.id, b2.id], creditedAmount: 250 });
+  assert.equal(r.status, 201, JSON.stringify(r.body));
+
+  const list = async (q = {}) => {
+    const res = await h.api('GET', `/purchase-returns/user/${U}?${new URLSearchParams(q)}`);
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    return res.body;
+  };
+  const numbers = (body) => body.returns.map((x) => x.returnNumber).sort();
+  const ALL_DEPLATT = ['PR-0001', 'PR-0003', 'PR-0004'];
+
+  assert.deepEqual(numbers(await list({ search: 'deplatt' })), ALL_DEPLATT);
+  assert.deepEqual(numbers(await list({ search: 'DeplattCV' })), ALL_DEPLATT, 'spacing does not matter');
+  assert.deepEqual(numbers(await list({ search: 'dpx_77' })), ALL_DEPLATT, 'batch number');
+  assert.deepEqual(numbers(await list({ search: 'PR-0002' })), ['PR-0002']);
+  assert.deepEqual(numbers(await list({ search: 'pr 2' })), ['PR-0002']);
+  assert.deepEqual(numbers(await list({ search: '%' })), [], 'wildcards are plain text');
+  assert.deepEqual(numbers(await list({ search: 'D_LO' })), []);
+  assert.deepEqual(numbers(await list({ distributorId: bhalla.id, search: 'deplatt' })), ['PR-0001', 'PR-0003']);
+
+  const all3 = await list({ distributorId: bhalla.id, status: 'PENDING', search: 'deplatt' });
+  assert.deepEqual(numbers(all3), [b3.returnNumber]);
+  assert.equal(all3.total, 1);
+  // One credit note over two returns: two returns, its amount once. Status/search don't move it.
+  assert.deepEqual(all3.totals, { pendingCount: 1, creditedCount: 2, credited: 250 });
+  assert.deepEqual((await list({ distributorId: verma.id })).totals, { pendingCount: 1, creditedCount: 0, credited: 0 });
+
+  // Paging: same date on every row, still no row repeated or lost
+  const seen = [];
+  for (let offset = 0; offset < 4; offset += 1) {
+    const page = await list({ limit: 1, offset });
+    assert.equal(page.returns.length, 1);
+    assert.equal(page.total, 4);
+    seen.push(page.returns[0].returnNumber);
+  }
+  assert.deepEqual(seen.sort(), ['PR-0001', 'PR-0002', 'PR-0003', 'PR-0004']);
+  assert.equal((await list({ limit: 1, offset: 4 })).returns.length, 0);
+  assert.equal((await list()).returns.length, 4, 'no limit: everything, for older app builds');
+
+  // Another shop's distributor id is refused
+  const other = await h.api('GET', `/purchase-returns/user/${OTHER}?distributorId=${bhalla.id}`, undefined, { as: OTHER });
+  assert.equal(other.status, 404);
+});
