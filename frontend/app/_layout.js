@@ -1,5 +1,6 @@
 import '../global-polyfills'; // Must be first - sets up global Buffer and process
 import { Stack, useRouter, useRootNavigationState } from 'expo-router';
+import ShopThemeProvider, { themedScreen, plainScreen } from '@/components/branding/ShopThemeProvider';
 import { AuthProvider, useAuth } from '../contexts/AuthContext';
 import { ToastProvider, useToast } from '@/contexts/ToastContext';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -143,6 +144,7 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
     <ShareIntentProvider options={{ debug: __DEV__, resetOnBackground: true }}>
       <AuthProvider>
+        <ShopThemeProvider>
         <ToastProvider>
         <ProductsProvider>
           <InvoiceProvider>
@@ -150,11 +152,12 @@ export default function RootLayout() {
               <ShareIntentBridge />
               <NotificationTapHandler />
               <Stack
+                screenLayout={themedScreen}
                 screenOptions={{
                   animationEnabled: true,
                 }}>
-                <Stack.Screen name="auth" options={{ headerShown: false }} />
-                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                <Stack.Screen name="auth" layout={plainScreen} options={{ headerShown: false }} />
+                <Stack.Screen name="(tabs)" layout={plainScreen} options={{ headerShown: false }} />
                 <Stack.Screen name="products" options={{ headerShown: false, title: 'Products' }} />
                 <Stack.Screen name="distributors" options={{ headerShown: false }} />
                 <Stack.Screen name="bills" options={{ headerShown: false, title: 'All Bills' }} />
@@ -170,12 +173,14 @@ export default function RootLayout() {
                 <Stack.Screen name="patients" options={{ headerShown: false }} />
                 <Stack.Screen name="invoices" options={{ headerShown: false }} />
                 <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
+                <Stack.Screen name="branding" options={{ headerShown: false, title: 'Pharmacy Branding' }} />
                 <Stack.Screen name="profile" options={{ headerShown: false }} />
               </Stack>
             </PaymentProvider>
           </InvoiceProvider>
         </ProductsProvider>
         </ToastProvider>
+        </ShopThemeProvider>
       </AuthProvider>
     </ShareIntentProvider>
     </QueryClientProvider>

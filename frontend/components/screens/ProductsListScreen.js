@@ -1,7 +1,6 @@
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import {
   View,
-  StyleSheet,
   FlatList,
   TextInput,
   Pressable,
@@ -26,7 +25,7 @@ import { productApi, distributorApi } from '@/services/api';
 import { ddmmyyyyToIso } from '@/utils/dateFormat';
 import { useToast } from '@/contexts/ToastContext';
 import { useRouter } from 'expo-router';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 import { getExpiryColors, NO_DATE_LABEL } from '@/utils/expiryStatus';
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -1171,7 +1170,7 @@ export default function ProductsListScreen({ userId, onBack, onProductPress, onA
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   returnBatchBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1477,4 +1476,4 @@ const styles = StyleSheet.create({
   distributorRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
   distributorRowText: { fontSize: FontSize.body, color: Colors.light.text, flex: 1 },
   noDistributorsText: { fontSize: FontSize.body, color: Colors.light.textMuted, textAlign: 'center', paddingVertical: 20 },
-});
+}));

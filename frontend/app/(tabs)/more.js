@@ -1,11 +1,12 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { ThemedText } from '@/components/themed-text';
 import AppBar from '@/components/ui/AppBar';
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { APP_NAME } from '@/constants/brand';
+import { Colors, FontSize, Radius, Spacing, themedStyles } from '@/constants/theme';
 
 const GROUPS = [
   {
@@ -28,6 +29,7 @@ const GROUPS = [
   {
     title: 'Other',
     items: [
+      { title: 'Pharmacy Branding', icon: 'storefront', to: '/branding' },
       { title: 'Refills', icon: 'medical-services', to: '/patients' },
       { title: 'Export', icon: 'file-download', to: '/exports' },
       { title: 'Profile', icon: 'person', to: '/profile' },
@@ -62,12 +64,13 @@ export default function MoreScreen() {
             </View>
           </View>
         ))}
+        <ThemedText style={styles.poweredBy}>Powered by {APP_NAME}</ThemedText>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: Colors.light.surface },
   content: { padding: Spacing.lg, gap: Spacing.lg },
   groupTitle: {
@@ -93,5 +96,6 @@ const styles = StyleSheet.create({
   },
   rowDivider: { borderTopWidth: 1, borderTopColor: Colors.light.lightGray },
   rowPressed: { backgroundColor: Colors.light.primaryLight },
+  poweredBy: { fontSize: FontSize.small, color: Colors.light.textMuted, textAlign: 'center' },
   rowTitle: { flex: 1, fontSize: FontSize.body, fontWeight: '600', color: Colors.light.text },
-});
+}));

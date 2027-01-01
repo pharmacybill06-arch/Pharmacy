@@ -1,5 +1,5 @@
 import { StyleSheet, Text } from 'react-native';
-import { Colors, FontSize } from '@/constants/theme';
+import { Colors, FontSize, themedStyles } from '@/constants/theme';
 
 const LINE_HEIGHT_RATIO = 1.4;
 
@@ -18,12 +18,12 @@ export function ThemedText({ style, lightColor, darkColor, type = 'default', ...
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   default: { fontSize: FontSize.body },
   defaultSemiBold: { fontSize: FontSize.body, fontWeight: '600' },
   title: { fontSize: FontSize.title, fontWeight: '700' },
   subtitle: { fontSize: FontSize.heading, fontWeight: '700' },
   link: { fontSize: FontSize.body, color: Colors.light.primary },
-});
+}));
 
 export default ThemedText;

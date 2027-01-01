@@ -343,7 +343,8 @@ async function runDueReports({ now = clock.now(), source = 'cron' } = {}) {
 
 // ─── Excel (optional download) ───────────────────────────────────────────────
 
-async function buildExcel(report) {
+async function buildExcel(report, branding) {
+  const { brandingLines, addPoweredBy } = require('./workbookBuilder');
   const ExcelJS = require('exceljs');
   const data = report.data;
   const wb = new ExcelJS.Workbook();
@@ -352,7 +353,9 @@ async function buildExcel(report) {
   const s = data.summary;
   const summary = wb.addWorksheet('Summary');
   summary.columns = [{ width: 42 }, { width: 14 }];
+  const top = branding ? [...brandingLines(branding).map((l) => [l]), []] : [];
   summary.addRows([
+    ...top,
     [`${data.monthLabel} expiry report`],
     [`Period ${data.period.start} to ${data.period.end} · generated ${data.asOf}`],
     [],
@@ -366,6 +369,8 @@ async function buildExcel(report) {
     ['Qty not entered (90-day window)', s.qtyMissingCount],
   ]);
   summary.getRow(1).font = { bold: true, size: 14 };
+  summary.getRow(top.length + 1).font = { bold: true, size: 14 };
+  if (branding) addPoweredBy(summary);
 
   const qtyCell = (r) => (r.qty == null ? `not entered (bill ${r.billQty ?? '-'})` : r.qty);
   const sheet = (name, headers, rows) => {

@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import { View, Modal, StyleSheet, TextInput, Pressable, ScrollView, Alert } from 'react-native';
+import { View, Modal, TextInput, Pressable, ScrollView, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
@@ -19,7 +19,7 @@ import NonGstBillScreen from '@/components/screens/NonGstBillScreen';
 import Toast from '@/components/ui/Toast';
 import { ddmmyyyyToIso, isoToDdmmyyyy } from '@/utils/dateFormat';
 import ScreenTransition, { useTransitionDirection } from '@/components/ui/ScreenTransition';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 import { useHardwareBack } from '@/components/navigation/tabBar';
 
 
@@ -636,7 +636,7 @@ export default function LedgerScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   modalContainer: { flex: 1, backgroundColor: Colors.light.surface },
   pickerSearchRow: {
     flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: Colors.light.card,
@@ -669,4 +669,4 @@ const styles = StyleSheet.create({
   dialogCancelText: { fontSize: FontSize.body, fontWeight: '600', color: Colors.light.textMuted },
   dialogConfirm: { flex: 1, paddingVertical: 12, borderRadius: Radius.md, alignItems: 'center', backgroundColor: Colors.light.primary },
   dialogConfirmText: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.white },
-});
+}));

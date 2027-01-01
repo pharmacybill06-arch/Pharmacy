@@ -28,12 +28,22 @@ model User {
   isArchived    Boolean   @default(false)
   archivedAt    DateTime?
 
+  // Pharmacy Branding (services/brandingService.js). shopName above is the shop's name.
+  shopAddress  String?
+  shopPhone    String? // printed on PDFs; separate from the login phone
+  drugLicence  String?
+  logoInitials String? // typed by the shop; null = made from shopName
+  logoStyle    String  @default("circle") // circle | capsule | name | upload
+  logoPath     String? // /uploads/logos/<ts>-<userId>-logo.png, used when logoStyle = upload
+  themeColor   String  @default("teal") // key in config/branding.js THEMES
+
   // Show the net rate without GST (shops that claim input credit). Off by default.
   netRateExcludesGst Boolean @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  brandingHistory     BrandingHistory[]
   bills               Bill[]
   products            Product[]
   distributors        Distributor[]
@@ -903,4 +913,17 @@ model ArchivedRecord {
 
   @@index([userId, entityType])
   @@index([entityId])
+}
+
+// Insert-only. What the shop's name, logo and address were from `validFrom` on, so an old
+// sale bill printed again carries the name it was made with.
+model BrandingHistory {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  validFrom DateTime
+  data      Json
+  createdAt DateTime @default(now())
+
+  @@index([userId, validFrom])
 }

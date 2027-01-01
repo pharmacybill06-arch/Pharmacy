@@ -1,7 +1,6 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import {
   View,
-  StyleSheet,
   ScrollView,
   Pressable,
   ActivityIndicator,
@@ -30,7 +29,7 @@ import {
 } from '@/utils/dosageForms';
 import { callPatient, messagePatientOnWhatsApp, buildRefillReminderMessage } from '@/utils/contactActions';
 import { formatDDMMYYYYOr } from '@/utils/dateFormat';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 function formatDate(date) {
   return formatDDMMYYYYOr(date, '-');
@@ -373,7 +372,7 @@ export default function PatientDetailScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: Colors.light.surface },
   safeArea: { flex: 1 },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
@@ -492,4 +491,4 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   modalButtonRow: { marginTop: 12 },
-});
+}));

@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   FlatList,
   TouchableOpacity,
   RefreshControl,
@@ -13,7 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { Colors } from '../../constants/theme';
+import { Colors, themedStyles } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
 import { useInvoice } from '../../contexts/InvoiceContext';
 import AppBar from '@/components/ui/AppBar';
@@ -246,7 +245,7 @@ export default function InvoicesListScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     flex: 1,
     backgroundColor: Colors.light.lightGray
@@ -434,4 +433,4 @@ const styles = StyleSheet.create({
     fontSize: FontSize.body,
     color: Colors.light.gray
   }
-});
+}));

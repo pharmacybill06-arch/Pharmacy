@@ -1,10 +1,10 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import * as FileSystem from 'expo-file-system/legacy';
 import { useAuth } from '@/contexts/AuthContext';
 import { DistributorProvider, useDistributors } from '@/contexts/DistributorContext';
 import { exportApi } from '@/services/api';
+import { shareFile } from '@/utils/shareFile';
 import ExportScreen from '@/components/screens/ExportScreen';
 import Toast from '@/components/ui/Toast';
 
@@ -54,35 +54,11 @@ function ExportScreenContent() {
         userId, type, filters, format
       );
 
-      // Write to cache so the OS share sheet has a real file:// URI to attach
-      const fileUri = `${FileSystem.cacheDirectory}${fileName}`;
-      await FileSystem.writeAsStringAsync(fileUri, base64, {
-        encoding: FileSystem.EncodingType.Base64,
-      });
-
-      // Loaded lazily (not at module top-level) so a build whose native module
-      // registry predates this dependency fails only when Export is actually used,
-      // instead of crashing expo-router's route scan for every screen in the app.
-      let Sharing;
-      try {
-        Sharing = await import('expo-sharing');
-      } catch (moduleError) {
-        console.error('[Export] expo-sharing native module unavailable:', moduleError);
-        showToast(`${fileName} save ho gayi, par share ke liye app update karein.`, 'warning', 'Saved');
+      const problem = await shareFile({ base64, fileName, mimeType });
+      if (problem) {
+        showToast(problem, 'warning', 'Saved');
         return;
       }
-
-      if (!(await Sharing.isAvailableAsync())) {
-        showToast(`${fileName} save ho gayi, par is phone me share nahi hota.`, 'warning', 'Saved');
-        return;
-      }
-
-      await Sharing.shareAsync(fileUri, {
-        mimeType,
-        dialogTitle: `Share ${fileName}`,
-        // Lets Gmail and other mail clients attach it with the right type
-        UTI: format === 'csv' ? 'public.comma-separated-values-text' : 'org.openxmlformats.spreadsheetml.sheet',
-      });
 
       showToast(`${rowCount} rows export ho gayi`, 'success', fileName);
     } catch (error) {

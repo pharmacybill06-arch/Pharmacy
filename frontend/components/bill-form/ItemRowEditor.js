@@ -1,7 +1,6 @@
 import {
     Pressable,
     ScrollView,
-    StyleSheet,
     View,
     Text,
 } from 'react-native';
@@ -12,7 +11,7 @@ import { PACK_LABELS, BASE_UNITS } from '@/constants/units';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 export default function ItemRowEditor({
   item,
@@ -493,7 +492,7 @@ export default function ItemRowEditor({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   expandedContent: {
     backgroundColor: Colors.light.surface,
     borderTopWidth: 1,
@@ -639,4 +638,4 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     textTransform: 'uppercase',
   },
-});
+}));

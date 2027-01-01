@@ -841,7 +841,7 @@ ${hint}` : (err.message || 'Failed to save mailbox connection'),
             opacity: connection ? 1 : 0.55,
           }}>
             {[
-              { label: 'Total Bills', value: stats.totalBills, icon: FileText, color: '#0F6E56' },
+              { label: 'Total Bills', value: stats.totalBills, icon: FileText, color: 'var(--primary)', tint: 'var(--primary-light)' },
               { label: 'Processed', value: stats.processed, icon: CheckCircle, color: '#22c55e' },
               { label: 'Failed', value: stats.failed, icon: XCircle, color: '#ef4444' },
               { label: 'Skipped', value: stats.skipped, icon: MinusCircle, color: '#94a3b8' },
@@ -853,7 +853,7 @@ ${hint}` : (err.message || 'Failed to save mailbox connection'),
               }}>
                 <div style={{
                   width: 40, height: 40, borderRadius: 10,
-                  background: `${stat.color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  background: stat.tint || `${stat.color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center',
                 }}>
                   <stat.icon size={20} style={{ color: stat.color }} />
                 </div>

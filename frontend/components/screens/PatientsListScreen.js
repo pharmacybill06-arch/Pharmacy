@@ -1,7 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import {
   View,
-  StyleSheet,
   FlatList,
   TextInput,
   Pressable,
@@ -18,7 +17,7 @@ import PrimaryButton from '@/components/ui/PrimaryButton';
 import { callPatient, messagePatientOnWhatsApp, buildRefillReminderMessage } from '@/utils/contactActions';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import PressableScale from '@/components/ui/PressableScale';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 /**
  * Days-left -> color/label, mirrors the expiry action-window thresholds
@@ -234,7 +233,7 @@ export default function PatientsListScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: Colors.light.surface },
   safeArea: { flex: 1 },
   statsBar: {
@@ -332,4 +331,4 @@ const styles = StyleSheet.create({
   emptyButton: { marginTop: 24 },
   noResultsContainer: { alignItems: 'center', paddingVertical: 48 },
   noResultsText: { fontSize: FontSize.body, color: Colors.light.textMuted, marginTop: 12 },
-});
+}));

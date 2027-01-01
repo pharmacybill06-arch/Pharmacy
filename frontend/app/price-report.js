@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ThemedText } from '@/components/themed-text';
@@ -7,7 +7,7 @@ import AppBar from '@/components/ui/AppBar';
 import { useAuth } from '@/contexts/AuthContext';
 import { billApi } from '@/services/api';
 import { PRICE_REASONS } from '@/constants/priceReasons';
-import { Colors, FontSize, Radius, Spacing } from '@/constants/theme';
+import { Colors, FontSize, Radius, Spacing, themedStyles } from '@/constants/theme';
 
 /**
  * How well the AI reads bill prices, over the last 14 days. The prices are only measured
@@ -100,7 +100,7 @@ function Row({ label, count, percent, color, last }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: Colors.light.surface },
   content: { padding: Spacing.lg, gap: Spacing.md },
   card: {
@@ -129,4 +129,4 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.md,
   },
   retryText: { fontSize: FontSize.body, fontWeight: '600', color: Colors.light.primary },
-});
+}));

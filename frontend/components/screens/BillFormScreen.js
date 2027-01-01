@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
-  StyleSheet,
   ScrollView,
   Pressable,
   Platform,
@@ -30,7 +29,7 @@ import { isFlaggedPending } from '@/components/bill-form/review';
 import LinePricePanel from '@/components/bill-form/LinePricePanel';
 import BillTotalCheck from '@/components/bill-form/BillTotalCheck';
 import { checkLine, withAmountBasis } from '@/utils/linePrice';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 const REVIEW_COLUMNS = [
   { key: 'name', label: 'ITEM NAME', width: 230 },
@@ -793,7 +792,7 @@ export default function BillFormScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   billPhotoWrap: {
     height: 180,
     borderRadius: Radius.md,
@@ -1310,4 +1309,4 @@ const styles = StyleSheet.create({
     color: Colors.light.primary,
     flex: 1,
   },
-});
+}));

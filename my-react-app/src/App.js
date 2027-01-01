@@ -25,6 +25,7 @@ import LedgerPage from './pages/LedgerPage';
 import LedgerDetailPage from './pages/LedgerDetailPage';
 import PaymentFormPage from './pages/PaymentFormPage';
 import PaymentsPage from './pages/PaymentsPage';
+import BrandingPage from './pages/BrandingPage';
 import ExpiryPage from './pages/ExpiryPage';
 import ExpiryReportPage from './pages/ExpiryReportPage';
 import PriceReportPage from './pages/PriceReportPage';
@@ -63,7 +64,7 @@ function AppRoutes() {
 
   return (
     <Routes>
-      <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
+      <Route path="/login" element={user ? <Navigate to={user.justSignedUp ? '/branding?setup=1' : '/'} replace /> : <LoginPage />} />
       <Route path="/" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
         <Route index element={<DashboardPage />} />
         <Route path="scan" element={<ScanBillPage />} />
@@ -102,6 +103,7 @@ function AppRoutes() {
         <Route path="ledger/:distributorId" element={<LedgerDetailPage />} />
         <Route path="ledger/:distributorId/pay" element={<PaymentFormPage />} />
         <Route path="ledger/:distributorId/payments/:paymentId" element={<PaymentFormPage />} />
+        <Route path="branding" element={<BrandingPage />} />
         <Route path="profile" element={<ProfilePage />} />
       </Route>
     </Routes>

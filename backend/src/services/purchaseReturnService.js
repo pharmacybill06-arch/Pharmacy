@@ -1,9 +1,11 @@
 const prisma = require('../models/prisma');
 const clock = require('../utils/clock');
-const { isFutureIst } = require('../utils/istDate');
+const { isFutureIst, formatIstDDMMYYYY } = require('../utils/istDate');
 const { round3, syncProductStock, compareFefo, formatQuantity } = require('./batchService');
 const { planFifo } = require('./allocationEngine');
 const ledgerService = require('./ledgerService');
+const brandingService = require('./brandingService');
+const pdfService = require('./pdfService');
 
 /**
  * Purchase Return — goods sent back to a distributor.
@@ -585,7 +587,40 @@ async function getReturnableBatches(userId, { distributorId, productId, q } = {}
     .slice(0, 100);
 }
 
+const REASON_LABELS = {
+  NEAR_EXPIRY: 'Near expiry', EXPIRED: 'Expired', NON_MOVING: 'Non-moving', DAMAGED: 'Damaged', WRONG_ITEM: 'Wrong item',
+  EXCESS: 'Excess', RATE_DIFF: 'Rate difference', RECALL: 'Company recall', OTHER: 'Other',
+};
+
+/** Return slip with the shop's name and logo as they were when the return was made. */
+async function buildReturnPdf(userId, returnId) {
+  const ret = await getReturn(userId, returnId);
+  const branding = await brandingService.brandingAt(userId, ret.createdAt);
+  const buffer = await pdfService.buildPdf({
+    branding,
+    title: `Purchase Return ${ret.returnNumber}`,
+    subtitle: `Date: ${formatIstDDMMYYYY(ret.returnDate)}  |  Reason: ${REASON_LABELS[ret.reason] || ret.reason}`,
+    details: [
+      ['To', [ret.distributor?.name, ret.distributor?.phone].filter(Boolean).join(', ')],
+      ['Note', ret.note],
+    ],
+    columns: [
+      { key: 'product', header: 'Product', w: 42 },
+      { key: 'batch', header: 'Batch', w: 20 },
+      { key: 'expiry', header: 'Expiry', type: 'date', w: 16 },
+      { key: 'qty', header: 'Qty', w: 22 },
+    ],
+    sections: [{
+      rows: ret.items.map((it) => ({
+        product: it.product?.name, batch: it.batch?.batchNumber, expiry: it.batch?.expiryDate, qty: it.qtyLabel,
+      })),
+    }],
+  });
+  return { buffer, fileName: `${pdfService.fileSlug(branding.shopName)}_Return_${ret.returnNumber}.pdf` };
+}
+
 module.exports = {
+  buildReturnPdf,
   REASONS,
   STATUSES,
   createReturn,

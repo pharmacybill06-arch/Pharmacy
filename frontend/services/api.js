@@ -196,6 +196,30 @@ export const authApi = {
 };
 
 // ============================================================================
+// PHARMACY BRANDING API
+// ============================================================================
+
+export const brandingApi = {
+  /** Only the sent fields change. Returns the saved branding. */
+  update: async (userId, data) =>
+    apiFetch(`/branding/user/${userId}`, { method: 'PUT', body: JSON.stringify(data) }),
+
+  /**
+   * Store a logo. It is not used until `logoPath` is saved with update().
+   * crop: the chosen square in fractions of the picture (x, size of its width; y of its height).
+   * Returns { logoPath, suggestedColor }.
+   */
+  uploadLogo: async (userId, { uri, file, mimeType }, crop) => {
+    const formData = new FormData();
+    const name = mimeType === 'image/png' ? 'logo.png' : 'logo.jpg';
+    if (file) formData.append('logo', file, name); // browser
+    else formData.append('logo', { uri, name, type: mimeType });
+    for (const key of ['x', 'y', 'size']) formData.append(key, String(crop[key]));
+    return apiUpload(`/branding/user/${userId}/logo`, formData);
+  },
+};
+
+// ============================================================================
 // USER API
 // ============================================================================
 
@@ -1538,6 +1562,17 @@ export const purchaseReturnApi = {
     apiFetch(`/purchase-returns/user/${userId}/credit-notes/${creditNoteId}`, { method: 'DELETE' }),
 
   /** @param {Object} data - { restock?: boolean, note? } */
+  /** The slip for the distributor, as base64. */
+  downloadPdf: async (userId, returnId) => {
+    const response = await authedFetch(`${API_BASE_URL}/purchase-returns/user/${userId}/${returnId}/pdf`);
+    if (!response.ok) throw new Error('PDF nahi bani. Dobara try karein.');
+    return {
+      base64: arrayBufferToBase64(await response.arrayBuffer()),
+      fileName: response.headers.get('X-Export-File-Name') || 'Return.pdf',
+      mimeType: 'application/pdf',
+    };
+  },
+
   markRejected: async (userId, returnId, data = {}) =>
     apiFetch(`/purchase-returns/user/${userId}/${returnId}/reject`, { method: 'POST', body: JSON.stringify(data) }),
 
@@ -1602,7 +1637,7 @@ export const exportApi = {
    * @param {string} userId
    * @param {'purchases'|'expiry'|'sales'|'ledger'} type
    * @param {Object} filters
-   * @param {'xlsx'|'csv'} format
+   * @param {'xlsx'|'pdf'|'csv'} format
    * @returns {Promise<{ base64: string, fileName: string, mimeType: string, rowCount: number }>}
    */
   generate: async (userId, type, filters = {}, format = 'xlsx') => {

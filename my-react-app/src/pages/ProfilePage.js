@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { authApi, billApi } from '../services/api';
 import { User, Save, Loader, Phone, LogOut } from 'lucide-react';
@@ -13,7 +13,6 @@ export default function ProfilePage() {
 
   const [form, setForm] = useState({
     name: user?.name || '',
-    shopName: user?.shopName || '',
     email: user?.email || '',
     netRateExcludesGst: user?.netRateExcludesGst === true,
   });
@@ -89,8 +88,8 @@ export default function ProfilePage() {
               <input className="form-input" value={form.name} onChange={e => updateField('name', e.target.value)} placeholder="Your name" />
             </div>
             <div className="form-group">
-              <label className="form-label">Shop Name</label>
-              <input className="form-input" value={form.shopName} onChange={e => updateField('shopName', e.target.value)} placeholder="Your shop name" />
+              <label className="form-label">Pharmacy Name</label>
+              <p>{user?.shopName || 'Not set'} · <Link to="/branding">Change name and logo</Link></p>
             </div>
             <div className="form-group">
               <label className="form-label">Email (optional)</label>

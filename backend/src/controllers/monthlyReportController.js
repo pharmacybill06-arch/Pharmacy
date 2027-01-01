@@ -54,7 +54,7 @@ exports.excel = async (req, res) => {
   try {
     const report = await findReport(req, res);
     if (!report) return;
-    const buffer = await monthlyReportService.buildExcel(report);
+    const buffer = await monthlyReportService.buildExcel(report, await require('../services/brandingService').getBranding(report.userId));
     const fileName = `Setu_Expiry_Report_${report.month}.xlsx`;
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);

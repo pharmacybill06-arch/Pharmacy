@@ -6,12 +6,12 @@
  */
 
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, Pressable, Modal, TextInput, ActivityIndicator } from 'react-native';
+import { View, Pressable, Modal, TextInput, ActivityIndicator } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter } from 'expo-router';
 import { expiryApi } from '@/services/api';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 import { EXPIRY_COLORS, getExpiryColors, NO_DATE_LABEL } from '@/utils/expiryStatus';
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
@@ -392,7 +392,7 @@ export default function ExpiryActionPanel({ userId, onScanPress, initialShowAll 
 
 // ─── styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: {
     marginBottom: 8,
   },
@@ -693,4 +693,4 @@ const styles = StyleSheet.create({
   },
   modalConfirmBtnDisabled: { backgroundColor: Colors.light.primaryBorder },
   modalConfirmText: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.white },
-});
+}));

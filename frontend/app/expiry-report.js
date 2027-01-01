@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, ScrollView, StyleSheet, Pressable, ActivityIndicator } from 'react-native';
+import { View, ScrollView, Pressable, ActivityIndicator } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -9,7 +9,7 @@ import AppBar from '@/components/ui/AppBar';
 import Toast from '@/components/ui/Toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { monthlyReportApi } from '@/services/api';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 import { EXPIRY_COLORS } from '@/utils/expiryStatus';
 
 /**
@@ -18,8 +18,6 @@ import { EXPIRY_COLORS } from '@/utils/expiryStatus';
  * Excel is an optional download; the report itself lives here.
  */
 
-const TEAL = Colors.light.primary;
-const TEAL_TINT = Colors.light.primaryLight;
 const AMBER_DARK = Colors.light.warning;
 const AMBER_TINT = Colors.light.accentLight;
 
@@ -56,7 +54,7 @@ function ItemRow({ r, right }) {
 function Section({ title, count, tone = 'teal', note, children, defaultOpen = false }) {
   const [open, setOpen] = useState(defaultOpen && count > 0);
   const { text: color, bg } = EXPIRY_COLORS[tone]
-    || (tone === 'amber' ? { text: AMBER_DARK, bg: AMBER_TINT } : { text: TEAL, bg: TEAL_TINT });
+    || (tone === 'amber' ? { text: AMBER_DARK, bg: AMBER_TINT } : { text: Colors.light.primary, bg: Colors.light.primaryLight });
   return (
     <View style={styles.section}>
       <Pressable style={styles.sectionHead} onPress={() => count > 0 && setOpen((v) => !v)}>
@@ -177,11 +175,11 @@ export default function ExpiryReportScreen() {
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 24 + insets.bottom }]}>
           {months === null || loading ? (
             <View style={styles.stateBox}>
-              <ActivityIndicator color={TEAL} />
+              <ActivityIndicator color={Colors.light.primary} />
             </View>
           ) : months.length === 0 && !error ? (
             <View style={styles.stateBox}>
-              <MaterialIcons name="event-note" size={40} color={TEAL} />
+              <MaterialIcons name="event-note" size={40} color={Colors.light.primary} />
               <ThemedText style={styles.stateTitle}>No Reports Yet</ThemedText>
               <ThemedText style={styles.stateText}>
                 Har mahine 1 tareekh subah 8 baje pichhle mahine ki expiry report yahan aayegi.
@@ -203,9 +201,9 @@ export default function ExpiryReportScreen() {
                 </View>
                 <Pressable style={styles.excelBtn} onPress={downloadExcel} disabled={downloading} hitSlop={6}>
                   {downloading ? (
-                    <ActivityIndicator size="small" color={TEAL} />
+                    <ActivityIndicator size="small" color={Colors.light.primary} />
                   ) : (
-                    <MaterialIcons name="file-download" size={16} color={TEAL} />
+                    <MaterialIcons name="file-download" size={16} color={Colors.light.primary} />
                   )}
                   <ThemedText style={styles.excelBtnText}>Excel</ThemedText>
                 </Pressable>
@@ -282,7 +280,7 @@ export default function ExpiryReportScreen() {
                 {report.qtyMissing.map((r) => <ItemRow key={`q${r.billItemId}`} r={r} right={ddmmyyyy(r.expiry)} />)}
                 <Pressable style={styles.linkBtn} onPress={() => router.push('/expiry')}>
                   <ThemedText style={styles.linkBtnText}>Enter Qty</ThemedText>
-                  <MaterialIcons name="chevron-right" size={20} color={TEAL} />
+                  <MaterialIcons name="chevron-right" size={20} color={Colors.light.primary} />
                 </Pressable>
               </Section>
             </>
@@ -300,7 +298,7 @@ export default function ExpiryReportScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: { flex: 1, backgroundColor: Colors.light.surface },
   content: { padding: 16 },
   monthBar: { paddingHorizontal: 16, paddingVertical: 10, gap: 8 },
@@ -316,7 +314,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: Colors.light.primaryBorder,
     borderRadius: Radius.sm, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: Colors.light.card,
   },
-  excelBtnText: { fontSize: FontSize.small, fontWeight: '700', color: TEAL },
+  excelBtnText: { fontSize: FontSize.small, fontWeight: '700', color: Colors.light.primary },
 
   tiles: { flexDirection: 'row', gap: 10, marginBottom: 10 },
   tile: { flex: 1, borderRadius: Radius.sm, padding: 14 },
@@ -338,11 +336,11 @@ const styles = StyleSheet.create({
   itemMeta: { fontSize: FontSize.small, color: Colors.light.textMuted, marginTop: 1 },
   itemRight: { fontSize: FontSize.small, fontWeight: '700', color: Colors.light.textMuted },
   linkBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 10 },
-  linkBtnText: { fontSize: FontSize.body, fontWeight: '700', color: TEAL },
+  linkBtnText: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.primary },
 
   stateBox: { alignItems: 'center', gap: 8, paddingVertical: 40, paddingHorizontal: 16 },
   stateTitle: { fontSize: FontSize.heading, fontWeight: '800', color: Colors.light.text },
   stateText: { fontSize: FontSize.body, color: Colors.light.textMuted, textAlign: 'center' },
   retryBtn: { borderWidth: 1, borderColor: Colors.light.primary, backgroundColor: Colors.light.card, borderRadius: Radius.sm, paddingHorizontal: 16, paddingVertical: 8 },
-  retryBtnText: { color: TEAL, fontWeight: '700' },
-});
+  retryBtnText: { color: Colors.light.primary, fontWeight: '700' },
+}));

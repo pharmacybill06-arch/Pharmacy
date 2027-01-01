@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { APP_NAME } from '../constants/brand';
+import { getBranding } from '../constants/brandThemes';
+import ShopLogo from './ShopLogo';
 import { useAuth } from '../contexts/AuthContext';
 import {
   LayoutDashboard, ScanLine, FileText, Package, Truck,
-  Receipt, Warehouse, User, LogOut, Menu, X, Pill, Clock, Mail, Wallet, CalendarClock, ListChecks, IndianRupee, ShoppingCart, HeartPulse, Download, Undo2
+  Receipt, Warehouse, User, LogOut, Menu, X, Store, Clock, Mail, Wallet, CalendarClock, ListChecks, IndianRupee, ShoppingCart, HeartPulse, Download, Undo2
 } from 'lucide-react';
 
 const navItems = [
@@ -29,6 +31,7 @@ const navItems = [
 
 export default function Layout() {
   const { user, logout } = useAuth();
+  const branding = getBranding(user);
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -49,8 +52,8 @@ export default function Layout() {
 
       <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
         <div className="sidebar-header">
-          <h1><Pill size={22} /> {APP_NAME}</h1>
-          <p>{user?.shopName || 'Pharmacy Management'}</p>
+          <ShopLogo branding={branding} size={40} />
+          <h1>{branding.shopName}</h1>
         </div>
 
         <nav className="sidebar-nav">
@@ -70,6 +73,14 @@ export default function Layout() {
 
         <div className="sidebar-footer">
           <NavLink
+            to="/branding"
+            className={({ isActive }) => `sidebar-nav-item ${isActive ? 'active' : ''}`}
+            onClick={() => setSidebarOpen(false)}
+          >
+            <Store size={18} />
+            Pharmacy Branding
+          </NavLink>
+          <NavLink
             to="/profile"
             className={({ isActive }) => `sidebar-nav-item ${isActive ? 'active' : ''}`}
             onClick={() => setSidebarOpen(false)}
@@ -81,6 +92,7 @@ export default function Layout() {
             <LogOut size={18} />
             Logout
           </button>
+          <p className="powered-by">Powered by {APP_NAME}</p>
         </div>
       </aside>
 
@@ -89,7 +101,7 @@ export default function Layout() {
           <button className="mobile-menu-btn" onClick={() => setSidebarOpen(!sidebarOpen)}>
             {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
-          <div />
+          <div className="mobile-shop"><ShopLogo branding={branding} size={32} /> <strong>{branding.shopName}</strong></div>
         </div>
         <div className="page-body">
           <Outlet />

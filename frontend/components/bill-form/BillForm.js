@@ -6,7 +6,6 @@ import {
   Alert,
   Pressable,
   ScrollView,
-  StyleSheet,
   View
 } from 'react-native';
 import { calculateParseConfidence, formatParsedDataForForm, getItemsNeedingReview, parseOcrText } from './bill-parser';
@@ -15,7 +14,7 @@ import ItemListSection from './sections/ItemListSection';
 import OcrReferenceSection from './sections/OcrReferenceSection';
 import PharmacyDetailsSection from './sections/PharmacyDetailsSection';
 import TaxTotalsSection from './sections/TaxTotalsSection';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 export default function BillForm({
   ocrText,
@@ -281,7 +280,7 @@ export default function BillForm({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     flex: 1,
   },
@@ -364,4 +363,4 @@ const styles = StyleSheet.create({
   bottomSpacing: {
     height: 20,
   },
-});
+}));

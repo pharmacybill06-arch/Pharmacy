@@ -20,7 +20,7 @@ const fs = require('fs');
 const path = require('path');
 
 const LOCAL_ROOT = path.join(__dirname, '../../uploads');
-const FOLDERS = ['bills', 'payments'];
+const FOLDERS = ['bills', 'payments', 'logos'];
 
 let s3 = null; // lazily created S3 client (tests may inject one with _setClient)
 

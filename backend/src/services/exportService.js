@@ -1,5 +1,7 @@
 const prisma = require('../models/prisma');
 const wb = require('./workbookBuilder');
+const pdfService = require('./pdfService');
+const brandingService = require('./brandingService');
 const ledgerService = require('./ledgerService');
 const { parseExpiryToUtcDate, daysUntil } = require('../utils/dateUtils');
 const { reasonLabel } = require('./nonGstBillService');
@@ -20,6 +22,7 @@ const { reasonLabel } = require('./nonGstBillService');
 // Beyond this an export stops being useful and starts timing out; the user is asked
 // to narrow the range instead.
 const MAX_ROWS = 10000;
+const MAX_PDF_ROWS = 3000;
 
 const EXPORT_TYPES = ['purchases', 'expiry', 'sales', 'ledger'];
 
@@ -39,9 +42,9 @@ class NoDataError extends Error {
 }
 
 class RowLimitError extends Error {
-  constructor(rowCount) {
+  constructor(rowCount, max = MAX_ROWS) {
     super(
-      `This export has ${rowCount.toLocaleString('en-IN')} rows, over the ${MAX_ROWS.toLocaleString('en-IN')} limit. Narrow the date range and try again.`
+      `This export has ${rowCount.toLocaleString('en-IN')} rows, over the ${max.toLocaleString('en-IN')} limit. Narrow the date range and try again.`
     );
     this.name = 'RowLimitError';
     this.isRowLimit = true;
@@ -73,12 +76,12 @@ function ddmmyyyyCompact(value) {
   return `${String(d.getDate()).padStart(2, '0')}${String(d.getMonth() + 1).padStart(2, '0')}${d.getFullYear()}`;
 }
 
-/** Setu_Purchases_01072026-31072026.xlsx */
-function buildFileName(type, filters, format) {
+/** Setu_Purchases_01072026-31072026.xlsx; a PDF carries the shop's name instead of Setu. */
+function buildFileName(type, filters, format, prefix = 'Setu') {
   const label = TYPE_LABEL[type] || 'Export';
   const from = ddmmyyyyCompact(filters?.from) || ddmmyyyyCompact(new Date());
   const to = ddmmyyyyCompact(filters?.to) || ddmmyyyyCompact(new Date());
-  return `Setu_${label}_${from}-${to}.${format}`;
+  return `${prefix}_${label}_${from}-${to}.${format}`;
 }
 
 // ============================================================
@@ -416,7 +419,7 @@ async function buildSalesRows(userId, filters) {
     return {
       date: item.sale.saleDate,
       time: new Date(item.sale.saleDate).toLocaleTimeString('en-IN', {
-        hour: '2-digit', minute: '2-digit', hour12: false,
+        hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata',
       }),
       product: item.product.name,
       batchNo: item.productBatch?.batchNumber, // verbatim
@@ -476,6 +479,95 @@ async function buildLedgerData(distributorId) {
   }));
 
   return { ledger, statementRows, paymentRows };
+}
+
+// ============================================================
+// PDF LAYOUTS
+// ============================================================
+
+// A page is narrower than a sheet, so a PDF shows fewer columns. `w` is relative width.
+const PDF_LAYOUTS = {
+  purchases: {
+    title: 'Purchase List',
+    landscape: true,
+    columns: [
+      { key: 'invoiceDate', header: 'Date', type: 'date', w: 9 },
+      { key: 'invoiceNo', header: 'Invoice No', w: 11 },
+      { key: 'distributor', header: 'Distributor', w: 18 },
+      { key: 'productName', header: 'Product', w: 24 },
+      { key: 'batchNo', header: 'Batch', w: 11 },
+      { key: 'expiry', header: 'Expiry', w: 7 },
+      { key: 'qty', header: 'Qty', type: 'number', w: 6 },
+      { key: 'freeQty', header: 'Free', type: 'number', w: 5 },
+      { key: 'rate', header: 'Rate', type: 'currency', w: 9 },
+      { key: 'gstPercent', header: 'GST %', type: 'number', w: 6 },
+      { key: 'amount', header: 'Amount', type: 'currency', w: 11 },
+    ],
+  },
+  // No rupee amounts here: expiry rate data is not reliable enough yet
+  expiry: {
+    title: 'Expiry List',
+    columns: [
+      { key: 'product', header: 'Product', w: 26 },
+      { key: 'batchNo', header: 'Batch', w: 13 },
+      { key: 'expiryDate', header: 'Expiry', type: 'date', w: 11 },
+      { key: 'daysLeft', header: 'Days left', type: 'number', w: 9 },
+      { key: 'quantity', header: 'Qty', type: 'number', w: 8 },
+      { key: 'unit', header: 'Unit', w: 9 },
+      { key: 'distributor', header: 'Distributor', w: 20 },
+    ],
+  },
+  sales: {
+    title: 'Sale Register',
+    landscape: true,
+    columns: [
+      { key: 'date', header: 'Date', type: 'date', w: 9 },
+      { key: 'time', header: 'Time', w: 6 },
+      { key: 'product', header: 'Product', w: 24 },
+      { key: 'batchNo', header: 'Batch', w: 11 },
+      { key: 'qty', header: 'Qty', type: 'number', w: 6 },
+      { key: 'unit', header: 'Unit', w: 7 },
+      { key: 'price', header: 'Price', type: 'currency', w: 9 },
+      { key: 'amount', header: 'Amount', type: 'currency', w: 10 },
+      { key: 'schedule', header: 'Sch.', w: 5 },
+      { key: 'customer', header: 'Customer', w: 13 },
+      { key: 'doctor', header: 'Doctor', w: 13 },
+    ],
+  },
+  ledger: {
+    title: 'Khata',
+    columns: [
+      { key: 'date', header: 'Date', type: 'date', w: 12 },
+      { key: 'particulars', header: 'Particulars', w: 42 },
+      { key: 'debit', header: 'Debit', type: 'currency', w: 15 },
+      { key: 'credit', header: 'Credit', type: 'currency', w: 15 },
+      { key: 'balance', header: 'Balance', type: 'currency', w: 16 },
+    ],
+  },
+};
+
+function pdfSubtitle(type, filters, rowCount) {
+  const parts = [];
+  if (type === 'ledger') parts.push(filters.distributorName);
+  if (type === 'expiry' && filters.withinDays) parts.push(`Next ${filters.withinDays} days`);
+  if (type === 'sales' && filters.scheduleOnly) parts.push('Only Schedule H1 / NRX');
+  const from = filters.from && wb.formatDDMMYYYY(filters.from);
+  const to = filters.to && wb.formatDDMMYYYY(filters.to);
+  if (from || to) parts.push(from && to ? `${from} to ${to}` : from ? `From ${from}` : `Up to ${to}`);
+  parts.push(`${rowCount} row${rowCount === 1 ? '' : 's'}`);
+  return parts.filter(Boolean).join('  |  ');
+}
+
+/** The distributor's own list, one heading per distributor, when grouping was asked. */
+function pdfSections(type, filters, rows) {
+  if (type !== 'expiry' || !filters.groupByDistributor) return [{ rows }];
+  const groups = new Map();
+  for (const row of rows) {
+    const key = row.distributor || 'Unknown Distributor';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+  }
+  return [...groups].map(([heading, r]) => ({ heading, rows: r }));
 }
 
 // ============================================================
@@ -546,8 +638,12 @@ async function previewExport(userId, type, filters = {}) {
  */
 async function generateExport(userId, type, filters = {}, format = 'xlsx') {
   if (!EXPORT_TYPES.includes(type)) throw new Error(`Invalid export type: ${type}`);
-  if (!['xlsx', 'csv'].includes(format)) throw new Error(`Invalid format: ${format}`);
+  if (!['xlsx', 'csv', 'pdf'].includes(format)) throw new Error(`Invalid format: ${format}`);
 
+  // The shop's name goes on lists people read. Not on purchase Excel or any CSV: those are
+  // imported into other software, which expects the column names in the first row.
+  const branding = await brandingService.getBranding(userId);
+  const maxRows = format === 'pdf' ? MAX_PDF_ROWS : MAX_ROWS;
   const workbook = wb.createWorkbook();
   let primaryColumns;
   let primaryRows;
@@ -561,7 +657,7 @@ async function generateExport(userId, type, filters = {}, format = 'xlsx') {
       primaryColumns = PURCHASE_COLUMNS;
       rowCount = primaryRows.length;
       if (rowCount === 0) throw new NoDataError();
-      if (rowCount > MAX_ROWS) throw new RowLimitError(rowCount);
+      if (rowCount > maxRows) throw new RowLimitError(rowCount, maxRows);
 
       wb.addSheet(workbook, 'Purchase Items', PURCHASE_COLUMNS, primaryRows);
 
@@ -576,7 +672,7 @@ async function generateExport(userId, type, filters = {}, format = 'xlsx') {
       primaryColumns = EXPIRY_COLUMNS;
       rowCount = primaryRows.length;
       if (rowCount === 0) throw new NoDataError();
-      if (rowCount > MAX_ROWS) throw new RowLimitError(rowCount);
+      if (rowCount > maxRows) throw new RowLimitError(rowCount, maxRows);
 
       if (filters.groupByDistributor && format === 'xlsx') {
         // One sheet per distributor — each is the return list for that supplier
@@ -595,10 +691,10 @@ async function generateExport(userId, type, filters = {}, format = 'xlsx') {
             name = wb.sanitizeSheetName(`${distributor.slice(0, 27)} ${suffix++}`);
           }
           used.add(name);
-          wb.addSheet(workbook, name, EXPIRY_COLUMNS, rows);
+          wb.addSheet(workbook, name, EXPIRY_COLUMNS, rows, [], branding);
         }
       } else {
-        wb.addSheet(workbook, 'Expiry Report', EXPIRY_COLUMNS, primaryRows);
+        wb.addSheet(workbook, 'Expiry Report', EXPIRY_COLUMNS, primaryRows, [], branding);
       }
       break;
     }
@@ -608,13 +704,15 @@ async function generateExport(userId, type, filters = {}, format = 'xlsx') {
       primaryColumns = SALES_COLUMNS;
       rowCount = primaryRows.length;
       if (rowCount === 0) throw new NoDataError();
-      if (rowCount > MAX_ROWS) throw new RowLimitError(rowCount);
+      if (rowCount > maxRows) throw new RowLimitError(rowCount, maxRows);
 
       wb.addSheet(
         workbook,
         filters.scheduleOnly ? 'Schedule H1 Register' : 'Sale Register',
         SALES_COLUMNS,
-        primaryRows
+        primaryRows,
+        [],
+        branding
       );
       break;
     }
@@ -626,10 +724,10 @@ async function generateExport(userId, type, filters = {}, format = 'xlsx') {
       primaryColumns = LEDGER_COLUMNS;
       rowCount = statementRows.length;
       if (rowCount === 0) throw new NoDataError();
-      if (rowCount > MAX_ROWS) throw new RowLimitError(rowCount);
+      if (rowCount > maxRows) throw new RowLimitError(rowCount, maxRows);
 
-      wb.addSheet(workbook, 'Ledger Statement', LEDGER_COLUMNS, statementRows);
-      wb.addSheet(workbook, 'Payments', LEDGER_PAYMENT_COLUMNS, paymentRows);
+      wb.addSheet(workbook, 'Ledger Statement', LEDGER_COLUMNS, statementRows, [], branding);
+      wb.addSheet(workbook, 'Payments', LEDGER_PAYMENT_COLUMNS, paymentRows, [], branding);
       filters = { ...filters, distributorName: ledger.distributor?.name };
       break;
     }
@@ -637,17 +735,28 @@ async function generateExport(userId, type, filters = {}, format = 'xlsx') {
       throw new Error(`Invalid export type: ${type}`);
   }
 
-  const fileName = buildFileName(type, filters, format);
+  const fileName = buildFileName(type, filters, format, format === 'pdf' ? pdfService.fileSlug(branding.shopName) : 'Setu');
 
-  const buffer =
-    format === 'csv'
-      ? wb.toCsvBuffer(primaryColumns, primaryRows, primaryFooters)
-      : await wb.toXlsxBuffer(workbook);
-
-  const mimeType =
-    format === 'csv'
-      ? 'text/csv; charset=utf-8'
-      : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  let buffer;
+  let mimeType;
+  if (format === 'pdf') {
+    const layout = PDF_LAYOUTS[type];
+    buffer = await pdfService.buildPdf({
+      branding,
+      title: layout.title,
+      subtitle: pdfSubtitle(type, filters, rowCount),
+      landscape: layout.landscape,
+      columns: layout.columns,
+      sections: pdfSections(type, filters, primaryRows),
+    });
+    mimeType = 'application/pdf';
+  } else if (format === 'csv') {
+    buffer = wb.toCsvBuffer(primaryColumns, primaryRows, primaryFooters);
+    mimeType = 'text/csv; charset=utf-8';
+  } else {
+    buffer = await wb.toXlsxBuffer(workbook);
+    mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  }
 
   // Audit only — no file is stored, so this is the only trace the export happened.
   // A logging failure must never cost the user their export.

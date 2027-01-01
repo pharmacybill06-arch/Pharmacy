@@ -1,11 +1,10 @@
 import { Collapsible } from '@/components/collapsible.js';
 import {
-    StyleSheet,
     View,
     Text,
 } from 'react-native';
 import EditableField from '../EditableField';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 export default function TaxTotalsSection({
   data,
@@ -91,7 +90,7 @@ export default function TaxTotalsSection({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   section: {
     marginBottom: 20,
   },
@@ -157,4 +156,4 @@ const styles = StyleSheet.create({
     marginTop: 8,
     fontStyle: 'italic',
   },
-});
+}));

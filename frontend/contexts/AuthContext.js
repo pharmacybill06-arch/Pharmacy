@@ -96,6 +96,8 @@ export function AuthProvider({ children }) {
           if (!getAuthToken()) return; // logged out meanwhile
           setUser(fresh);
           setIsAuthenticated(true);
+          // So the next start without internet shows the same name and logo
+          Storage.setItem(AUTH_STORAGE_KEY, JSON.stringify(fresh)).catch(() => {});
           registerPushTokenForUser(fresh.id);
         } catch (validationError) {
           if (validationError?.status === 401) {

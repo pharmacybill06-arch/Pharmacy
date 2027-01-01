@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
-  StyleSheet,
   ScrollView,
   Pressable,
   Modal,
@@ -25,7 +24,7 @@ import ProductAutocomplete from '@/components/ui/ProductAutocomplete';
 import { billApi } from '@/services/api';
 import { ddmmyyyyToIso, formatDDMMYYYY, isoToDdmmyyyy } from '@/utils/dateFormat';
 import { useToast } from '@/contexts/ToastContext';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 
 
@@ -647,7 +646,7 @@ export default function BillDetailsScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     flex: 1,
     backgroundColor: Colors.light.surface,
@@ -882,4 +881,4 @@ const styles = StyleSheet.create({
   historyDate: { fontSize: FontSize.small, color: Colors.light.textMuted },
   historyChange: { fontSize: FontSize.body, color: Colors.light.textMuted, marginTop: 3 },
   historyNote: { fontSize: FontSize.small, color: Colors.light.warning, marginTop: 3 },
-});
+}));

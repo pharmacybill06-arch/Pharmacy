@@ -5,7 +5,6 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
@@ -18,7 +17,7 @@ import { authApi } from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { useStatusBar } from '@/hooks/use-status-bar';
 import { APP_NAME } from '@/constants/brand';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 export default function LoginScreen() {
   useStatusBar('light');
@@ -196,7 +195,7 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     flex: 1,
     backgroundColor: Colors.light.primary,
@@ -350,4 +349,4 @@ const styles = StyleSheet.create({
     fontSize: FontSize.body,
     fontWeight: '500',
   },
-});
+}));

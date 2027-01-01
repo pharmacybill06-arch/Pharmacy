@@ -44,6 +44,21 @@ exports.returnableBatches = async (req, res) => {
   }
 };
 
+// The slip that goes to the distributor with the goods
+exports.pdf = async (req, res) => {
+  try {
+    const { userId, returnId } = req.params;
+    const { buffer, fileName } = await purchaseReturnService.buildReturnPdf(userId, returnId);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+    res.setHeader('X-Export-File-Name', fileName);
+    res.setHeader('Access-Control-Expose-Headers', 'X-Export-File-Name, Content-Disposition');
+    res.send(buffer);
+  } catch (error) {
+    handle(res, error, 'PDF nahi ban payi');
+  }
+};
+
 exports.get = async (req, res) => {
   try {
     const { userId, returnId } = req.params;

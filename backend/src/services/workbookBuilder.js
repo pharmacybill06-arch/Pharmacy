@@ -50,20 +50,27 @@ function cellValue(raw, type) {
  * @param {Array} columns - column definitions
  * @param {Array<Object>} rows - plain objects keyed by column key
  * @param {Array<Object>} [footerRows] - appended after a blank spacer, styled bold
+ * @param {Object} [branding] - the shop's name and address above the columns. Never pass it
+ *   for a sheet that other software imports: the first row must stay the column names there.
  */
-function addSheet(workbook, name, columns, rows, footerRows = []) {
+function addSheet(workbook, name, columns, rows, footerRows = [], branding = null) {
+  const top = branding ? [...brandingLines(branding), ''] : [];
   const sheet = workbook.addWorksheet(sanitizeSheetName(name), {
-    views: [{ state: 'frozen', ySplit: 1 }], // header row stays visible while scrolling
+    views: [{ state: 'frozen', ySplit: top.length + 1 }], // header row stays visible while scrolling
   });
 
   sheet.columns = columns.map((col) => ({
-    header: col.header,
     key: col.key,
     width: col.width || Math.max(12, col.header.length + 4),
   }));
+  top.forEach((line, i) => {
+    sheet.getCell(i + 1, 1).value = line || null;
+    if (i === 0) sheet.getCell(1, 1).font = { bold: true, size: 14 };
+  });
 
   // Header: bold on a light fill, so it reads as a header after CSV round-trips too
-  const headerRow = sheet.getRow(1);
+  const headerRow = sheet.getRow(top.length + 1);
+  headerRow.values = columns.map((col) => col.header);
   headerRow.font = { bold: true };
   headerRow.fill = {
     type: 'pattern',
@@ -96,7 +103,20 @@ function addSheet(workbook, name, columns, rows, footerRows = []) {
     }
   }
 
+  if (branding) addPoweredBy(sheet);
   return sheet;
+}
+
+/** Name, address, phone, licence: only what the shop filled in. */
+function brandingLines(b) {
+  const contact = [b.phone && `Phone: ${b.phone}`, b.drugLicence && `Drug Licence: ${b.drugLicence}`].filter(Boolean);
+  return [b.shopName, b.address, contact.join('  |  ')].filter(Boolean);
+}
+
+function addPoweredBy(sheet) {
+  const cell = sheet.getCell(sheet.rowCount + 2, 1);
+  cell.value = 'Powered by Setu';
+  cell.font = { size: 9, color: { argb: 'FF64748B' } };
 }
 
 /**
@@ -199,6 +219,8 @@ module.exports = {
   UTF8_BOM,
   createWorkbook,
   addSheet,
+  brandingLines,
+  addPoweredBy,
   toXlsxBuffer,
   toCsvBuffer,
   formatDDMMYYYY,

@@ -1,7 +1,6 @@
 import React, { useState, useCallback, useRef } from 'react';
 import {
   View,
-  StyleSheet,
   ScrollView,
   TextInput,
   Pressable,
@@ -24,7 +23,7 @@ import {
   buildDosageDetails,
   toNumber,
 } from '@/utils/dosageForms';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 let tempIdCounter = 0;
 function makeTempId() {
@@ -449,7 +448,7 @@ export default function PatientFormScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: Colors.light.surface },
   safeArea: { flex: 1 },
   keyboardView: { flex: 1 },
@@ -582,4 +581,4 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: Colors.light.border,
   },
-});
+}));

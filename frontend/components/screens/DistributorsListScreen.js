@@ -1,7 +1,6 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import {
   View,
-  StyleSheet,
   FlatList,
   TextInput,
   Pressable,
@@ -16,7 +15,7 @@ import Card from '@/components/ui/Card';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import PressableScale from '@/components/ui/PressableScale';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 /**
  * Distributor List Item Component
@@ -234,7 +233,7 @@ export default function DistributorsListScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     flex: 1,
     backgroundColor: Colors.light.surface,
@@ -411,4 +410,4 @@ const styles = StyleSheet.create({
     color: Colors.light.textMuted,
     marginTop: 12,
   },
-});
+}));

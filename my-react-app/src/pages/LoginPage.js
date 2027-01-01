@@ -86,13 +86,18 @@ export default function LoginPage() {
       toast.error('Please enter your name');
       return;
     }
+    if (!shopName.trim()) {
+      toast.error('Please enter your pharmacy name');
+      return;
+    }
     setLoading(true);
     try {
       const result = verifiedUser?.id
         ? await authApi.updateProfile(verifiedUser.id, { name, shopName })
         : await authApi.verifyOtp(phone, otp.join(''), name, shopName);
       toast.success('Account created successfully!');
-      login(result.user, verifiedUser?.token || result.token);
+      // justSignedUp: App.js opens the address, logo and colour step next (it can be skipped)
+      login({ ...result.user, justSignedUp: true }, verifiedUser?.token || result.token);
     } catch (err) {
       toast.error(err.message || 'Signup failed');
     } finally {
@@ -217,15 +222,15 @@ export default function LoginPage() {
               />
             </div>
             <div className="form-group">
-              <label className="form-label">Shop Name (optional)</label>
+              <label className="form-label">Pharmacy Name *</label>
               <input
                 className="form-input"
-                placeholder="Enter shop name"
+                placeholder="Shree Tek Chand Pharma"
                 value={shopName}
                 onChange={(e) => setShopName(e.target.value)}
               />
             </div>
-            <button className="btn btn-primary btn-lg" style={{ width: '100%' }} disabled={loading || !name.trim()}>
+            <button className="btn btn-primary btn-lg" style={{ width: '100%' }} disabled={loading || !name.trim() || !shopName.trim()}>
               {loading ? <Loader size={18} className="spinner" /> : 'Create Account'}
             </button>
           </form>

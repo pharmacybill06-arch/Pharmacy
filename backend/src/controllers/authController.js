@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const prisma = require('../models/prisma');
 const { signToken, renewToken, clearUserCache, ARCHIVED_MESSAGE } = require('../middleware/auth');
 const { sendOtpSms, exposeDevOtp } = require('../services/smsService');
+const brandingService = require('../services/brandingService');
 const { hit } = require('../middleware/rateLimit');
 
 // Retry wrapper for Prisma operations that may fail due to connection drops
@@ -56,6 +57,7 @@ function publicUser(user) {
     email: user.email,
     netRateExcludesGst: user.netRateExcludesGst,
     createdAt: user.createdAt,
+    branding: brandingService.toBranding(user),
   };
 }
 
@@ -232,19 +234,13 @@ exports.verifyOtp = async (req, res) => {
       }));
     } else if (name && !user.name) {
       // Update name and shopName if provided and user doesn't have one
-      user = await withRetry(() => prisma.user.update({
-        where: { id: user.id },
-        data: { 
-          name,
-          ...(shopName && !user.shopName ? { shopName } : {})
-        }
+      user = await withRetry(() => brandingService.applyChange(user.id, {
+        name,
+        ...(shopName && !user.shopName ? { shopName } : {})
       }));
     } else if (shopName && !user.shopName) {
       // Update shopName if provided and user doesn't have one
-      user = await withRetry(() => prisma.user.update({
-        where: { id: user.id },
-        data: { shopName }
-      }));
+      user = await withRetry(() => brandingService.applyChange(user.id, { shopName }));
     }
 
     // Clean up used OTP
@@ -329,28 +325,18 @@ exports.updateProfile = async (req, res) => {
 
     const { shopName: newShopName, netRateExcludesGst } = req.body;
 
-    const updatedUser = await withRetry(() => prisma.user.update({
-      where: { id: userId },
-      data: {
-        name: name !== undefined ? name : user.name,
-        email: email !== undefined ? email : user.email,
-        shopName: newShopName !== undefined ? newShopName : user.shopName,
-        ...(typeof netRateExcludesGst === 'boolean' && { netRateExcludesGst })
-      }
+    const updatedUser = await withRetry(() => brandingService.applyChange(userId, {
+      name: name !== undefined ? name : user.name,
+      email: email !== undefined ? email : user.email,
+      // A shop that has a name can change it but not blank it
+      shopName: String(newShopName || '').trim() || user.shopName,
+      ...(typeof netRateExcludesGst === 'boolean' && { netRateExcludesGst })
     }));
 
     res.json({
       success: true,
       message: 'Profile updated successfully',
-      user: {
-        id: updatedUser.id,
-        phone: updatedUser.phone,
-        name: updatedUser.name,
-        shopName: updatedUser.shopName,
-        email: updatedUser.email,
-        netRateExcludesGst: updatedUser.netRateExcludesGst,
-        createdAt: updatedUser.createdAt
-      }
+      user: publicUser(updatedUser)
     });
 
   } catch (error) {
@@ -387,13 +373,7 @@ exports.getProfile = async (req, res) => {
       success: true,
       ...(token ? { token } : {}),
       user: {
-        id: user.id,
-        phone: user.phone,
-        name: user.name,
-        shopName: user.shopName,
-        email: user.email,
-        netRateExcludesGst: user.netRateExcludesGst,
-        createdAt: user.createdAt,
+        ...publicUser(user),
         billCount: user._count.bills
       }
     });

@@ -9,7 +9,7 @@ import {
   Alert
 } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { Colors } from '../../constants/theme';
+import { Colors, themedStyles } from '../../constants/theme';
 import { useToast } from '@/contexts/ToastContext';
 import { FontSize, Radius } from '@/constants/theme';
 
@@ -196,7 +196,7 @@ const InvoiceItemsTable = ({
 // FIX: StyleSheet.create() runs at module load time, before any component renders.
 // The `colors` variable was defined inside the component, so it didn't exist yet.
 // Solution: reference Colors.light directly everywhere in the stylesheet.
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     marginVertical: 16,
     borderRadius: Radius.md,
@@ -343,6 +343,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: Colors.light.primary
   }
-});
+}));
 
 export default InvoiceItemsTable;

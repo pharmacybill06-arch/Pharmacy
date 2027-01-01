@@ -5,7 +5,6 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
@@ -17,7 +16,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { authApi } from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { useStatusBar } from '@/hooks/use-status-bar';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 const OTP_LENGTH = 6;
 
@@ -102,7 +101,7 @@ export default function OtpScreen() {
     }
 
     if (isNewUser === 'true' && !shopName.trim()) {
-      setError('Shop ka naam bharein');
+      setError('Pharmacy ka naam bharein');
       return;
     }
 
@@ -113,11 +112,10 @@ export default function OtpScreen() {
       
       if (response.success) {
         // Store user in auth context
-        const ok = await login(response.user, response.token);
+        // justSignedUp: the tabs layout opens the address, logo and colour step next
+        const ok = await login({ ...response.user, justSignedUp: !!response.isNewUser }, response.token);
         if (!ok) throw new Error('Login nahi hua. Dobara try karein.');
-        
-        // Navigate to main app
-        router.replace('/(tabs)');
+        // app/auth/_layout.js opens the main app now
       }
     } catch (err) {
       setError(err.message || 'OTP galat hai. Dobara try karein.');
@@ -224,10 +222,10 @@ export default function OtpScreen() {
 
                 {isNewUser === 'true' && (
                     <View style={styles.nameInputContainer}>
-                    <Text style={styles.nameLabel}>Shop / Pharmacy Name</Text>
+                    <Text style={styles.nameLabel}>Pharmacy Name *</Text>
                     <TextInput
                       style={styles.nameInput}
-                      placeholder="Enter your shop or pharmacy name"
+                      placeholder="Shree Tek Chand Pharma"
                       placeholderTextColor={Colors.light.placeholder}
                       value={shopName}
                       onChangeText={(text) => {
@@ -319,7 +317,7 @@ export default function OtpScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     flex: 1,
     backgroundColor: Colors.light.primary,
@@ -514,4 +512,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: Colors.light.textMuted,
   },
-});
+}));

@@ -1,9 +1,9 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { ThemedText } from '@/components/themed-text';
 import PressableScale from '@/components/ui/PressableScale';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 /**
  * The one filled button on a screen: teal, for the main job (save, confirm, record payment).
@@ -51,7 +51,7 @@ export default function PrimaryButton({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   button: {
     minHeight: 48,
     backgroundColor: Colors.light.primary,
@@ -68,4 +68,4 @@ const styles = StyleSheet.create({
   danger: { backgroundColor: Colors.light.danger },
   disabled: { backgroundColor: Colors.light.primaryDisabled },
   text: { flexShrink: 1, fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.white, textAlign: 'center' },
-});
+}));

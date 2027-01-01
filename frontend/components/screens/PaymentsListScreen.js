@@ -22,7 +22,7 @@ import { getPaymentAppName, formatPaymentAmount } from '@/utils/paymentParser';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import PressableScale from '@/components/ui/PressableScale';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 /**
  * Payment App Badge
@@ -308,7 +308,7 @@ export default function PaymentsListScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     flex: 1,
     backgroundColor: Colors.light.surface,
@@ -492,4 +492,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: Colors.light.surface,
   },
-});
+}));
