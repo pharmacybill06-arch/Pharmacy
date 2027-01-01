@@ -306,6 +306,19 @@ export const billApi = {
     });
   },
 
+  /** MRP each batch had on an earlier bill. items: [{ name, batchNumber }] -> { mrps } in the same order. */
+  getPreviousMrps: async (userId, items) => {
+    return apiFetch(`/bills/user/${userId}/previous-mrps`, {
+      method: 'POST',
+      body: JSON.stringify({ items }),
+    });
+  },
+
+  /** "Pichle 14 din: X% lines pass, Y% user ne theek ki." */
+  getPriceCheckReport: async (userId) => {
+    return apiFetch(`/bills/user/${userId}/price-check-report`);
+  },
+
   /**
    * Bills missing invoice number/date ("Needs details") — Home badge + fill-in list
    */

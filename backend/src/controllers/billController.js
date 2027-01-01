@@ -11,6 +11,7 @@ const batchService = require('../services/batchService');
 const archiveService = require('../services/archiveService');
 const billDetailsService = require('../services/billDetailsService');
 const ledgerService = require('../services/ledgerService');
+const linePriceService = require('../services/linePriceService');
 
 // Errors thrown by the date/detail rules carry a status + code (+ field errors) for the app.
 function sendRuleError(res, error) {
@@ -80,6 +81,12 @@ function normalizeExpiryItem(item = {}, index = 0) {
     baseUnit,
     packSize
   };
+}
+
+/** BillItem create data for every line, with its prices and check result nested in. */
+async function billItemCreates(userId, items) {
+  const prices = await linePriceService.linePriceCreates(userId, items);
+  return items.map((item, i) => ({ ...normalizeExpiryItem(item, i), ...prices[i] }));
 }
 
 // Save bill - accept already-reviewed parsed data from the mobile app.
@@ -212,7 +219,7 @@ exports.uploadBill = async (req, res) => {
         
         // Create items if they exist
         items: parsedData?.items ? {
-          create: parsedData.items.map(normalizeExpiryItem)
+          create: await billItemCreates(userId, parsedData.items)
         } : undefined
       },
       include: {
@@ -736,7 +743,7 @@ exports.saveDraft = async (req, res) => {
 
         // Items
         items: parsedData?.items ? {
-          create: parsedData.items.map(normalizeExpiryItem)
+          create: await billItemCreates(userId, parsedData.items)
         } : undefined
       },
       include: { items: true }
@@ -779,7 +786,8 @@ exports.getUserDrafts = async (req, res) => {
           select: {
             id: true, serialNumber: true, name: true,
             batchNumber: true, expiryDate: true,
-            quantity: true, confidence: true
+            quantity: true, freeQuantity: true, confidence: true,
+            linePrice: true
           }
         }
       },
@@ -873,16 +881,13 @@ exports.convertDraft = async (req, res) => {
 
     // If parsedData has updated items, delete old items and create new ones
     if (parsedData?.items && parsedData.items.length > 0) {
+      const creates = await billItemCreates(bill.userId, parsedData.items);
+
       // Delete existing items
       await prisma.billItem.deleteMany({ where: { billId } });
 
-      // Create new items
-      await prisma.billItem.createMany({
-        data: parsedData.items.map((item, index) => ({
-          billId,
-          ...normalizeExpiryItem(item, index)
-        }))
-      });
+      // Create new items (nested, because prices hang off each item)
+      await prisma.bill.update({ where: { id: billId }, data: { items: { create: creates } } });
     }
 
     // Update the bill to completed
@@ -1005,6 +1010,28 @@ exports.getBillEditHistory = async (req, res) => {
     console.error('[BILL EDIT] History fetch error:', error.message);
     if (error.message === 'Bill not found') return res.status(404).json({ error: error.message });
     res.status(500).json({ error: 'Failed to fetch edit history' });
+  }
+};
+
+// POST { items: [{ name, batchNumber }] } -> { mrps: [number|null] }: the MRP each batch had
+// on an earlier bill, so the review screen can warn when it changes.
+exports.getPreviousMrps = async (req, res) => {
+  try {
+    const items = Array.isArray(req.body?.items) ? req.body.items.slice(0, 500) : [];
+    res.json({ mrps: await linePriceService.findPreviousMrps(req.params.userId, items) });
+  } catch (error) {
+    console.error('Error fetching previous MRPs:', error.message);
+    res.status(500).json({ error: 'Failed to fetch previous MRPs' });
+  }
+};
+
+// "Pichle 14 din: X% lines pass, Y% user ne theek ki."
+exports.getPriceCheckReport = async (req, res) => {
+  try {
+    res.json({ report: await linePriceService.getReport(req.params.userId) });
+  } catch (error) {
+    console.error('Error building price check report:', error.message);
+    res.status(500).json({ error: 'Report nahi ban payi' });
   }
 };
 

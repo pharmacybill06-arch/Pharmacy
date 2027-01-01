@@ -28,6 +28,9 @@ model User {
   isArchived    Boolean   @default(false)
   archivedAt    DateTime?
 
+  // Show the net rate without GST (shops that claim input credit). Off by default.
+  netRateExcludesGst Boolean @default(false)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -684,12 +687,52 @@ model BillItem {
 
   // ========== RELATIONSHIPS ==========
   createdBatches ProductBatch[] // Batches this purchase line brought into stock
+  linePrice      BillItemPrice? // Prices read off the bill + math check (measure only)
   editLogs       BillEditLog[] // Audit trail for edits to this line item
 
   @@index([billId])
   @@index([productId])
   @@index([name])
   @@index([expiryStatus])
+}
+
+// BillItemPrice: prices read off a purchase bill line, and whether the math check passed.
+// MEASURE ONLY: kept out of BillItem.rate/mrp and ProductBatch on purpose, because stock
+// value, expiry, exports and Quick Sell read those. No feature may read this table until
+// Naman turns it on after looking at the 14 day report.
+model BillItemPrice {
+  id         String   @id @default(cuid())
+  billItemId String   @unique
+  billItem   BillItem @relation(fields: [billItemId], references: [id], onDelete: Cascade)
+  userId     String
+
+  batchNumberNormalized String? // finds the same batch on earlier bills
+
+  // As confirmed by the user. rate = the distributor rate printed on the bill.
+  mrp             Float?
+  rate            Float?
+  discountPercent Float?
+  schemePercent   Float?
+  gstPercent      Float?
+  lineAmount      Float?
+  netRate         Float? // lineAmount / (paid + free), GST included
+
+  // What the AI read, before the user touched it. Null = the line was typed by hand.
+  readValues  Json?
+  readStatus  String? // pass | fail: the check on what the AI read
+  readReasons String[] // codes from utils/linePrice.js
+
+  status      String // pass | fail: the check on the saved numbers
+  failReasons String[]
+  result      String // pass | fail | fixed (user corrected a number and it now passes)
+
+  previousMrp Float? // set when the same batch came earlier with another MRP
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([userId, batchNumberNormalized])
 }
 
 // EmailProcessingLog: Tracks Zoho emails that have been processed (prevents re-processing)

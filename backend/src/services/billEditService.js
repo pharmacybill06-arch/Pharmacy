@@ -12,6 +12,7 @@ const prisma = require('../models/prisma');
 const { parseExpiryToUtcDate, parseInvoiceDate } = require('../utils/dateUtils');
 const { assertInteractiveBill, statusAfterEdit } = require('./billDetailsService');
 const { normalizeBatchNumber, round3, syncProductStock } = require('./batchService');
+const { recheckSavedLine } = require('./linePriceService');
 
 function toLogValue(value) {
   if (value === null || value === undefined) return null;
@@ -386,6 +387,7 @@ async function updateBillItem(billItemId, changes) {
     }
 
     const updatedItem = await tx.billItem.update({ where: { id: billItemId }, data });
+    if (quantityChanged || freeQuantityChanged) await recheckSavedLine(tx, updatedItem);
 
     await tx.billEditLog.createMany({
       data: diffs.map((d) => ({

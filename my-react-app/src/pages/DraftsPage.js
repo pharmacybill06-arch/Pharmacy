@@ -177,11 +177,8 @@ export default function DraftsPage() {
         quantity: item.quantity ?? 1,
         freeQuantity: item.freeQuantity ?? 0,
         unit: item.unit || 'pcs',
-        mrp: item.mrp || '',
-        rate: item.rate || '',
-        gstPercent: item.gstPercent || '',
-        discount: item.discount || '',
-        itemTotal: item.itemTotal || '',
+        linePrice: item.linePrice,
+        linePriceRead: item.linePrice?.readValues,
       })),
     };
 
@@ -228,6 +225,8 @@ export default function DraftsPage() {
           sgstPercent: item.sgstPercent,
           discount: item.discount,
           itemTotal: item.itemTotal,
+          linePrice: item.linePrice,
+          linePriceRead: item.linePrice?.readValues,
         })),
       };
 

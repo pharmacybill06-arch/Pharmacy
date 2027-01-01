@@ -26,6 +26,9 @@ import { PACK_LABELS, BASE_UNITS, capitalize } from '@/constants/units';
 import { useAuth } from '@/contexts/AuthContext';
 import { checkBillHeader, isExpiryBeforeInvoice, DATE_MESSAGES } from '@/utils/dateRules';
 import { isFlaggedPending } from '@/components/bill-form/review';
+import LinePricePanel from '@/components/bill-form/LinePricePanel';
+import BillTotalCheck from '@/components/bill-form/BillTotalCheck';
+import { checkLine } from '@/utils/linePrice';
 import { Colors, FontSize, Radius } from '@/constants/theme';
 
 const REVIEW_COLUMNS = [
@@ -51,12 +54,14 @@ const REVIEW_TABLE_WIDTH = REVIEW_COLUMNS.reduce((sum, column) => sum + column.w
 /**
  * Item Row Component for column-based human review
  */
-const ItemReviewRow = React.forwardRef(({ item, index, onUpdateCell, onVerify, onRemove, invoiceDate, editMode }, ref) => {
+const ItemReviewRow = React.forwardRef(({ item, index, onUpdateCell, onVerify, onRemove, invoiceDate, editMode, onUpdatePrice, previousMrp, excludeGst }, ref) => {
   const isVerified = item.humanVerified === true;
   // Only rows the AI doubted get a check, and never while editing a saved bill.
   const showCheck = !editMode && item.needsReview === true;
   const needsReview = !editMode && isFlaggedPending(item);
   const [unitsExpanded, setUnitsExpanded] = useState(false);
+  // Prices are checked while reviewing a new bill; a saved bill is edited line by line elsewhere
+  const priceCheck = editMode ? null : checkLine({ ...item.linePrice, quantity: item.quantity, freeQuantity: item.freeQuantity });
 
   // Dual-unit capture (P3) — confirmed value if the row's been touched, else the
   // OCR auto-suggestion. Never silently trusted: the pharmacist opens this panel to
@@ -71,7 +76,7 @@ const ItemReviewRow = React.forwardRef(({ item, index, onUpdateCell, onVerify, o
     <View
       style={[
         styles.reviewRow,
-        needsReview && styles.reviewRowNeedsCheck,
+        (needsReview || priceCheck?.status === 'fail') && styles.reviewRowNeedsCheck,
       ]}
     >
       {REVIEW_COLUMNS.map((column) => {
@@ -208,6 +213,16 @@ const ItemReviewRow = React.forwardRef(({ item, index, onUpdateCell, onVerify, o
       })}
     </View>
 
+    {priceCheck && (
+      <LinePricePanel
+        item={item}
+        check={priceCheck}
+        previousMrp={previousMrp}
+        excludeGst={excludeGst}
+        onChange={(field, value) => onUpdatePrice(index, field, value)}
+      />
+    )}
+
     {/* Warning only, never a block: a short-dated or wrongly-read expiry */}
     {isExpiryBeforeInvoice(item.expiryDate, invoiceDate) && (
       <View style={styles.expiryWarning}>
@@ -272,6 +287,9 @@ export default function BillFormScreen({
   imageQualityWarning = null,
   headerUncertainFields = [],
   onUpdateItemCell,
+  // Prices of a line: (index, field, text); previousMrps: same order as formData.items
+  onUpdateItemPrice,
+  previousMrps = [],
   onRemoveItem,
   onVerifyItem,
   // Distributor-related props
@@ -608,6 +626,7 @@ export default function BillFormScreen({
                 />
               </View>
             </View>
+            {!editMode && <BillTotalCheck items={formData.items} total={formData.grandTotal} />}
           </CollapsibleSection>
 
           {/* Items Section */}
@@ -668,6 +687,9 @@ export default function BillFormScreen({
                         item={item}
                         index={index}
                         onUpdateCell={onUpdateItemCell}
+                        onUpdatePrice={onUpdateItemPrice}
+                        previousMrp={previousMrps[index]}
+                        excludeGst={user?.netRateExcludesGst === true}
                         onVerify={onVerifyItem}
                         onRemove={onRemoveItem}
                         invoiceDate={formData.invoiceDate}
