@@ -318,20 +318,38 @@ export default function BillFormScreen({
   const { user } = useAuth();
   const userId = user?.id;
   const [photoOpen, setPhotoOpen] = useState(false);
-  // While typing, only Save stays above the keyboard: all three buttons cover the field and its check
+  const insets = useSafeAreaInsets();
+  const scrollRef = useRef(null);
+  const rowRefs = useRef({});
+  const scrollY = useRef(0);
+  const [itemsSectionKey, setItemsSectionKey] = useState(0);
+
+  // While typing, only Save stays above the keyboard, and the field comes up to where it can
+  // be seen along with the check under it: together the buttons and keyboard used to cover both.
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   useEffect(() => {
-    const shown = Keyboard.addListener('keyboardDidShow', () => setKeyboardOpen(true));
+    let timer;
+    const shown = Keyboard.addListener('keyboardDidShow', () => {
+      setKeyboardOpen(true);
+      timer = setTimeout(() => {
+        const input = TextInput.State.currentlyFocusedInput();
+        const scroll = scrollRef.current;
+        if (!input || !scroll?.measureInWindow) return;
+        scroll.measureInWindow((_x, top, _w, visible) => {
+          input.measureInWindow((_ix, y, _iw, height) => {
+            if (y >= top && y + height + 80 <= top + visible) return;
+            scroll.scrollTo({ y: Math.max(0, scrollY.current + y - top - 40), animated: true });
+          });
+        });
+      }, 200); // after the list has shrunk
+    });
     const hidden = Keyboard.addListener('keyboardDidHide', () => setKeyboardOpen(false));
     return () => {
+      clearTimeout(timer);
       shown.remove();
       hidden.remove();
     };
   }, []);
-  const insets = useSafeAreaInsets();
-  const scrollRef = useRef(null);
-  const rowRefs = useRef({});
-  const [itemsSectionKey, setItemsSectionKey] = useState(0);
 
   const itemCount = formData.items?.length || 0;
   const amountBasis = withAmountBasis(
@@ -372,11 +390,13 @@ export default function BillFormScreen({
 
         <KeyboardAvoidingView
           style={styles.keyboardView}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          behavior={Platform.OS === 'ios' ? 'padding' : keyboardOpen ? 'height' : undefined}
           keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         >
         <ScrollView
           ref={scrollRef}
+          onScroll={(e) => { scrollY.current = e.nativeEvent.contentOffset.y; }}
+          scrollEventThrottle={16}
           contentContainerStyle={[styles.scrollContent, { paddingBottom: 160 + insets.bottom }]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
@@ -734,7 +754,7 @@ export default function BillFormScreen({
         </ScrollView>
 
         {/* Sticky Bottom Actions */}
-        <View style={[styles.stickyActions, { paddingBottom: 16 + insets.bottom }]}>
+        <View style={[styles.stickyActions, { paddingBottom: 16 + (keyboardOpen ? 0 : insets.bottom) }]}>
           <PrimaryButton
             title={submitTitle}
             icon={headerOk ? 'check-circle-outline' : 'error-outline'}
