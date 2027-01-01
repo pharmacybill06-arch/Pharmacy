@@ -24,7 +24,7 @@ const SIDE_SPACE = 66;
  *
  * Yellow is the fixed warning colour, not the shop theme.
  */
-export default function LinePricePanel({ item, check, previousMrp, excludeGst, onChange }) {
+export default function LinePricePanel({ item, check, previousMrp, excludeGst, amountBasis, onChange }) {
   const { width } = useWindowDimensions();
   // null = not touched: failed lines are open, the rest closed
   const [toggled, setToggled] = useState(null);
@@ -33,12 +33,12 @@ export default function LinePricePanel({ item, check, previousMrp, excludeGst, o
   const open = toggled ?? failed;
 
   const price = item.linePrice || {};
-  const line = { ...price, quantity: item.quantity, freeQuantity: item.freeQuantity };
+  const line = { ...price, quantity: item.quantity, freeQuantity: item.freeQuantity, amountBasis };
   const mrp = toNum(price.mrp);
   const warning = mrpWarning(price.mrp, previousMrp);
   const summary = empty
     ? 'Price bharein'
-    : `${mrp === null ? '' : `MRP ₹${mrp} · `}${rateSummary(line, { excludeGst })}`;
+    : `${mrp === null ? '' : `MRP ₹${Number.isInteger(mrp) ? mrp : mrp.toFixed(2)} · `}${rateSummary(line, { excludeGst })}`;
 
   return (
     <View style={[styles.panel, { width: Math.min(width - SIDE_SPACE, 520) }, failed && styles.panelFailed]}>

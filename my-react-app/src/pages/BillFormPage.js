@@ -4,7 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { billApi, distributorApi, productApi, gstinApi, ledgerApi } from '../services/api';
 import { Save, Plus, Trash2, Loader, Check, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { checkLine, checkBillTotal, mrpWarning, rateSummary } from '../utils/linePrice';
+import { checkLine, checkBillTotal, mrpWarning, rateSummary, withAmountBasis } from '../utils/linePrice';
 import { checkBillHeader, isExpiryBeforeInvoice, toIso, DATE_MESSAGES } from '../utils/dateRules';
 
 const emptyItem = {
@@ -426,7 +426,10 @@ export default function BillFormPage() {
   };
 
   const totals = calculateTotals();
-  const totalCheck = checkBillTotal(items.map(pricesOf), billData.grandTotal);
+  const priceLines = withAmountBasis(items.map((item) => ({
+    ...pricesOf(item), quantity: item.quantity, freeQuantity: item.freeQuantity,
+  })));
+  const totalCheck = checkBillTotal(priceLines, billData.grandTotal);
 
   // MRP the same batches had on earlier bills, for the "MRP alag hai" warning
   const batchList = JSON.stringify(items.map(({ name, batchNumber }) => ({ name, batchNumber })));
@@ -559,7 +562,7 @@ export default function BillFormPage() {
             </thead>
             <tbody>
               {items.map((item, index) => {
-                const line = { ...pricesOf(item), quantity: item.quantity, freeQuantity: item.freeQuantity };
+                const line = priceLines[index];
                 const check = checkLine(line);
                 const failed = check.status === 'fail';
                 const warning = mrpWarning(item.mrp, previousMrps.key === batchList ? previousMrps.mrps[index] : null);

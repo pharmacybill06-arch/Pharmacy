@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const h = require('./helpers');
-const { checkLine, netRate, rateSummary, checkBillTotal, mrpWarning } = require('../src/utils/linePrice');
+const { withAmountBasis, checkLine, netRate, rateSummary, checkBillTotal, mrpWarning } = require('../src/utils/linePrice');
 
 const USER = 'user_price';
 const OTHER = 'user_price_other';
@@ -236,4 +236,50 @@ test('setting "Net rate GST ke bina dikhao" is off by default and saved per shop
   assert.equal((await h.prisma.user.findUnique({ where: { id: OTHER } })).netRateExcludesGst, false);
   const again = await h.api('PUT', `/auth/profile/${USER}`, { name: 'Naya' });
   assert.equal(again.body.user.netRateExcludesGst, true);
+});
+
+// N.S Pharmaceuticals L-6318: AMOUNT is rate x qty; 4.70% CD and 5% GST are at the bottom.
+const nsBill = (gstPercent = 5) => [
+  { quantity: 10, freeQuantity: 0, mrp: 258.8, rate: 85, lineAmount: 850 },
+  { quantity: 3, freeQuantity: 0, mrp: 117.15, rate: 33, lineAmount: 99 },
+  { quantity: 10, freeQuantity: 2, mrp: 274.51, rate: 48, lineAmount: 480 },
+].map((l) => ({ ...l, discountPercent: 4.7, schemePercent: 0, gstPercent }));
+
+test('bill whose line amount is before discount and GST: lines pass, net rate and total are after both', () => {
+  const lines = withAmountBasis(nsBill());
+  assert.deepEqual(lines.map((l) => [l.amountBasis, checkLine(l).status]), Array(3).fill(['gross', 'pass']));
+  assert.equal(rateSummary(lines[2]), 'Rate ₹48 · Net ₹40.03 (10+2)');
+  assert.equal(netRate(lines[2], { excludeGst: true }), 38.12);
+  assert.equal(checkBillTotal(lines, '1430').state, 'match');
+  assert.match(checkBillTotal(lines, '1418').text, /^₹11.92 ka farak hai.*pehle ka hai/);
+
+  // 18% GST: discount and GST no longer cancel out
+  const other = withAmountBasis(nsBill(18));
+  assert.deepEqual(other.map((l) => checkLine(l).status), ['pass', 'pass', 'pass']);
+  assert.equal(netRate(other[2]), 44.98);
+  assert.equal(checkBillTotal(other, '1607').state, 'match');
+});
+
+test('amount before GST only; and one odd line never changes the whole bill', () => {
+  const beforeGst = withAmountBasis(nsBill(12).map((l) => ({ ...l, lineAmount: l.lineAmount * 0.953 })));
+  assert.deepEqual(beforeGst.map((l) => [l.amountBasis, checkLine(l).status]), Array(3).fill(['beforeGst', 'pass']));
+  assert.equal(netRate(beforeGst[2]), 42.69);
+
+  const aryan = [{ ...DEPLATT, quantity: 2 }, { ...XYLOCAINE, quantity: 4 }];
+  assert.equal(withAmountBasis(aryan)[0].amountBasis, 'final');
+  const odd = withAmountBasis([...aryan, { ...DEPLATT, quantity: 20, lineAmount: 1712.8 }]);
+  assert.deepEqual(odd.map((l) => checkLine(l).status), ['pass', 'pass', 'fail']);
+});
+
+test('the same bill saved: 12 strips in stock, net rate after discount and GST, still right after a qty edit', async () => {
+  const bill = await save(nsBill().map(({ quantity, freeQuantity, ...read }, i) =>
+    scanned({ name: `NS ITEM ${i}`, batchNumber: `NS${i}`, quantity, freeQuantity, read })), { invoiceNumber: 'L-6318', grandTotal: 1430 });
+  assert.deepEqual(bill.items.map((i) => [i.linePrice.amountBasis, i.linePrice.result]), Array(3).fill(['gross', 'pass']));
+  assert.equal(bill.items[2].quantity + bill.items[2].freeQuantity, 12);
+  assert.equal(bill.items[2].linePrice.netRate, 40.03);
+  assert.equal(bill.grandTotal, 1430);
+  const { recheckSavedLine } = require('../src/services/linePriceService');
+  await recheckSavedLine(h.prisma, { ...bill.items[2], freeQuantity: 0 });
+  const row = await h.prisma.billItemPrice.findUnique({ where: { billItemId: bill.items[2].id } });
+  assert.deepEqual([row.netRate, row.amountBasis, row.status], [48.03, 'gross', 'pass']);
 });

@@ -8,7 +8,7 @@
 const prisma = require('../models/prisma');
 const clock = require('../utils/clock');
 const { IST_OFFSET_MS, istDayKey, istCalendarDate } = require('../utils/istDate');
-const { PRICE_FIELDS, toNum, checkLine, netRate, mrpWarning, hasAnyPrice } = require('../utils/linePrice');
+const { PRICE_FIELDS, toNum, checkLine, withAmountBasis, netRate, mrpWarning, hasAnyPrice } = require('../utils/linePrice');
 const { normalizeBatchNumber } = require('./batchService');
 const { normalizeProductName } = require('./productService');
 
@@ -64,6 +64,7 @@ function resultOf(line, read) {
   const status = check.status === 'pass' ? 'pass' : 'fail';
   const corrected = !!read && wasCorrected(read, line);
   return {
+    amountBasis: line.amountBasis || 'final',
     netRate: netRate(line),
     status,
     failReasons: check.reasons.map((r) => r.code),
@@ -71,25 +72,26 @@ function resultOf(line, read) {
   };
 }
 
+const pick = (values, fields) => Object.fromEntries(fields.map((f) => [f, toNum(values?.[f])]));
+
 /** Row to save for one line of the review screen, or null when it carries no price at all. */
-function buildLinePrice(userId, item, previousMrp) {
+function buildLinePrice(userId, item, previousMrp, { amountBasis, readBasis } = {}) {
   const price = item?.linePrice || {};
   const read = item?.linePriceRead && typeof item.linePriceRead === 'object' ? item.linePriceRead : null;
   if (!read && !hasAnyPrice(price)) return null;
 
-  const line = { quantity: item.quantity, freeQuantity: item.freeQuantity };
-  for (const f of PRICE_FIELDS) line[f] = toNum(price[f]);
+  const line = { ...pick(price, PRICE_FIELDS), quantity: item.quantity, freeQuantity: item.freeQuantity, amountBasis };
 
   const data = {
     userId,
     batchNumberNormalized: normalizeBatchNumber(item.batchNumber) || null,
-    ...Object.fromEntries(PRICE_FIELDS.map((f) => [f, line[f]])),
+    ...pick(price, PRICE_FIELDS),
     ...resultOf(line, read),
     previousMrp: mrpWarning(line.mrp, previousMrp) ? previousMrp : null,
   };
   if (read) {
-    const readValues = Object.fromEntries(COMPARED_FIELDS.map((f) => [f, toNum(read[f])]));
-    const readCheck = checkLine(readValues);
+    const readValues = pick(read, COMPARED_FIELDS);
+    const readCheck = checkLine({ ...readValues, amountBasis: readBasis });
     data.readValues = readValues;
     data.readStatus = readCheck.status === 'pass' ? 'pass' : 'fail';
     data.readReasons = readCheck.status === 'empty' ? ['NOT_READ'] : readCheck.reasons.map((r) => r.code);
@@ -104,8 +106,13 @@ function buildLinePrice(userId, item, previousMrp) {
 async function linePriceCreates(userId, items) {
   try {
     const previous = await findPreviousMrps(userId, items);
+    // What AMOUNT means on this bill: once from the saved numbers, once from what the AI read
+    const now = withAmountBasis(items.map((i) => ({ ...i?.linePrice, quantity: i?.quantity })));
+    const asRead = withAmountBasis(items.map((i) => ({ ...i?.linePriceRead })));
     return items.map((item, i) => {
-      const data = buildLinePrice(userId, item, previous[i]);
+      const data = buildLinePrice(userId, item, previous[i], {
+        amountBasis: now[i].amountBasis, readBasis: asRead[i].amountBasis,
+      });
       return data ? { linePrice: { create: data } } : {};
     });
   } catch (error) {

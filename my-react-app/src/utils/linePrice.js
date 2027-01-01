@@ -6,6 +6,12 @@
  *
  * A line is { quantity, freeQuantity, mrp, rate, discountPercent, schemePercent,
  * gstPercent, lineAmount }. quantity is the PAID quantity; free strips cost nothing.
+ *
+ * Distributors do not all print the same thing under AMOUNT, so a line may also carry
+ * amountBasis, which withAmountBasis() works out from the whole bill:
+ *   final      after discount, scheme and GST (the default)
+ *   beforeGst  after discount and scheme, GST added at the bottom of the bill
+ *   gross      rate x qty only, discount and GST both at the bottom
  */
 const AMOUNT_TOLERANCE = 1; // rupees, per line and for the bill total
 
@@ -29,12 +35,13 @@ const withinTolerance = (a, b) => Math.abs(a - b) <= AMOUNT_TOLERANCE + 1e-6;
 const money = (n) => `₹${Number(n).toFixed(2)}`;
 const plain = (n) => String(round2(n));
 
-/** What the line should cost, with the scheme % taken both ways. Only paid strips count. */
-function expectedAmounts({ quantity, rate, discountPercent, schemePercent, gstPercent }) {
+/** What the AMOUNT column should say, with the scheme % taken both ways. Only paid strips count. */
+function expectedAmounts({ quantity, rate, discountPercent, schemePercent, gstPercent, amountBasis }) {
   const gross = quantity * rate;
+  if (amountBasis === 'gross') return { sequential: round2(gross), additive: round2(gross) };
   const d = discountPercent / 100;
   const s = schemePercent / 100;
-  const gst = 1 + gstPercent / 100;
+  const gst = amountBasis === 'beforeGst' ? 1 : 1 + gstPercent / 100;
   return {
     sequential: round2(gross * (1 - d) * (1 - s) * gst), // one after the other
     additive: round2(gross * (1 - d - s) * gst), // both % added first
@@ -53,12 +60,57 @@ function hasAnyPrice(line) {
   return PRICE_FIELDS.some((f) => toNum((line || {})[f]) !== null);
 }
 
+const numbersOf = (line) => ({
+  quantity: toNum(line.quantity) || 0,
+  rate: toNum(line.rate),
+  discountPercent: toNum(line.discountPercent) || 0,
+  schemePercent: toNum(line.schemePercent) || 0,
+  gstPercent: toNum(line.gstPercent) || 0,
+});
+
 /**
- * Landed cost of one strip: line amount / (paid + free). GST is inside the line amount;
+ * What the AMOUNT column of this bill means. Decided by the bill, not by each line, so that
+ * one misread line cannot pass by looking like another kind of bill. 'final' unless another
+ * basis fits more lines, or every line fits both and the other is clearly nearer (4.7%
+ * discount and 5% GST nearly cancel out, so both land within a rupee).
+ */
+function detectAmountBasis(lines) {
+  const usable = (lines || [])
+    .map((l) => ({ line: numbersOf(l || {}), amount: toNum((l || {}).lineAmount) }))
+    .filter(({ line, amount }) => amount !== null && line.rate !== null && line.quantity > 0);
+  const score = (amountBasis) => {
+    const gaps = usable.map(({ line, amount }) => Math.abs(closest({ ...line, amountBasis }, amount).expected - amount));
+    return { amountBasis, fits: gaps.filter((g) => g <= AMOUNT_TOLERANCE + 1e-6).length, gap: gaps.reduce((a, b) => a + b, 0) };
+  };
+  const slack = 0.01 * usable.length; // paise lost to rounding
+  return ['beforeGst', 'gross'].map(score).reduce((best, other) => {
+    const nearer = other.fits === usable.length && other.fits === best.fits && other.gap + slack < best.gap;
+    return other.fits > best.fits || nearer ? other : best;
+  }, score('final')).amountBasis;
+}
+
+/** The lines of one bill, each marked with what its amount means. */
+function withAmountBasis(lines) {
+  const amountBasis = detectAmountBasis(lines);
+  return (lines || []).map((line) => ({ ...line, amountBasis }));
+}
+
+/** What the line really costs: the printed amount with any discount and GST left for the bottom of the bill. */
+function payableAmount(line) {
+  const amount = toNum(line.lineAmount);
+  if (amount === null) return null;
+  const { discountPercent, schemePercent, gstPercent } = numbersOf(line);
+  const gst = 1 + gstPercent / 100;
+  if (line.amountBasis === 'gross') return amount * (1 - discountPercent / 100) * (1 - schemePercent / 100) * gst;
+  return line.amountBasis === 'beforeGst' ? amount * gst : amount;
+}
+
+/**
+ * Landed cost of one strip: payable line amount / (paid + free), GST included;
  * excludeGst takes it out (shops that claim input credit).
  */
 function netRate(line, { excludeGst = false } = {}) {
-  const amount = toNum(line.lineAmount);
+  const amount = payableAmount(line);
   const units = (toNum(line.quantity) || 0) + (toNum(line.freeQuantity) || 0);
   if (amount === null || units <= 0) return null;
   const gst = excludeGst ? 1 + (toNum(line.gstPercent) || 0) / 100 : 1;
@@ -82,6 +134,7 @@ function checkLine(raw) {
     discountPercent: toNum(source.discountPercent) || 0,
     schemePercent: toNum(source.schemePercent) || 0,
     gstPercent: gst || 0,
+    amountBasis: source.amountBasis,
   };
   if (!hasAnyPrice(source)) return { status: 'empty', reasons: [], mode: null, expected: null };
 
@@ -144,18 +197,22 @@ function rateSummary(line, options) {
 }
 
 /**
- * The total the user typed against the sum of the line amounts.
+ * The total the user typed against the sum of what the lines cost.
  * @returns {{state: 'none'|'blank'|'match'|'diff', linesTotal, missing, diff, text}}
  */
 function checkBillTotal(lines, userTotal) {
   const priced = (lines || []).filter(hasAnyPrice);
-  const amounts = priced.map((l) => toNum(l.lineAmount));
+  const amounts = priced.map(payableAmount);
   const missing = amounts.filter((a) => a === null).length;
-  const linesTotal = round2(amounts.reduce((sum, a) => sum + (a || 0), 0));
+  const linesTotal = round2(amounts.reduce((sum, a) => sum + round2(a || 0), 0));
   const total = toNum(userTotal);
   const result = { linesTotal, missing, diff: null };
   if (!priced.length || missing === priced.length) return { ...result, state: 'none', text: '' };
-  const missingText = missing ? ` ${missing} line ka amount khali hai.` : '';
+  const basisText = {
+    gross: ' Is bill me line ka amount discount aur GST se pehle ka hai, dono laga ke joda hai.',
+    beforeGst: ' Is bill me line ka amount GST se pehle ka hai, GST laga ke joda hai.',
+  }[priced[0]?.amountBasis] || '';
+  const missingText = basisText + (missing ? ` ${missing} line ka amount khali hai.` : '');
   if (total === null) {
     return { ...result, state: 'blank', text: `Bill dekh ke total daalein, lines se milaan ho jayega.${missingText}` };
   }
@@ -168,4 +225,4 @@ function checkBillTotal(lines, userTotal) {
   return { ...result, diff, state: 'diff', text: `₹${shown} ka farak hai. Lines ka jod ${money(linesTotal)} hai.${missingText}` };
 }
 
-export { PRICE_FIELDS, toNum, checkLine, netRate, mrpWarning, rateSummary, checkBillTotal, hasAnyPrice };
+export { PRICE_FIELDS, withAmountBasis, toNum, checkLine, netRate, mrpWarning, rateSummary, checkBillTotal, hasAnyPrice };

@@ -13,6 +13,7 @@ CREATE TABLE "BillItemPrice" (
     "schemePercent" DOUBLE PRECISION,
     "gstPercent" DOUBLE PRECISION,
     "lineAmount" DOUBLE PRECISION,
+    "amountBasis" TEXT NOT NULL DEFAULT 'final',
     "netRate" DOUBLE PRECISION,
     "readValues" JSONB,
     "readStatus" TEXT,

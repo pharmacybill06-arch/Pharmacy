@@ -11,7 +11,7 @@
 const { inferPackUnits } = require('./unitInference');
 const { parseInvoiceDate } = require('./dateUtils');
 const { isFutureIst } = require('./istDate');
-const { PRICE_FIELDS, toNum, checkLine } = require('./linePrice');
+const { PRICE_FIELDS, toNum, checkLine, withAmountBasis } = require('./linePrice');
 
 const MAX_AI_LOG_CHARS = Number(process.env.AI_LOG_MAX_CHARS || 20000);
 
@@ -1075,6 +1075,10 @@ function reconcileItemPasses(itemsA = [], itemsB = []) {
     console.warn(`[AIService] Item-table double-read row count mismatch: pass A=${itemsA.length}, pass B=${itemsB.length}`);
   }
 
+  const basisOf = (items) => withAmountBasis(items.map((i) => ({ ...i?.linePrice, quantity: i?.quantity })))[0]?.amountBasis;
+  const basisA = basisOf(itemsA);
+  const basisB = basisOf(itemsB);
+
   const reconciled = [];
   for (let i = 0; i < maxLen; i++) {
     const a = itemsA[i];
@@ -1098,8 +1102,9 @@ function reconcileItemPasses(itemsA = [], itemsB = []) {
     // Two readings are available anyway: if the prices of the first do not add up and the
     // second's do, take the second's.
     if (hasBoth && b.linePrice) {
-      const passes = (p) => checkLine({ ...p, quantity: row.quantity, freeQuantity: row.freeQuantity }).status === 'pass';
-      if (!passes(a.linePrice) && passes(b.linePrice)) row.linePrice = b.linePrice;
+      const passes = (p, amountBasis) =>
+        checkLine({ ...p, quantity: row.quantity, freeQuantity: row.freeQuantity, amountBasis }).status === 'pass';
+      if (!passes(a.linePrice, basisA) && passes(b.linePrice, basisB)) row.linePrice = b.linePrice;
     }
 
     if (!hasBoth) {

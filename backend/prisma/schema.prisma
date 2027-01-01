@@ -715,7 +715,8 @@ model BillItemPrice {
   schemePercent   Float?
   gstPercent      Float?
   lineAmount      Float?
-  netRate         Float? // lineAmount / (paid + free), GST included
+  amountBasis     String @default("final") // final | beforeGst | gross: what lineAmount means, see utils/linePrice.js
+  netRate         Float? // payable amount / (paid + free), GST included
 
   // What the AI read, before the user touched it. Null = the line was typed by hand.
   readValues  Json?

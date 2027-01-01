@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { ThemedText } from '@/components/themed-text';
 import { Colors, FontSize, Radius } from '@/constants/theme';
-import { checkBillTotal } from '@/utils/linePrice';
+import { checkBillTotal, withAmountBasis } from '@/utils/linePrice';
 
 const LOOK = {
   blank: { icon: 'info-outline', color: Colors.light.textMuted, background: Colors.light.lightGray },
@@ -13,7 +13,8 @@ const LOOK = {
 
 /** The total the user typed against the sum of the lines. Information only. */
 export default function BillTotalCheck({ items, total }) {
-  const check = checkBillTotal((items || []).map((item) => item.linePrice), total);
+  const lines = withAmountBasis((items || []).map((item) => ({ ...item.linePrice, quantity: item.quantity })));
+  const check = checkBillTotal(lines, total);
   const look = LOOK[check.state];
   if (!look) return null;
   return (

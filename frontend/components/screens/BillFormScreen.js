@@ -28,7 +28,7 @@ import { checkBillHeader, isExpiryBeforeInvoice, DATE_MESSAGES } from '@/utils/d
 import { isFlaggedPending } from '@/components/bill-form/review';
 import LinePricePanel from '@/components/bill-form/LinePricePanel';
 import BillTotalCheck from '@/components/bill-form/BillTotalCheck';
-import { checkLine } from '@/utils/linePrice';
+import { checkLine, withAmountBasis } from '@/utils/linePrice';
 import { Colors, FontSize, Radius } from '@/constants/theme';
 
 const REVIEW_COLUMNS = [
@@ -54,14 +54,14 @@ const REVIEW_TABLE_WIDTH = REVIEW_COLUMNS.reduce((sum, column) => sum + column.w
 /**
  * Item Row Component for column-based human review
  */
-const ItemReviewRow = React.forwardRef(({ item, index, onUpdateCell, onVerify, onRemove, invoiceDate, editMode, onUpdatePrice, previousMrp, excludeGst }, ref) => {
+const ItemReviewRow = React.forwardRef(({ item, index, onUpdateCell, onVerify, onRemove, invoiceDate, editMode, onUpdatePrice, previousMrp, excludeGst, amountBasis }, ref) => {
   const isVerified = item.humanVerified === true;
   // Only rows the AI doubted get a check, and never while editing a saved bill.
   const showCheck = !editMode && item.needsReview === true;
   const needsReview = !editMode && isFlaggedPending(item);
   const [unitsExpanded, setUnitsExpanded] = useState(false);
   // Prices are checked while reviewing a new bill; a saved bill is edited line by line elsewhere
-  const priceCheck = editMode ? null : checkLine({ ...item.linePrice, quantity: item.quantity, freeQuantity: item.freeQuantity });
+  const priceCheck = editMode ? null : checkLine({ ...item.linePrice, quantity: item.quantity, freeQuantity: item.freeQuantity, amountBasis });
 
   // Dual-unit capture (P3) — confirmed value if the row's been touched, else the
   // OCR auto-suggestion. Never silently trusted: the pharmacist opens this panel to
@@ -219,6 +219,7 @@ const ItemReviewRow = React.forwardRef(({ item, index, onUpdateCell, onVerify, o
         check={priceCheck}
         previousMrp={previousMrp}
         excludeGst={excludeGst}
+        amountBasis={amountBasis}
         onChange={(field, value) => onUpdatePrice(index, field, value)}
       />
     )}
@@ -322,6 +323,9 @@ export default function BillFormScreen({
   const [itemsSectionKey, setItemsSectionKey] = useState(0);
 
   const itemCount = formData.items?.length || 0;
+  const amountBasis = withAmountBasis(
+    (formData.items || []).map((item) => ({ ...item.linePrice, quantity: item.quantity }))
+  )[0]?.amountBasis;
   const flaggedCount = editMode ? 0 : (formData.items || []).filter((item) => item.needsReview === true).length;
   const pendingReviewCount = editMode ? 0 : (formData.items || []).filter(isFlaggedPending).length;
 
@@ -690,6 +694,7 @@ export default function BillFormScreen({
                         onUpdatePrice={onUpdateItemPrice}
                         previousMrp={previousMrps[index]}
                         excludeGst={user?.netRateExcludesGst === true}
+                        amountBasis={amountBasis}
                         onVerify={onVerifyItem}
                         onRemove={onRemoveItem}
                         invoiceDate={formData.invoiceDate}
