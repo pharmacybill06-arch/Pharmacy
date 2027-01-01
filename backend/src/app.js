@@ -90,6 +90,7 @@ app.use('/api/patients', require('./routes/patientRoutes'));
 app.use('/api/sales', require('./routes/saleRoutes'));
 app.use('/api/exports', require('./routes/exportRoutes'));
 app.use('/api/purchase-returns', require('./routes/purchaseReturnRoutes'));
+app.use('/api/branding', require('./routes/brandingRoutes'));
 app.use('/api/reports', require('./routes/monthlyReportRoutes'));
 
 // Error handling middleware

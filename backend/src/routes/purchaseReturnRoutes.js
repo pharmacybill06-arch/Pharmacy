@@ -13,6 +13,7 @@ router.post('/user/:userId/credit-notes', c.createCreditNote);
 router.get('/user/:userId/credit-notes/:creditNoteId', c.getCreditNote);
 router.delete('/user/:userId/credit-notes/:creditNoteId', c.deleteCreditNote);
 router.get('/user/:userId/:returnId', c.get);
+router.get('/user/:userId/:returnId/pdf', c.pdf);
 router.post('/user/:userId/:returnId/credit', c.markCredited);
 router.post('/user/:userId/:returnId/reject', c.markRejected);
 router.delete('/user/:userId/:returnId', c.remove);
