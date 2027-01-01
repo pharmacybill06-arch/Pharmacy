@@ -6,6 +6,7 @@ import {
   Pressable,
   Platform,
   TextInput,
+  Keyboard,
   KeyboardAvoidingView,
   Image,
   Modal,
@@ -317,6 +318,16 @@ export default function BillFormScreen({
   const { user } = useAuth();
   const userId = user?.id;
   const [photoOpen, setPhotoOpen] = useState(false);
+  // While typing, only Save stays above the keyboard: all three buttons cover the field and its check
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+  useEffect(() => {
+    const shown = Keyboard.addListener('keyboardDidShow', () => setKeyboardOpen(true));
+    const hidden = Keyboard.addListener('keyboardDidHide', () => setKeyboardOpen(false));
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
   const insets = useSafeAreaInsets();
   const scrollRef = useRef(null);
   const rowRefs = useRef({});
@@ -730,7 +741,7 @@ export default function BillFormScreen({
             onPress={onSubmit}
           />
           
-          {onSaveDraft && (
+          {onSaveDraft && !keyboardOpen && (
             <>
               <View style={styles.buttonSpacer} />
               <SecondaryButton
@@ -741,7 +752,7 @@ export default function BillFormScreen({
             </>
           )}
           
-          {onCancel && (
+          {onCancel && !keyboardOpen && (
             <>
               <View style={styles.buttonSpacer} />
               <SecondaryButton title="Cancel" onPress={onCancel} />
