@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useLayoutEffect, useCallback } from 'react';
+import { THEMES, getBranding } from '../constants/brandThemes';
 import { authApi, setAuthToken, getAuthToken, setUnauthorizedHandler } from '../services/api';
 
 const AuthContext = createContext(null);
@@ -32,6 +33,19 @@ export function AuthProvider({ children }) {
     setUser(null);
     if (notice) setSessionNotice(notice);
   }, []);
+
+  // The whole app takes the shop's colour from these variables; logged out = Setu teal.
+  // Layout effect: set before the page is painted, so the previous colour never flashes.
+  const themeKey = getBranding(user).themeColor;
+  useLayoutEffect(() => {
+    const theme = THEMES[themeKey] || THEMES.teal;
+    const root = document.documentElement.style;
+    root.setProperty('--primary', theme.primary);
+    root.setProperty('--primary-dark', theme.dark);
+    root.setProperty('--primary-light', theme.tint);
+    root.setProperty('--primary-border', theme.border);
+    root.setProperty('--secondary', theme.dark);
+  }, [themeKey]);
 
   // Load user from localStorage on mount
   useEffect(() => {

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { PrintFooter, PrintLetterhead } from '../components/PrintLetterhead';
 import { billApi } from '../services/api';
 import { ArrowLeft, Trash2, FileText, Pencil, History, Printer } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -131,6 +132,7 @@ export default function BillDetailsPage() {
 
   return (
     <div>
+      <PrintLetterhead at={bill.createdAt} />
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <button className="btn btn-ghost btn-icon" onClick={() => navigate('/bills')}>
@@ -358,6 +360,8 @@ export default function BillDetailsPage() {
           </table>
         </div>
       </div>
+
+      <PrintFooter />
 
       {quickDate && <QuickDateModal label={quickDate.label} value={bill[quickDate.field]} saving={saving} onClose={() => setQuickDate(null)} onSave={saveQuickDate} />}
       {headerOpen && <HeaderEditModal bill={bill} userId={user.id} saving={saving} onClose={() => setHeaderOpen(false)} onSave={saveHeader} />}

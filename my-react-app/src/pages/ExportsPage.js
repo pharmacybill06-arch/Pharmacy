@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 import { formatDDMMYYYY, formatDDMMYYYYOr } from '../utils/dateFormat';
 
 /**
- * Export Data — Excel/CSV export. Web counterpart of mobile ExportScreen: pick a type,
+ * Export Data — Excel/PDF/CSV export. Web counterpart of mobile ExportScreen: pick a type,
  * set filters, choose a format. The row count is shown before generating; on web the
  * finished file is a normal browser download instead of the share sheet.
  */
@@ -154,7 +154,7 @@ export default function ExportsPage() {
     return (
       <div style={{ maxWidth: 900 }}>
         <h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>Export Data</h2>
-        <p style={{ color: '#6b7280', marginBottom: 24 }}>Take your data out as a clean Excel file — for your ERP, your accountant, or your distributor.</p>
+        <p style={{ color: '#6b7280', marginBottom: 24 }}>Take your data out as a clean Excel or PDF file — for your ERP, your accountant, or your distributor.</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16, marginBottom: 32 }}>
           {EXPORT_TYPES.map(({ key, title, subtitle, detail, Icon, color, bg }) => (
             <button key={key} type="button" className="card" onClick={() => pick(key)}
@@ -259,7 +259,8 @@ export default function ExportsPage() {
 
           <div>
             <label className="form-label">Format</label>
-            <Chips options={[{ key: 'xlsx', label: 'Excel (.xlsx)' }, { key: 'csv', label: 'CSV' }]} value={format} onChange={setFormat} />
+            <Chips options={[{ key: 'xlsx', label: 'Excel (.xlsx)' }, { key: 'pdf', label: 'PDF' }, { key: 'csv', label: 'CSV' }]} value={format} onChange={setFormat} />
+            {format === 'pdf' && <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6 }}>Your pharmacy name and logo will be on top.</div>}
             {format === 'csv' && config.key === 'purchases' && <div style={{ fontSize: 12, color: '#b45309', marginTop: 6 }}>CSV holds the purchase rows only. Choose Excel to also get the GST Summary sheet.</div>}
             {format === 'csv' && config.hasGrouping && groupByDistributor && <div style={{ fontSize: 12, color: '#b45309', marginTop: 6 }}>CSV is a single sheet — choose Excel to get one sheet per distributor.</div>}
           </div>

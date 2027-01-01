@@ -126,6 +126,17 @@ function ReturnDetail({ returnId }) {
     }
   };
 
+  const downloadPdf = async () => {
+    setBusy(true);
+    try {
+      await purchaseReturnApi.downloadPdf(user.id, ret.id);
+    } catch (e) {
+      toast.error(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const undoCredit = async () => {
     const who = ret.creditNote.returns?.length > 1 ? `${ret.creditNote.returns.map((r) => r.returnNumber).join(', ')} sab` : 'ye return';
     if (!window.confirm(`Ledger se ${rupees(ret.creditNote.creditedAmount)} ka credit hat jaayega aur ${who} wapas Pending ho jaayega. Stock nahi badlega.`)) return;
@@ -158,6 +169,7 @@ function ReturnDetail({ returnId }) {
           {ret.status === 'PENDING' && <button className="btn btn-primary" disabled={busy} onClick={() => setCreditOpen(true)}>Mark as Credited</button>}
           {ret.status === 'PENDING' && <button className="btn btn-secondary" disabled={busy} onClick={() => setRejectOpen(true)}>Reject</button>}
           {ret.status === 'CREDITED' && ret.creditNote && <button className="btn btn-secondary" disabled={busy} onClick={undoCredit}>Credit note hatao</button>}
+          <button className="btn btn-secondary" disabled={busy} onClick={downloadPdf}>Download PDF</button>
           <button className="btn btn-ghost" style={{ color: '#dc2626' }} disabled={busy} onClick={remove}>Delete</button>
         </div>
       </div>

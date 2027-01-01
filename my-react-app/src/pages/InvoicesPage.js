@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { PrintFooter, PrintLetterhead } from '../components/PrintLetterhead';
 import { invoiceApi } from '../services/api';
 import { Receipt, Search, Plus, Trash2, TrendingUp, Eye, Printer, X } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -18,12 +19,13 @@ function InvoiceView({ invoice, onClose }) {
   ].filter(([, v]) => v);
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" style={{ maxWidth: 680 }} onClick={(e) => e.stopPropagation()}>
+      <div className="modal print-document" style={{ maxWidth: 680 }} onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h3>Invoice {invoice.invoiceNumber || ''}</h3>
           <button className="btn btn-ghost btn-icon no-print" onClick={onClose} aria-label="Close"><X size={18} /></button>
         </div>
         <div className="modal-body">
+          <PrintLetterhead at={invoice.createdAt} />
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginBottom: 12, flexWrap: 'wrap' }}>
             <div>
               <strong>{invoice.customerName || 'Walk-in customer'}</strong>
@@ -62,6 +64,7 @@ function InvoiceView({ invoice, onClose }) {
               <div style={{ display: 'flex', justifyContent: 'space-between', color: '#b45309', fontSize: 14 }}><span>Balance</span><span>{formatINR(invoice.balanceAmount)}</span></div>
             )}
           </div>
+          <PrintFooter />
         </div>
         <div className="modal-footer no-print">
           <button className="btn btn-secondary" onClick={() => window.print()}><Printer size={14} /> Print / PDF</button>

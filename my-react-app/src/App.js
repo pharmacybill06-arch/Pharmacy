@@ -25,6 +25,7 @@ import LedgerPage from './pages/LedgerPage';
 import LedgerDetailPage from './pages/LedgerDetailPage';
 import PaymentFormPage from './pages/PaymentFormPage';
 import PaymentsPage from './pages/PaymentsPage';
+import BrandingPage from './pages/BrandingPage';
 import ExpiryPage from './pages/ExpiryPage';
 import ExpiryReportPage from './pages/ExpiryReportPage';
 import SalesPage from './pages/SalesPage';
@@ -100,6 +101,7 @@ function AppRoutes() {
         <Route path="ledger/:distributorId" element={<LedgerDetailPage />} />
         <Route path="ledger/:distributorId/pay" element={<PaymentFormPage />} />
         <Route path="ledger/:distributorId/payments/:paymentId" element={<PaymentFormPage />} />
+        <Route path="branding" element={<BrandingPage />} />
         <Route path="profile" element={<ProfilePage />} />
       </Route>
     </Routes>

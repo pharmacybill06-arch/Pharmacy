@@ -121,6 +121,38 @@ async function apiUpload(endpoint, formData) {
   }
 }
 
+/** Give the browser a file download for a binary response. */
+async function saveResponse(response, fallbackName) {
+  const fileName = response.headers.get('X-Export-File-Name') || fallbackName;
+  const objectUrl = URL.createObjectURL(await response.blob());
+  const link = document.createElement('a');
+  link.href = objectUrl;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
+  return { fileName };
+}
+
+// ============================================================================
+// PHARMACY BRANDING API
+// ============================================================================
+export const brandingApi = {
+  /** `at` (ISO date): the branding in use then, for printing an old bill again. */
+  get: async (userId, at) => apiFetch(`/branding/user/${userId}${at ? `?at=${encodeURIComponent(at)}` : ''}`),
+
+  update: async (userId, data) => apiFetch(`/branding/user/${userId}`, { method: 'PUT', body: JSON.stringify(data) }),
+
+  /** crop: the square in fractions of the picture (x, size of its width; y of its height). */
+  uploadLogo: async (userId, file, crop) => {
+    const formData = new FormData();
+    formData.append('logo', file);
+    for (const key of ['x', 'y', 'size']) formData.append(key, String(crop[key]));
+    return apiUpload(`/branding/user/${userId}/logo`, formData);
+  },
+};
+
 // ============================================================================
 // AUTH API
 // ============================================================================
@@ -1192,6 +1224,13 @@ export const purchaseReturnApi = {
     apiFetch(`/purchase-returns/user/${userId}/credit-notes/${creditNoteId}`, { method: 'DELETE' }),
 
   /** @param {Object} data - { restock?: boolean, note? } */
+  /** The slip for the distributor: browser download. */
+  downloadPdf: async (userId, returnId) => {
+    const response = await authedFetch(`${API_BASE_URL}/purchase-returns/user/${userId}/${returnId}/pdf`);
+    if (!response.ok) throw new Error('Could not make the PDF. Please try again.');
+    return saveResponse(response, 'Return.pdf');
+  },
+
   markRejected: async (userId, returnId, data = {}) =>
     apiFetch(`/purchase-returns/user/${userId}/${returnId}/reject`, { method: 'POST', body: JSON.stringify(data) }),
 
@@ -1255,7 +1294,7 @@ export const exportApi = {
    * @param {string} userId
    * @param {'purchases'|'expiry'|'sales'|'ledger'} type
    * @param {Object} filters
-   * @param {'xlsx'|'csv'} format
+   * @param {'xlsx'|'pdf'|'csv'} format
    * @returns {Promise<{ fileName: string, mimeType: string, rowCount: number }>}
    */
   generate: async (userId, type, filters = {}, format = 'xlsx') => {
