@@ -185,9 +185,16 @@ function mrpWarning(mrp, previousMrp) {
   return `Is batch ka MRP pehle ${money(before)} tha, ab ${money(now)} hai`;
 }
 
+const show = (n) => `₹${Number.isInteger(n) ? n : n.toFixed(2)}`;
+
+/** "Total ₹504": what the whole line costs after discount, scheme and GST. '' when not known. */
+function costSummary(line) {
+  const amount = payableAmount(line);
+  return amount === null ? '' : `Total ₹${round2(amount).toFixed(2).replace(/\.00$/, '')}`;
+}
+
 /** "Rate ₹100 · Net ₹84 (5+1)" */
 function rateSummary(line, options) {
-  const show = (n) => `₹${Number.isInteger(n) ? n : n.toFixed(2)}`;
   const rate = toNum(line.rate);
   const net = netRate(line, options);
   const paid = toNum(line.quantity) || 0;
@@ -225,4 +232,4 @@ function checkBillTotal(lines, userTotal) {
   return { ...result, diff, state: 'diff', text: `₹${shown} ka farak hai. Lines ka jod ${money(linesTotal)} hai.${missingText}` };
 }
 
-module.exports = { PRICE_FIELDS, withAmountBasis, toNum, checkLine, netRate, mrpWarning, rateSummary, checkBillTotal, hasAnyPrice };
+module.exports = { PRICE_FIELDS, withAmountBasis, toNum, checkLine, netRate, mrpWarning, rateSummary, costSummary, checkBillTotal, hasAnyPrice };

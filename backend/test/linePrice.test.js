@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const h = require('./helpers');
-const { withAmountBasis, checkLine, netRate, rateSummary, checkBillTotal, mrpWarning } = require('../src/utils/linePrice');
+const { withAmountBasis, checkLine, netRate, rateSummary, costSummary, checkBillTotal, mrpWarning } = require('../src/utils/linePrice');
 
 const USER = 'user_price';
 const OTHER = 'user_price_other';
@@ -76,6 +76,7 @@ test('5+1 at ₹100, 4% discount, 5% GST: amount ₹504, net ₹84', () => {
   assert.equal(netRate(line), 84);
   assert.equal(netRate(line, { excludeGst: true }), 80);
   assert.equal(rateSummary(line), 'Rate ₹100 · Net ₹84 (5+1)');
+  assert.equal(costSummary(line), 'Total ₹504');
 });
 
 test('10% extra on 2 strips: net ₹90.72, and both ways of adding the % are accepted', () => {
@@ -249,6 +250,7 @@ test('bill whose line amount is before discount and GST: lines pass, net rate an
   const lines = withAmountBasis(nsBill());
   assert.deepEqual(lines.map((l) => [l.amountBasis, checkLine(l).status]), Array(3).fill(['gross', 'pass']));
   assert.equal(rateSummary(lines[2]), 'Rate ₹48 · Net ₹40.03 (10+2)');
+  assert.equal(costSummary(lines[2]), 'Total ₹480.31'); // not the printed 480
   assert.equal(netRate(lines[2], { excludeGst: true }), 38.12);
   assert.equal(checkBillTotal(lines, '1430').state, 'match');
   assert.match(checkBillTotal(lines, '1418').text, /^₹11.92 ka farak hai.*pehle ka hai/);
@@ -282,4 +284,22 @@ test('the same bill saved: 12 strips in stock, net rate after discount and GST, 
   await recheckSavedLine(h.prisma, { ...bill.items[2], freeQuantity: 0 });
   const row = await h.prisma.billItemPrice.findUnique({ where: { billItemId: bill.items[2].id } });
   assert.deepEqual([row.netRate, row.amountBasis, row.status], [48.03, 'gross', 'pass']);
+});
+
+test('Aryan bill E042726-A1384883: 9 lines pass, 2% in Sch%/free is a discount, total 2304 matches', () => {
+  // qty, mrp, trade price, dis %, sch %, net amt
+  const lines = withAmountBasis([
+    [1, 137.03, 104.4, 4, 0, 105.23], [1, 898, 684.19, 4, 0, 689.66], [1, 72.98, 55.6, 4, 0, 56.05],
+    [1, 241.5, 184, 4, 0, 185.47], [1, 87.88, 66.96, 4, 2, 66.15], [1, 199, 151.62, 6, 0, 149.65],
+    [2, 123.6, 94.17, 4, 0, 189.85], [2, 260.5, 198.48, 4, 0, 400.13], [1, 601.45, 458.25, 4, 0, 461.92],
+  ].map(([quantity, mrp, rate, discountPercent, schemePercent, lineAmount]) => (
+    { quantity, mrp, rate, discountPercent, schemePercent, gstPercent: 5, lineAmount })));
+  assert.equal(lines[0].amountBasis, 'final');
+  for (const line of lines) {
+    const check = checkLine(line);
+    assert.equal(check.status, 'pass');
+    assert.ok(Math.abs(check.expected - line.lineAmount) <= 0.02, `${check.expected} vs ${line.lineAmount}`);
+  }
+  assert.equal(checkLine(lines[4]).mode, 'sequential'); // 66.15, not 66.09
+  assert.equal(checkBillTotal(lines, '2304').state, 'match');
 });

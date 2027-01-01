@@ -4,7 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { billApi, distributorApi, productApi, gstinApi, ledgerApi } from '../services/api';
 import { Save, Plus, Trash2, Loader, Check, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { checkLine, checkBillTotal, mrpWarning, rateSummary, withAmountBasis } from '../utils/linePrice';
+import { checkLine, checkBillTotal, mrpWarning, rateSummary, costSummary, withAmountBasis } from '../utils/linePrice';
 import { checkBillHeader, isExpiryBeforeInvoice, toIso, DATE_MESSAGES } from '../utils/dateRules';
 
 const emptyItem = {
@@ -654,7 +654,7 @@ export default function BillFormPage() {
                   <tr style={{ background: failed ? '#FEF3C7' : undefined }}>
                     <td />
                     <td colSpan={PRICE_COLUMNS.length + 7} style={{ fontSize: 12, paddingTop: 0 }}>
-                      <span style={{ fontWeight: 600 }}>{rateSummary(line, { excludeGst: user?.netRateExcludesGst === true })}</span>
+                      <span style={{ fontWeight: 600 }}>{[rateSummary(line, { excludeGst: user?.netRateExcludesGst === true }), costSummary(line)].filter(Boolean).join(' · ')}</span>
                       {[...check.reasons.map((r) => r.text), warning].filter(Boolean).map((text) => (
                         <div key={text} style={{ color: '#92400E', marginTop: 2 }}>⚠ {text}</div>
                       ))}

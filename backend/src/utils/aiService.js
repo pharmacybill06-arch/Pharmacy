@@ -996,10 +996,10 @@ FREE / SCHEME QUANTITY (bonus units the distributor supplies at no charge):
 
 PRICE COLUMNS (copy each printed number digit by digit; never calculate, correct or swap a value, a wrong-looking number must be copied as printed):
 - mrp: ONLY from the column headed exactly "MRP" (or "M.R.P."). Many bills print "OLD MRP" and/or "NPPA MRP" columns beside it: those are NOT the MRP. Put a value from such a column in otherMrp, never in mrp. Example: MRP 112.40 and OLD MRP 119.90 on a row means mrp=112.40, otherMrp=119.90. Do not pick the larger one.
-- rate: the distributor's price per unit, from "Rate" / "P.Rate" / "PTR" / "S.Rate". If there are several, use the one the line amount is calculated from.
-- discountPercent: from "Dis%" / "Disc" / "CD%". schemePercent: from "Sch%" / "Scheme%". Both are percentages. Blank cell = 0. No such column = null.
+- rate: the distributor's price per unit, from "Rate" / "P.Rate" / "PTR" / "Trade Price" / "S.Rate". If there are several, use the one the line amount is calculated from.
+- discountPercent: from "Dis%" / "Disc" / "CD%". schemePercent: from "Sch%" / "Scheme%", or a "Sch%/free" cell that shows a % sign ("2.00%" = 2). Both are percentages. Blank cell = 0. No such column = null.
 - gstPercent: the TOTAL GST % of the row. If CGST % and SGST % are printed separately, add them. Nil rated = 0.
-- lineAmount: the last money column of the row, "Amount" / "Amt" / "Net Amt" / "Value".
+- lineAmount: the last money column of the row, "Amount" / "Amt" / "Net Amt" / "Value". A box printed beside the table (e.g. "Due Bills Detail" with old invoice numbers and dues) is NOT part of any row: never take a number from it.
 - Read each value from its own column for THAT row. If a cell cannot be read, use null. Never fill it from another column.
 
 OTHER RULES:

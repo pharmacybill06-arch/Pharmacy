@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'rea
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { ThemedText } from '@/components/themed-text';
 import { Colors, FontSize, Radius } from '@/constants/theme';
-import { mrpWarning, rateSummary, toNum } from '@/utils/linePrice';
+import { costSummary, mrpWarning, rateSummary, toNum } from '@/utils/linePrice';
 
 const FIELDS = [
   { key: 'mrp', label: 'MRP' },
@@ -38,7 +38,11 @@ export default function LinePricePanel({ item, check, previousMrp, excludeGst, a
   const warning = mrpWarning(price.mrp, previousMrp);
   const summary = empty
     ? 'Price bharein'
-    : `${mrp === null ? '' : `MRP ₹${Number.isInteger(mrp) ? mrp : mrp.toFixed(2)} · `}${rateSummary(line, { excludeGst })}`;
+    : rateSummary(line, { excludeGst });
+  // What the whole line costs, after discount and GST
+  const details = [costSummary(line), mrp === null ? '' : `MRP ₹${Number.isInteger(mrp) ? mrp : mrp.toFixed(2)}`]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <View style={[styles.panel, { width: Math.min(width - SIDE_SPACE, 520) }, failed && styles.panelFailed]}>
@@ -55,7 +59,10 @@ export default function LinePricePanel({ item, check, previousMrp, excludeGst, a
             color={failed ? Colors.light.warning : Colors.light.success}
           />
         )}
-        <ThemedText style={styles.summary}>{summary}</ThemedText>
+        <View style={styles.summary}>
+          <ThemedText style={styles.summaryText}>{summary}</ThemedText>
+          {details ? <ThemedText style={styles.detailsText}>{details}</ThemedText> : null}
+        </View>
         <MaterialIcons name={open ? 'expand-less' : 'expand-more'} size={20} color={Colors.light.icon} />
       </Pressable>
 
@@ -107,9 +114,15 @@ const styles = StyleSheet.create({
   },
   summary: {
     flex: 1,
+  },
+  summaryText: {
     fontSize: FontSize.small,
     fontWeight: '600',
     color: Colors.light.text,
+  },
+  detailsText: {
+    fontSize: FontSize.small,
+    color: Colors.light.textMuted,
   },
   reason: {
     fontSize: FontSize.small,
