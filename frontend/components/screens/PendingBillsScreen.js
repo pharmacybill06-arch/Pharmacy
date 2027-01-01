@@ -1,7 +1,6 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import {
   View,
-  StyleSheet,
   ScrollView,
   TextInput,
   Pressable,
@@ -16,7 +15,7 @@ import PrimaryButton from '@/components/ui/PrimaryButton';
 import { useHardwareBack } from '@/components/navigation/tabBar';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
 import { SkeletonList } from '@/components/ui/Skeleton';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 /**
  * Pending Bills — the convert-to-bill queue.
@@ -275,7 +274,7 @@ export default function PendingBillsScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: Colors.light.surface },
   scrollContent: { padding: 16, paddingBottom: 32 },
 
@@ -346,4 +345,4 @@ const styles = StyleSheet.create({
   },
   emptyTitle: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.textMuted },
   emptySubtitle: { fontSize: FontSize.body, color: Colors.light.textMuted, textAlign: 'center', paddingHorizontal: 24 },
-});
+}));

@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
-  StyleSheet,
   ScrollView,
   TextInput,
   Alert,
@@ -22,7 +21,7 @@ import SecondaryButton from '@/components/ui/SecondaryButton';
 import Toast from '@/components/ui/Toast';
 import { parseUpiPaymentText, getPaymentAppName, formatPaymentAmount } from '@/utils/paymentParser';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 /**
  * Editable Field Component
@@ -410,7 +409,7 @@ export default function SharedPaymentScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     flex: 1,
     backgroundColor: Colors.light.surface,
@@ -741,4 +740,4 @@ const styles = StyleSheet.create({
   bottomSpacer: {
     minHeight: 40,
   },
-});
+}));

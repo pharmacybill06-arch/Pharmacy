@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import {
   View,
-  StyleSheet,
   ScrollView,
   TextInput,
   Pressable,
@@ -22,7 +21,7 @@ import DateField from '@/components/ui/DateField';
 import { ddmmyyyyToIso, isoToDdmmyyyy, formatDDMMYYYY } from '@/utils/dateFormat';
 import { checkPaymentDate, todayIstDDMMYYYY, DATE_MESSAGES } from '@/utils/dateRules';
 import { ledgerApi } from '@/services/api';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 const MODES = [
   { key: 'upi', label: 'UPI', icon: 'smartphone' },
@@ -640,7 +639,7 @@ export default function RecordPaymentScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   scannedBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: Colors.light.successLight,
     borderRadius: Radius.md, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: Colors.light.successBorder,
@@ -746,4 +745,4 @@ const styles = StyleSheet.create({
   manualTotalText: { fontSize: FontSize.small, color: Colors.light.textMuted, marginTop: 10, textAlign: 'right', fontWeight: '600' },
 
   buttonContainer: { padding: 16, backgroundColor: Colors.light.card, borderTopWidth: 1, borderTopColor: Colors.light.border },
-});
+}));

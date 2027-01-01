@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { View, ScrollView, StyleSheet, Pressable, ActivityIndicator } from 'react-native';
+import { View, ScrollView, Pressable, ActivityIndicator } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -12,12 +12,11 @@ import { billApi, ledgerApi, expiryApi } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { buildReturnParams } from '@/components/expiry/ExpiryActionPanel';
 import { useStatusBar } from '@/hooks/use-status-bar';
-import { APP_NAME } from '@/constants/brand';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { ShopHeader } from '@/components/branding/ShopLogo';
+import { getBranding } from '@/constants/brandThemes';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 import { getExpiryColors, NO_DATE_LABEL } from '@/utils/expiryStatus';
 
-// Setu brand
-const TEAL = Colors.light.primary;
 const AMBER = Colors.light.accent;
 const AMBER_DARK = Colors.light.warning;
 const AMBER_TINT = Colors.light.accentLight;
@@ -53,7 +52,7 @@ const AttentionRow = React.memo(({ item, onPress, onReturn }) => {
           <ThemedText style={[styles.attnPillText, { color: u.text }]}>{u.label}</ThemedText>
         </View>
         <Pressable style={styles.returnBtn} onPress={onReturn} hitSlop={6}>
-          <MaterialIcons name="assignment-return" size={16} color={TEAL} />
+          <MaterialIcons name="assignment-return" size={16} color={Colors.light.primary} />
           <ThemedText style={styles.returnBtnText}>Return</ThemedText>
         </Pressable>
       </View>
@@ -117,17 +116,9 @@ export default function HomeScreen() {
   return (
     <ScreenTransition key="home" direction={null}>
       <View style={styles.root}>
-        {/* Header — teal reaches under the status bar */}
+        {/* Header — the shop's colour reaches under the status bar */}
         <View style={[styles.appBar, { paddingTop: insets.top + 12 }]}>
-          <View style={styles.logoBadge}>
-            <MaterialIcons name="local-pharmacy" size={24} color={Colors.light.white} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <ThemedText style={styles.appBarTitle}>{APP_NAME}</ThemedText>
-            <ThemedText style={styles.appBarSubtitle}>
-              {user?.shopName || 'Pharmacy'}
-            </ThemedText>
-          </View>
+          <ShopHeader branding={getBranding(user)} />
           <Pressable style={styles.profileAvatar} onPress={() => go('/profile')} hitSlop={6}>
             <ThemedText style={styles.profileAvatarText}>
               {(user?.name || user?.phone || 'U').charAt(0).toUpperCase()}
@@ -205,7 +196,7 @@ export default function HomeScreen() {
             </View>
             {expiryLoading ? (
               <View style={styles.stateBox}>
-                <ActivityIndicator color={TEAL} />
+                <ActivityIndicator color={Colors.light.primary} />
               </View>
             ) : expiryQuery.error && !expiryQuery.data ? (
               <View style={styles.stateBox}>
@@ -216,7 +207,7 @@ export default function HomeScreen() {
               </View>
             ) : topItems.length === 0 ? (
               <View style={styles.stateBox}>
-                <MaterialIcons name="verified" size={40} color={TEAL} />
+                <MaterialIcons name="verified" size={40} color={Colors.light.primary} />
                 <ThemedText style={styles.stateText}>90 din mein kuch expire nahi ho raha.</ThemedText>
               </View>
             ) : (
@@ -238,30 +229,20 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: { flex: 1, backgroundColor: Colors.light.surface },
   body: { flex: 1 },
   pressed: { opacity: 0.8 },
 
   // Header
   appBar: {
-    backgroundColor: TEAL,
+    backgroundColor: Colors.light.primary,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     paddingHorizontal: 16,
     paddingBottom: 16,
   },
-  logoBadge: {
-    width: 40,
-    height: 40,
-    borderRadius: Radius.sm,
-    backgroundColor: Colors.light.onPrimaryTint,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  appBarTitle: { fontSize: FontSize.title, fontWeight: '800', color: Colors.light.white },
-  appBarSubtitle: { fontSize: FontSize.small, fontWeight: '500', color: Colors.light.onPrimaryMuted },
   profileAvatar: {
     width: 40,
     height: 40,
@@ -272,7 +253,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: AMBER,
   },
-  profileAvatarText: { fontSize: FontSize.heading, fontWeight: '800', color: TEAL },
+  profileAvatarText: { fontSize: FontSize.heading, fontWeight: '800', color: Colors.light.primary },
 
   scrollContent: { paddingHorizontal: 16, paddingTop: 16 },
 
@@ -314,7 +295,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   sectionTitle: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.text },
-  viewAll: { fontSize: FontSize.body, fontWeight: '700', color: TEAL },
+  viewAll: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.primary },
   attnList: { gap: 12 },
   attnRow: {
     flexDirection: 'row',
@@ -344,7 +325,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
   },
-  returnBtnText: { fontSize: FontSize.small, fontWeight: '700', color: TEAL },
+  returnBtnText: { fontSize: FontSize.small, fontWeight: '700', color: Colors.light.primary },
   stateBox: {
     alignItems: 'center',
     gap: 8,
@@ -356,5 +337,5 @@ const styles = StyleSheet.create({
   },
   stateText: { fontSize: FontSize.body, color: Colors.light.textMuted, textAlign: 'center', paddingHorizontal: 16 },
   retryBtn: { borderWidth: 1, borderColor: Colors.light.primary, backgroundColor: Colors.light.card, borderRadius: Radius.sm, paddingHorizontal: 16, paddingVertical: 8 },
-  retryBtnText: { color: TEAL, fontWeight: '700' },
-});
+  retryBtnText: { color: Colors.light.primary, fontWeight: '700' },
+}));

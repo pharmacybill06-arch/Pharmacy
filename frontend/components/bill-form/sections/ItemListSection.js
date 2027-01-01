@@ -4,11 +4,10 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { useState } from 'react';
 import {
     Pressable,
-    StyleSheet,
     View
 } from 'react-native';
 import ItemRowEditor from '../ItemRowEditor';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 export default function ItemListSection({
   items,
@@ -167,7 +166,7 @@ export default function ItemListSection({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   section: {
     marginBottom: 20,
   },
@@ -246,4 +245,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     fontSize: FontSize.body,
   },
-});
+}));

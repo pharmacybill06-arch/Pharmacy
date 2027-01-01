@@ -2,7 +2,6 @@ import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   ScrollView,
   TouchableOpacity,
   TextInput,
@@ -14,7 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { Colors } from '../../constants/theme';
+import { Colors, themedStyles } from '../../constants/theme';
 import { useInvoice } from '../../contexts/InvoiceContext';
 import { useAuth } from '../../contexts/AuthContext';
 import ProductSearchDropdown from '../../components/invoice/ProductSearchDropdown';
@@ -434,7 +433,7 @@ export default function CreateInvoiceScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     flex: 1,
     backgroundColor: Colors.light.lightGray
@@ -632,4 +631,4 @@ const styles = StyleSheet.create({
   spacer: {
     height: 20
   }
-});
+}));

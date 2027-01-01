@@ -16,7 +16,7 @@ import Card from '@/components/ui/Card';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import PressableScale from '@/components/ui/PressableScale';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 function formatAmount(amount) {
   const n = parseFloat(amount) || 0;
@@ -151,7 +151,7 @@ export default function DistributorLedgerListScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: Colors.light.surface },
   safeArea: { flex: 1 },
   listContent: { padding: 16, paddingBottom: 96 },
@@ -207,4 +207,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: Colors.light.surface,
   },
-});
+}));

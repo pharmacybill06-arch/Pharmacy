@@ -30,6 +30,7 @@ import Toast from '@/components/ui/Toast';
 import ListFooterLoader from '@/components/ui/ListFooterLoader';
 import { useHardwareBack } from '@/components/navigation/tabBar';
 import { purchaseReturnApi, distributorApi } from '@/services/api';
+import { shareFile } from '@/utils/shareFile';
 import { useAuth } from '@/contexts/AuthContext';
 import { invalidateBillData } from '@/lib/queryClient';
 import { formatDDMMYYYY, formatDDMMYYYYOr, ddmmyyyyToIso } from '@/utils/dateFormat';
@@ -41,7 +42,7 @@ import {
   formatQty,
   rupees,
 } from '@/utils/purchaseReturn';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 /**
  * Purchase Return — one screen, three ways in:
@@ -766,6 +767,7 @@ function ReturnDetailView({ userId, returnId, onBack, showToast }) {
   const [rejectOpen, setRejectOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [undoCreditOpen, setUndoCreditOpen] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -780,6 +782,18 @@ function ReturnDetailView({ userId, returnId, onBack, showToast }) {
   useEffect(() => {
     if (userId) load();
   }, [userId, load]);
+
+  const sharePdf = async () => {
+    setSharing(true);
+    try {
+      const problem = await shareFile(await purchaseReturnApi.downloadPdf(userId, returnId));
+      if (problem) showToast(problem, 'warning', 'Saved');
+    } catch (e) {
+      showToast(e.message, 'error', 'PDF');
+    } finally {
+      setSharing(false);
+    }
+  };
 
   const act = async (fn, okMsg) => {
     try {
@@ -850,6 +864,10 @@ function ReturnDetailView({ userId, returnId, onBack, showToast }) {
             </ThemedText>
           </Card>
         ))}
+
+        <View style={{ marginTop: 12 }}>
+          <SecondaryButton title={sharing ? 'Preparing PDF…' : 'Share PDF'} icon="share" onPress={sharePdf} disabled={sharing} />
+        </View>
 
         {ret.creditNote?.payment && (
           <>
@@ -1001,7 +1019,7 @@ function RejectSheet({ visible, busy, onClose, onSubmit }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: Colors.light.surface },
   content: { padding: 16, paddingBottom: 40 },
   card: { padding: 14, marginBottom: 12 },
@@ -1064,4 +1082,4 @@ const styles = StyleSheet.create({
   pickRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: Colors.light.lightGray },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
   checkText: { fontSize: FontSize.body, color: Colors.light.text, flex: 1 },
-});
+}));

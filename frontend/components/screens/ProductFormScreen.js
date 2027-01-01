@@ -1,7 +1,6 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import {
   View,
-  StyleSheet,
   ScrollView,
   TextInput,
   Pressable,
@@ -21,7 +20,7 @@ import UnitPickerField from '@/components/ui/UnitPickerField';
 import { PACK_LABELS, BASE_UNITS } from '@/constants/units';
 import { useProductCRUD } from '@/hooks/useProducts';
 import { useToast } from '@/contexts/ToastContext';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 /**
  * Form Input Component with validation
@@ -503,7 +502,7 @@ export default function ProductFormScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     flex: 1,
     backgroundColor: Colors.light.surface,
@@ -702,4 +701,4 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: Colors.light.border,
   },
-});
+}));

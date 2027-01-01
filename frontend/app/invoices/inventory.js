@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   FlatList,
   TouchableOpacity,
   RefreshControl,
@@ -19,7 +18,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { productApi } from '../../services/api';
 import AppBar from '@/components/ui/AppBar';
 import { useToast } from '@/contexts/ToastContext';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 /**
  * InventoryScreen
@@ -400,7 +399,7 @@ export default function InventoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     flex: 1,
     backgroundColor: Colors.light.lightGray
@@ -713,4 +712,4 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: Colors.light.white
   }
-});
+}));

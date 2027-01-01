@@ -1,9 +1,9 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
-import { View, StyleSheet, TextInput, ScrollView, Pressable, ActivityIndicator, Keyboard } from 'react-native';
+import { View, TextInput, ScrollView, Pressable, ActivityIndicator, Keyboard } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { distributorApi } from '@/services/api';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 /**
  * Debounce hook
@@ -247,7 +247,7 @@ export default function DistributorAutocomplete({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     position: 'relative',
     zIndex: 100,
@@ -400,4 +400,4 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: Colors.light.textMuted,
   },
-});
+}));

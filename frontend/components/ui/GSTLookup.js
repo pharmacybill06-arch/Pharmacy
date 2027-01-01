@@ -4,12 +4,11 @@ import {
   TextInput,
   Pressable,
   ActivityIndicator,
-  StyleSheet,
 } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { gstinApi } from '@/services/api';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 /**
  * GSTLookup Component
@@ -235,7 +234,7 @@ export default function GSTLookup({ onDistributorFound, onError, initialGstin = 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     marginTop: 4,
   },
@@ -373,4 +372,4 @@ const styles = StyleSheet.create({
     color: Colors.light.primary,
     flex: 1,
   },
-});
+}));

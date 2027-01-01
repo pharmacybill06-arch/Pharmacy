@@ -13,7 +13,7 @@ import { getFileUrl } from '@/services/api';
 import { formatDDMMYYYYOr, billDisplayDateShort } from '@/utils/dateFormat';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import PressableScale from '@/components/ui/PressableScale';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 function formatAmount(amount) {
   const n = parseFloat(amount) || 0;
@@ -327,7 +327,7 @@ export default function DistributorLedgerDetailScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: Colors.light.surface },
   safeArea: { flex: 1 },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
@@ -449,4 +449,4 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
     backgroundColor: Colors.light.surface,
   },
-});
+}));

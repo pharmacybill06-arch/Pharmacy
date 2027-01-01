@@ -4,10 +4,10 @@ import { Colors } from '@/constants/theme';
 const LIGHT_COLORS = {
   text: '#11181C',
   background: '#fff',
-  tint: Colors.light.primary,
+  get tint() { return Colors.light.primary; },
   icon: '#687076',
   tabIconDefault: '#687076',
-  tabIconSelected: Colors.light.primary,
+  get tabIconSelected() { return Colors.light.primary; },
 };
 
 export function useThemeColor(props, colorName) {

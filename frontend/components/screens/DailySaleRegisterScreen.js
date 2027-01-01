@@ -1,7 +1,6 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import {
   View,
-  StyleSheet,
   ScrollView,
   TextInput,
   Pressable,
@@ -14,7 +13,7 @@ import AppBar from '@/components/ui/AppBar';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import PressableScale from '@/components/ui/PressableScale';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 /**
  * Daily Sale Register
@@ -303,7 +302,7 @@ export default function DailySaleRegisterScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: Colors.light.surface },
   scrollContent: { padding: 16, paddingBottom: 110 },
 
@@ -403,4 +402,4 @@ const styles = StyleSheet.create({
 
   },
   fabText: { fontSize: FontSize.heading, fontWeight: '800', color: Colors.light.white },
-});
+}));

@@ -5,11 +5,10 @@ import {
   FlatList,
   TouchableOpacity,
   Text,
-  StyleSheet,
   Alert,
   ActivityIndicator
 } from 'react-native';
-import { Colors } from '../../constants/theme';
+import { Colors, themedStyles } from '../../constants/theme';
 import { productApi } from '../../services/api';
 import { useToast } from '@/contexts/ToastContext';
 import { FontSize, Radius } from '@/constants/theme';
@@ -165,7 +164,7 @@ const ProductSearchDropdown = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     position: 'relative',
     zIndex: 10
@@ -260,6 +259,6 @@ const styles = StyleSheet.create({
     color: Colors.light.gray,
     fontSize: FontSize.small
   }
-});
+}));
 
 export default ProductSearchDropdown;

@@ -1,7 +1,6 @@
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import {
   View,
-  StyleSheet,
   ScrollView,
   Pressable,
   ActivityIndicator,
@@ -15,10 +14,10 @@ import AppBar from '@/components/ui/AppBar';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import DateField from '@/components/ui/DateField';
 import { ddmmyyyyToIso, isoToDdmmyyyy } from '@/utils/dateFormat';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 /**
- * Export Data — Excel/CSV export of everything in Setu.
+ * Export Data — Excel/PDF/CSV export of everything in Setu.
  *
  * Three steps: pick a type, set filters, choose a format. The row count is always
  * shown before generating, and the finished file goes straight to the native share
@@ -32,8 +31,8 @@ const EXPORT_TYPES = [
     subtitle: 'Marg, Logic, Tally ke liye',
     detail: 'Har item ki ek row, saath me accountant ke liye GST summary.',
     icon: 'receipt-long',
-    color: Colors.light.primary,
-    background: Colors.light.primaryLight,
+    get color() { return Colors.light.primary; },
+    get background() { return Colors.light.primaryLight; },
     hasDateRange: true,
     hasDistributor: true,
   },
@@ -274,7 +273,7 @@ export default function ExportScreen({
         <AppBar title="Export Data" onBack={onBack} />
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <ThemedText style={styles.introText}>
-            Apna data Excel file me nikalein: ERP, accountant ya distributor ke liye.
+            Apna data Excel ya PDF me nikalein: ERP, accountant ya distributor ke liye.
           </ThemedText>
 
           {EXPORT_TYPES.map((type) => (
@@ -442,6 +441,7 @@ export default function ExportScreen({
           <View style={styles.chipRow}>
             {[
               { key: 'xlsx', label: 'Excel (.xlsx)' },
+              { key: 'pdf', label: 'PDF' },
               { key: 'csv', label: 'CSV' },
             ].map((option) => (
               <Pressable
@@ -455,6 +455,11 @@ export default function ExportScreen({
               </Pressable>
             ))}
           </View>
+          {format === 'pdf' && (
+            <ThemedText style={styles.formatHint}>
+              PDF me upar aapki pharmacy ka naam aur logo aayega.
+            </ThemedText>
+          )}
           {format === 'csv' && config.key === 'purchases' && (
             <ThemedText style={styles.formatHint}>
               CSV me sirf purchase rows aati hain. GST summary ke liye Excel chunein.
@@ -512,7 +517,7 @@ export default function ExportScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: Colors.light.surface },
   scrollContent: { padding: 16, paddingBottom: 32 },
 
@@ -608,4 +613,4 @@ const styles = StyleSheet.create({
   pickerRowText: { flex: 1, fontSize: FontSize.body, fontWeight: '600', color: Colors.light.text },
   pickerFooter: { padding: 16, borderTopWidth: 1, borderTopColor: Colors.light.border, backgroundColor: Colors.light.card },
   emptyHint: { textAlign: 'center', color: Colors.light.textMuted, marginTop: 32, fontSize: FontSize.body },
-});
+}));

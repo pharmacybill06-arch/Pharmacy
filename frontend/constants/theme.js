@@ -1,22 +1,45 @@
-import { Platform } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
+import { DEFAULT_THEME, THEMES } from './brandThemes';
 
-// Setu brand. Screens must take these from Colors.light, never repeat the hex.
-const TEAL = '#0F6E56';
-const TEAL_DARK = '#0A5341'; // pressed state, dark text on a teal tint
-const TEAL_TINT = '#E7F3EF';
+// The open shop's colour (Setu teal until someone logs in). Only components/branding/
+// ShopThemeProvider changes it. Screens must take colours from Colors.light, never repeat
+// the hex, and never copy a primary colour into a constant outside a component.
+let themeKey = DEFAULT_THEME;
+const shop = () => THEMES[themeKey];
+
+export function setShopTheme(key) {
+  themeKey = Object.hasOwn(THEMES, key) ? key : DEFAULT_THEME;
+  return themeKey;
+}
+
+/**
+ * StyleSheet.create for styles that use a primary colour:
+ *   const styles = themedStyles(() => ({ button: { backgroundColor: Colors.light.primary } }));
+ * Use `styles.button` as usual; it is built once per shop colour.
+ */
+export function themedStyles(factory) {
+  const built = {};
+  return new Proxy({}, {
+    get(_, name) {
+      if (!built[themeKey]) built[themeKey] = StyleSheet.create(factory());
+      return built[themeKey][name];
+    },
+  });
+}
+
+const TEAL_DARK = THEMES.teal.dark;
 const AMBER = '#EF9F27'; // small accents only, never behind white text
 
-const tintColorLight = TEAL;
 const tintColorDark = '#fff';
 
 export const Colors = {
   light: {
     text: '#0F172A',
     background: '#fff',
-    tint: tintColorLight,
+    get tint() { return shop().primary; },
     icon: '#64748B',
     tabIconDefault: '#64748B',
-    tabIconSelected: tintColorLight,
+    get tabIconSelected() { return shop().primary; },
     gray: '#64748B',
     // Each status has one text/icon colour, one tint and one border
     danger: '#B91C1C',
@@ -31,11 +54,12 @@ export const Colors = {
     info: '#1D4ED8',
     infoLight: '#EFF6FF',
     infoBorder: '#BFDBFE',
-    primary: tintColorLight,
-    primaryLight: TEAL_TINT,
-    primaryDark: TEAL_DARK,
-    primaryBorder: '#BFDCD3',
-    primaryDisabled: '#8DB8AB',
+    // The shop's colour. Expiry, danger, warning and success above never change with it.
+    get primary() { return shop().primary; },
+    get primaryLight() { return shop().tint; },
+    get primaryDark() { return shop().dark; },
+    get primaryBorder() { return shop().border; },
+    get primaryDisabled() { return shop().disabled; },
     white: '#fff',
     lightGray: '#F1F5F9',
     border: '#E2E8F0',

@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import { View, StyleSheet, FlatList, Pressable, ActivityIndicator, Alert, TextInput } from 'react-native';
+import { View, FlatList, Pressable, ActivityIndicator, Alert, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
@@ -13,7 +13,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { formatDDMMYYYY, billDisplayDateShort } from '@/utils/dateFormat';
 import PressableScale from '@/components/ui/PressableScale';
 import { useRouter } from 'expo-router';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 /**
  * Info Row Component
@@ -424,7 +424,7 @@ export default function DistributorDetailScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     flex: 1,
     backgroundColor: Colors.light.surface,
@@ -759,4 +759,4 @@ const styles = StyleSheet.create({
     color: Colors.light.textMuted,
     marginTop: 12,
   },
-});
+}));

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  View, StyleSheet, ScrollView, TextInput, Pressable, Image, Alert, KeyboardAvoidingView, Platform,
+  View, ScrollView, TextInput, Pressable, Image, Alert, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
@@ -14,7 +14,7 @@ import PrimaryButton from '@/components/ui/PrimaryButton';
 import SecondaryButton from '@/components/ui/SecondaryButton';
 import { billApi, getFileUrl, NON_GST_REASONS } from '@/services/api';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 const FIELD_LABEL = {
   amount: 'Amount',
@@ -277,7 +277,7 @@ export default function NonGstBillScreen({ distributor, userId, existingBill = n
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: Colors.light.surface },
   content: { padding: 16 },
   distributor: { fontSize: FontSize.heading, fontWeight: '700', color: Colors.light.text, marginBottom: 8 },
@@ -307,4 +307,4 @@ const styles = StyleSheet.create({
   historyDate: { fontSize: FontSize.small, color: Colors.light.textMuted },
   historyText: { fontSize: FontSize.small, color: Colors.light.textMuted },
   historyNote: { fontSize: FontSize.small, color: Colors.light.warning },
-});
+}));

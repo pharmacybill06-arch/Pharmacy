@@ -19,7 +19,7 @@ import PrimaryButton from '@/components/ui/PrimaryButton';
 import SecondaryButton from '@/components/ui/SecondaryButton';
 import { ledgerApi } from '@/services/api';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 const APP_LABEL = {
   phonepe: 'PhonePe',
@@ -314,7 +314,7 @@ export default function ScanPaymentScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: Colors.light.surface },
   scroll: { padding: 16, paddingBottom: 40, gap: 12 },
   card: { padding: 16 },
@@ -354,4 +354,4 @@ const styles = StyleSheet.create({
   pickRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: Colors.light.lightGray },
   pickRowText: { flex: 1, fontSize: FontSize.body, color: Colors.light.text },
   buttonRow: { flexDirection: 'row', gap: 10, marginTop: 4 },
-});
+}));

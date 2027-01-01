@@ -1,7 +1,6 @@
 import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   View,
-  StyleSheet,
   ScrollView,
   TextInput,
   Pressable,
@@ -19,7 +18,7 @@ import AppBar from '@/components/ui/AppBar';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import { useHardwareBack } from '@/components/navigation/tabBar';
 import { useProductSearch } from '@/hooks/useProducts';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 /**
  * Quick Sell — 2-second sale capture at the counter.
@@ -671,7 +670,7 @@ export default function QuickSellScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: Colors.light.surface },
   scrollContent: { padding: 16, paddingBottom: 32 },
 
@@ -815,4 +814,4 @@ const styles = StyleSheet.create({
   batchNumber: { fontSize: FontSize.body, fontWeight: '700', color: Colors.light.text },
   batchMeta: { fontSize: FontSize.small, color: Colors.light.textMuted, marginTop: 2 },
   batchEmptyTag: { fontSize: FontSize.small, fontWeight: '700', color: Colors.light.textMuted, textTransform: 'uppercase' },
-});
+}));

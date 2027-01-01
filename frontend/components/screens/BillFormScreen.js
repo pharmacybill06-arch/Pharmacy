@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
-  StyleSheet,
   ScrollView,
   Pressable,
   Platform,
@@ -26,7 +25,7 @@ import { PACK_LABELS, BASE_UNITS, capitalize } from '@/constants/units';
 import { useAuth } from '@/contexts/AuthContext';
 import { checkBillHeader, isExpiryBeforeInvoice, DATE_MESSAGES } from '@/utils/dateRules';
 import { isFlaggedPending } from '@/components/bill-form/review';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 const REVIEW_COLUMNS = [
   { key: 'name', label: 'ITEM NAME', width: 230 },
@@ -735,7 +734,7 @@ export default function BillFormScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   billPhotoWrap: {
     height: 180,
     borderRadius: Radius.md,
@@ -1252,4 +1251,4 @@ const styles = StyleSheet.create({
     color: Colors.light.primary,
     flex: 1,
   },
-});
+}));

@@ -1,7 +1,6 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import {
   View,
-  StyleSheet,
   TextInput,
   FlatList,
   ScrollView,
@@ -14,7 +13,7 @@ import { ThemedText } from '@/components/themed-text';
 import BottomInsetSpacer from '@/components/ui/BottomInsetSpacer';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useProductSearch, useProductAutofill } from '@/hooks/useProducts';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 /**
  * Autocomplete Suggestion Item
@@ -345,7 +344,7 @@ export function ProductAutocompleteModal({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     position: 'relative',
     zIndex: 100,
@@ -559,4 +558,4 @@ const styles = StyleSheet.create({
     marginTop: 12,
     textAlign: 'center',
   },
-});
+}));

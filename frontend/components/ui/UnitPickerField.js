@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Pressable, Modal, ScrollView } from 'react-native';
+import { View, Pressable, Modal, ScrollView } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import BottomInsetSpacer from '@/components/ui/BottomInsetSpacer';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { capitalize } from '@/constants/units';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 /**
  * UnitPickerField — label + tappable pill showing the current value, opens a bottom
@@ -56,7 +56,7 @@ export default function UnitPickerField({ label, value, options, onChange, place
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1 },
   label: {
     fontSize: FontSize.small, fontWeight: '700', color: Colors.light.textMuted, textTransform: 'uppercase',
@@ -83,4 +83,4 @@ const styles = StyleSheet.create({
   optionRowSelected: { backgroundColor: Colors.light.primaryLight },
   optionText: { fontSize: FontSize.body, fontWeight: '600', color: Colors.light.textMuted },
   optionTextSelected: { color: Colors.light.primary, fontWeight: '700' },
-});
+}));

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, View, Text, TouchableOpacity, StyleSheet, TextInput, ActivityIndicator, ScrollView } from 'react-native';
+import { Pressable, View, Text, TouchableOpacity, TextInput, ActivityIndicator, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter } from 'expo-router';
@@ -9,7 +9,7 @@ import Toast from '../ui/Toast';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import { formatDDMMYYYY } from '@/utils/dateFormat';
 import { useStatusBar } from '@/hooks/use-status-bar';
-import { Colors, FontSize, Radius } from '@/constants/theme';
+import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 export default function ProfileScreen() {
   useStatusBar('light');
@@ -247,7 +247,7 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     flex: 1,
     backgroundColor: Colors.light.surface,
@@ -443,4 +443,4 @@ const styles = StyleSheet.create({
   bottomPadding: {
     height: 20,
   },
-});
+}));
