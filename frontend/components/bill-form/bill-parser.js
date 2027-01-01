@@ -772,6 +772,9 @@ function formatItems(items) {
     batchNumber: sanitizeText(item.batchNumber || undefined),
     expiryDate: sanitizeText(item.expiryDate || undefined),
     quantity: Number(item.quantity) || 0,
+    freeQuantity: item.freeQuantity ?? undefined,
+    linePrice: item.linePrice || undefined,
+    linePriceRead: item.linePriceRead || undefined,
     humanVerified: item.humanVerified === true,
     needsReview: item.needsReview === true || !item.name || !item.batchNumber || !item.expiryDate || !item.quantity,
     reviewReason: item.reviewReason || [

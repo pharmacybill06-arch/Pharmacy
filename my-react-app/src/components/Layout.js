@@ -6,7 +6,7 @@ import ShopLogo from './ShopLogo';
 import { useAuth } from '../contexts/AuthContext';
 import {
   LayoutDashboard, ScanLine, FileText, Package, Truck,
-  Receipt, Warehouse, User, LogOut, Menu, X, Store, Clock, Mail, Wallet, CalendarClock, IndianRupee, ShoppingCart, HeartPulse, Download, Undo2
+  Receipt, Warehouse, User, LogOut, Menu, X, Store, Clock, Mail, Wallet, CalendarClock, ListChecks, IndianRupee, ShoppingCart, HeartPulse, Download, Undo2
 } from 'lucide-react';
 
 const navItems = [
@@ -23,6 +23,7 @@ const navItems = [
   { to: '/invoices', icon: Receipt, label: 'Sales Invoices' },
   { to: '/inventory', icon: Warehouse, label: 'Inventory' },
   { to: '/expiry', icon: CalendarClock, label: 'Expiry' },
+  { to: '/price-report', icon: ListChecks, label: 'Bill Price Report' },
   { to: '/purchase-returns', icon: Undo2, label: 'Purchase Returns' },
   { to: '/patients', icon: HeartPulse, label: 'Refill Reminders' },
   { to: '/exports', icon: Download, label: 'Export Data' },

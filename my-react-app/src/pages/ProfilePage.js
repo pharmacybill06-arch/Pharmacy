@@ -14,6 +14,7 @@ export default function ProfilePage() {
   const [form, setForm] = useState({
     name: user?.name || '',
     email: user?.email || '',
+    netRateExcludesGst: user?.netRateExcludesGst === true,
   });
   const [saving, setSaving] = useState(false);
 
@@ -98,6 +99,13 @@ export default function ProfilePage() {
               <label className="form-label">Phone Number</label>
               <input className="form-input" value={user?.phone || ''} disabled style={{ background: '#f3f4f6' }} />
               <p style={{ fontSize: 12, color: '#6b7280', marginTop: 4 }}>Phone number cannot be changed</p>
+            </div>
+            <div className="form-group">
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 14 }}>
+                <input type="checkbox" checked={form.netRateExcludesGst} onChange={e => updateField('netRateExcludesGst', e.target.checked)} />
+                Net rate GST ke bina dikhao
+              </label>
+              <p style={{ fontSize: 12, color: '#6b7280', marginTop: 4 }}>GST registration ke baad on karein. Abhi net rate me GST juda hai.</p>
             </div>
           </div>
         </div>

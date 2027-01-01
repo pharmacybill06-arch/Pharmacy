@@ -168,6 +168,7 @@ export default function RootLayout() {
                 <Stack.Screen name="exports" options={{ headerShown: false, title: 'Export Data' }} />
                 <Stack.Screen name="expiry" options={{ headerShown: false, title: 'Needs Attention' }} />
                 <Stack.Screen name="expiry-report" options={{ headerShown: false, title: 'Expiry Report' }} />
+                <Stack.Screen name="price-report" options={{ headerShown: false, title: 'Bill Price Report' }} />
                 <Stack.Screen name="purchase-returns" options={{ headerShown: false, title: 'Purchase Returns' }} />
                 <Stack.Screen name="patients" options={{ headerShown: false }} />
                 <Stack.Screen name="invoices" options={{ headerShown: false }} />

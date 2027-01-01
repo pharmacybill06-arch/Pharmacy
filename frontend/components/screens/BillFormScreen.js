@@ -5,6 +5,7 @@ import {
   Pressable,
   Platform,
   TextInput,
+  Keyboard,
   KeyboardAvoidingView,
   Image,
   Modal,
@@ -25,6 +26,9 @@ import { PACK_LABELS, BASE_UNITS, capitalize } from '@/constants/units';
 import { useAuth } from '@/contexts/AuthContext';
 import { checkBillHeader, isExpiryBeforeInvoice, DATE_MESSAGES } from '@/utils/dateRules';
 import { isFlaggedPending } from '@/components/bill-form/review';
+import LinePricePanel from '@/components/bill-form/LinePricePanel';
+import BillTotalCheck from '@/components/bill-form/BillTotalCheck';
+import { checkLine, withAmountBasis } from '@/utils/linePrice';
 import { Colors, FontSize, Radius, themedStyles } from '@/constants/theme';
 
 const REVIEW_COLUMNS = [
@@ -50,12 +54,14 @@ const REVIEW_TABLE_WIDTH = REVIEW_COLUMNS.reduce((sum, column) => sum + column.w
 /**
  * Item Row Component for column-based human review
  */
-const ItemReviewRow = React.forwardRef(({ item, index, onUpdateCell, onVerify, onRemove, invoiceDate, editMode }, ref) => {
+const ItemReviewRow = React.forwardRef(({ item, index, onUpdateCell, onVerify, onRemove, invoiceDate, editMode, onUpdatePrice, previousMrp, excludeGst, amountBasis }, ref) => {
   const isVerified = item.humanVerified === true;
   // Only rows the AI doubted get a check, and never while editing a saved bill.
   const showCheck = !editMode && item.needsReview === true;
   const needsReview = !editMode && isFlaggedPending(item);
   const [unitsExpanded, setUnitsExpanded] = useState(false);
+  // Prices are checked while reviewing a new bill; a saved bill is edited line by line elsewhere
+  const priceCheck = editMode ? null : checkLine({ ...item.linePrice, quantity: item.quantity, freeQuantity: item.freeQuantity, amountBasis });
 
   // Dual-unit capture (P3) — confirmed value if the row's been touched, else the
   // OCR auto-suggestion. Never silently trusted: the pharmacist opens this panel to
@@ -70,7 +76,7 @@ const ItemReviewRow = React.forwardRef(({ item, index, onUpdateCell, onVerify, o
     <View
       style={[
         styles.reviewRow,
-        needsReview && styles.reviewRowNeedsCheck,
+        (needsReview || priceCheck?.status === 'fail') && styles.reviewRowNeedsCheck,
       ]}
     >
       {REVIEW_COLUMNS.map((column) => {
@@ -207,6 +213,17 @@ const ItemReviewRow = React.forwardRef(({ item, index, onUpdateCell, onVerify, o
       })}
     </View>
 
+    {priceCheck && (
+      <LinePricePanel
+        item={item}
+        check={priceCheck}
+        previousMrp={previousMrp}
+        excludeGst={excludeGst}
+        amountBasis={amountBasis}
+        onChange={(field, value) => onUpdatePrice(index, field, value)}
+      />
+    )}
+
     {/* Warning only, never a block: a short-dated or wrongly-read expiry */}
     {isExpiryBeforeInvoice(item.expiryDate, invoiceDate) && (
       <View style={styles.expiryWarning}>
@@ -271,6 +288,9 @@ export default function BillFormScreen({
   imageQualityWarning = null,
   headerUncertainFields = [],
   onUpdateItemCell,
+  // Prices of a line: (index, field, text); previousMrps: same order as formData.items
+  onUpdateItemPrice,
+  previousMrps = [],
   onRemoveItem,
   onVerifyItem,
   // Distributor-related props
@@ -300,9 +320,40 @@ export default function BillFormScreen({
   const insets = useSafeAreaInsets();
   const scrollRef = useRef(null);
   const rowRefs = useRef({});
+  const scrollY = useRef(0);
   const [itemsSectionKey, setItemsSectionKey] = useState(0);
 
+  // While typing, only Save stays above the keyboard, and the field comes up to where it can
+  // be seen along with the check under it: together the buttons and keyboard used to cover both.
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+  useEffect(() => {
+    let timer;
+    const shown = Keyboard.addListener('keyboardDidShow', () => {
+      setKeyboardOpen(true);
+      timer = setTimeout(() => {
+        const input = TextInput.State.currentlyFocusedInput();
+        const scroll = scrollRef.current;
+        if (!input || !scroll?.measureInWindow) return;
+        scroll.measureInWindow((_x, top, _w, visible) => {
+          input.measureInWindow((_ix, y, _iw, height) => {
+            if (y >= top && y + height + 80 <= top + visible) return;
+            scroll.scrollTo({ y: Math.max(0, scrollY.current + y - top - 40), animated: true });
+          });
+        });
+      }, 200); // after the list has shrunk
+    });
+    const hidden = Keyboard.addListener('keyboardDidHide', () => setKeyboardOpen(false));
+    return () => {
+      clearTimeout(timer);
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
+
   const itemCount = formData.items?.length || 0;
+  const amountBasis = withAmountBasis(
+    (formData.items || []).map((item) => ({ ...item.linePrice, quantity: item.quantity }))
+  )[0]?.amountBasis;
   const flaggedCount = editMode ? 0 : (formData.items || []).filter((item) => item.needsReview === true).length;
   const pendingReviewCount = editMode ? 0 : (formData.items || []).filter(isFlaggedPending).length;
 
@@ -338,11 +389,13 @@ export default function BillFormScreen({
 
         <KeyboardAvoidingView
           style={styles.keyboardView}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          behavior={Platform.OS === 'ios' ? 'padding' : keyboardOpen ? 'height' : undefined}
           keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         >
         <ScrollView
           ref={scrollRef}
+          onScroll={(e) => { scrollY.current = e.nativeEvent.contentOffset.y; }}
+          scrollEventThrottle={16}
           contentContainerStyle={[styles.scrollContent, { paddingBottom: 160 + insets.bottom }]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
@@ -607,6 +660,7 @@ export default function BillFormScreen({
                 />
               </View>
             </View>
+            {!editMode && <BillTotalCheck items={formData.items} total={formData.grandTotal} />}
           </CollapsibleSection>
 
           {/* Items Section */}
@@ -667,6 +721,10 @@ export default function BillFormScreen({
                         item={item}
                         index={index}
                         onUpdateCell={onUpdateItemCell}
+                        onUpdatePrice={onUpdateItemPrice}
+                        previousMrp={previousMrps[index]}
+                        excludeGst={user?.netRateExcludesGst === true}
+                        amountBasis={amountBasis}
                         onVerify={onVerifyItem}
                         onRemove={onRemoveItem}
                         invoiceDate={formData.invoiceDate}
@@ -695,14 +753,14 @@ export default function BillFormScreen({
         </ScrollView>
 
         {/* Sticky Bottom Actions */}
-        <View style={[styles.stickyActions, { paddingBottom: 16 + insets.bottom }]}>
+        <View style={[styles.stickyActions, { paddingBottom: 16 + (keyboardOpen ? 0 : insets.bottom) }]}>
           <PrimaryButton
             title={submitTitle}
             icon={headerOk ? 'check-circle-outline' : 'error-outline'}
             onPress={onSubmit}
           />
           
-          {onSaveDraft && (
+          {onSaveDraft && !keyboardOpen && (
             <>
               <View style={styles.buttonSpacer} />
               <SecondaryButton
@@ -713,7 +771,7 @@ export default function BillFormScreen({
             </>
           )}
           
-          {onCancel && (
+          {onCancel && !keyboardOpen && (
             <>
               <View style={styles.buttonSpacer} />
               <SecondaryButton title="Cancel" onPress={onCancel} />

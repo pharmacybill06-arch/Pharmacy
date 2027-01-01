@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, View, Text, TouchableOpacity, TextInput, ActivityIndicator, ScrollView } from 'react-native';
+import { Pressable, View, Text, TouchableOpacity, TextInput, ActivityIndicator, ScrollView, Switch } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter } from 'expo-router';
@@ -51,6 +51,19 @@ export default function ProfileScreen() {
       showToast(error.message || 'Profile update nahi hua', 'error', 'Error');
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const [savingGst, setSavingGst] = useState(false);
+  const toggleNetRateGst = async (value) => {
+    setSavingGst(true);
+    try {
+      await authApi.updateProfile(user.id, { netRateExcludesGst: value });
+      await updateUser({ netRateExcludesGst: value });
+    } catch (error) {
+      showToast(error.message || 'Setting save nahi hui', 'error', 'Error');
+    } finally {
+      setSavingGst(false);
     }
   };
 
@@ -185,6 +198,25 @@ export default function ProfileScreen() {
               )}
             </Pressable>
           )}
+        </View>
+
+        {/* Bill settings */}
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>Bill Settings</Text>
+          <View style={styles.settingRow}>
+            <View style={styles.fieldContent}>
+              <Text style={styles.settingLabel}>Net rate GST ke bina dikhao</Text>
+              <Text style={styles.settingHint}>GST registration ke baad on karein. Abhi net rate me GST juda hai.</Text>
+            </View>
+            <Switch
+              accessibilityLabel="Net rate GST ke bina dikhao"
+              value={user?.netRateExcludesGst === true}
+              onValueChange={toggleNetRateGst}
+              disabled={savingGst}
+              trackColor={{ false: Colors.light.borderStrong, true: Colors.light.primary }}
+              thumbColor={Colors.light.white}
+            />
+          </View>
         </View>
 
         {/* Stats Card */}
@@ -387,6 +419,9 @@ const styles = themedStyles(() => ({
     marginTop: 3,
     fontStyle: 'italic',
   },
+  settingRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  settingLabel: { fontSize: FontSize.body, fontWeight: '600', color: Colors.light.text },
+  settingHint: { fontSize: FontSize.small, color: Colors.light.textMuted, marginTop: 4 },
   saveButton: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -23,6 +23,7 @@ const GROUPS = [
       { title: 'Distributors', icon: 'business', to: '/distributors' },
       { title: 'Returns', icon: 'assignment-return', to: '/purchase-returns' },
       { title: 'Expiry Report', icon: 'event-note', to: '/expiry-report' },
+      { title: 'Bill Price Report', icon: 'fact-check', to: '/price-report' },
     ],
   },
   {

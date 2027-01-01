@@ -12,6 +12,7 @@ const {
   mergeParsedBill,
   parseJsonResponse,
   reconcileItemPasses,
+  splitLinePrice,
 } = require('./aiService');
 
 const API_URL = 'https://api.openai.com/v1/chat/completions';
@@ -28,6 +29,9 @@ const MAX_LOG_CHARS = Number(process.env.OPENAI_LOG_MAX_CHARS || 20000);
  * model is already looking at in the image.
  */
 const MAX_HINT_CHARS = Number(process.env.OPENAI_VISION_HINT_MAX_CHARS || 4000);
+
+// Six price fields per row make the item table longer; a 40 line bill must not be cut off.
+const ITEMS_MAX_TOKENS = 16000;
 
 /**
  * Item-table double-read mode:
@@ -121,6 +125,12 @@ async function chatCompletion(messages, model, maxTokens = 4096, temperature = 0
   return { content: body.choices?.[0]?.message?.content || '', cost };
 }
 
+/** Item rows of one pass, with the price columns moved into `linePrice`. */
+function itemRows(content) {
+  const items = parseJsonResponse(content)?.items;
+  return Array.isArray(items) ? items.map(splitLinePrice) : items;
+}
+
 /**
  * Does a single item-table read need a second opinion? A confirmation pass costs as much
  * as the first read, so only spend it when the first read actually signals trouble:
@@ -134,7 +144,6 @@ function needsConfirmationPass(items) {
     it?._uncertain_expiryDate ||
     it?._uncertain_quantity ||
     it?._uncertain_freeQuantity ||
-    it?._uncertain_rate ||
     !it?.name ||
     it?.quantity == null ||
     // Row numbering that doesn't march 1,2,3... is the classic row-shift symptom.
@@ -193,29 +202,29 @@ async function parseImageWithOpenAIVision(base64Image, mimeType = 'image/jpeg', 
 
   if (DOUBLE_READ_MODE === 'always') {
     const [resA, resB] = await Promise.all([
-      chatCompletion(itemsMessages, VISION_MODEL, 8192, 0, 'items pass A'),
-      chatCompletion(itemsMessages, VISION_MODEL, 8192, 0, 'items pass B'),
+      chatCompletion(itemsMessages, VISION_MODEL, ITEMS_MAX_TOKENS, 0, 'items pass A'),
+      chatCompletion(itemsMessages, VISION_MODEL, ITEMS_MAX_TOKENS, 0, 'items pass B'),
     ]);
     costs.push(resA.cost, resB.cost);
     console.log(`[OpenAIService] Item-table pass A response:\n${truncateForLog(resA.content)}`);
     console.log(`[OpenAIService] Item-table pass B response:\n${truncateForLog(resB.content)}`);
     reconciledItems = reconcileItemPasses(
-      parseJsonResponse(resA.content)?.items,
-      parseJsonResponse(resB.content)?.items
+      itemRows(resA.content),
+      itemRows(resB.content)
     );
   } else {
-    const resA = await chatCompletion(itemsMessages, VISION_MODEL, 8192, 0, 'items pass A');
+    const resA = await chatCompletion(itemsMessages, VISION_MODEL, ITEMS_MAX_TOKENS, 0, 'items pass A');
     costs.push(resA.cost);
     console.log(`[OpenAIService] Item-table pass A response:\n${truncateForLog(resA.content)}`);
-    const itemsA = parseJsonResponse(resA.content)?.items;
+    const itemsA = itemRows(resA.content);
 
     if (DOUBLE_READ_MODE !== 'never' && needsConfirmationPass(itemsA)) {
       // The prompt+image prefix is identical to pass A, so this sequential call also
       // picks up OpenAI's automatic prompt-cache discount on the input.
-      const resB = await chatCompletion(itemsMessages, VISION_MODEL, 8192, 0, 'items pass B (confirmation)');
+      const resB = await chatCompletion(itemsMessages, VISION_MODEL, ITEMS_MAX_TOKENS, 0, 'items pass B (confirmation)');
       costs.push(resB.cost);
       console.log(`[OpenAIService] Item-table pass B response:\n${truncateForLog(resB.content)}`);
-      reconciledItems = reconcileItemPasses(itemsA, parseJsonResponse(resB.content)?.items);
+      reconciledItems = reconcileItemPasses(itemsA, itemRows(resB.content));
     } else {
       reconciledItems = itemsA;
     }

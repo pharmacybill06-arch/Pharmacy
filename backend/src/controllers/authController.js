@@ -55,6 +55,7 @@ function publicUser(user) {
     name: user.name,
     shopName: user.shopName,
     email: user.email,
+    netRateExcludesGst: user.netRateExcludesGst,
     createdAt: user.createdAt,
     branding: brandingService.toBranding(user),
   };
@@ -322,13 +323,14 @@ exports.updateProfile = async (req, res) => {
       }
     }
 
-    const { shopName: newShopName } = req.body;
+    const { shopName: newShopName, netRateExcludesGst } = req.body;
 
     const updatedUser = await withRetry(() => brandingService.applyChange(userId, {
       name: name !== undefined ? name : user.name,
       email: email !== undefined ? email : user.email,
       // A shop that has a name can change it but not blank it
-      shopName: String(newShopName || '').trim() || user.shopName
+      shopName: String(newShopName || '').trim() || user.shopName,
+      ...(typeof netRateExcludesGst === 'boolean' && { netRateExcludesGst })
     }));
 
     res.json({
