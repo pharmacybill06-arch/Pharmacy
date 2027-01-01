@@ -1,5 +1,6 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Tabs, useRouter, useSegments } from 'expo-router';
+import { themedScreen } from '@/components/branding/ShopThemeProvider';
 import { useAuth } from '@/contexts/AuthContext';
 import { useEffect } from 'react';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
@@ -15,8 +16,10 @@ const TABS = [
   { name: 'more', title: 'More', icon: 'menu' },
 ];
 
+let setupOpenedFor = null; // shop id; the signup step opens once
+
 function TabLayout() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading, updateUser } = useAuth();
   const router = useRouter();
   const segments = useSegments();
   const tabBarStyle = useTabBarStyle();
@@ -32,8 +35,14 @@ function TabLayout() {
     } else if (isAuthenticated && inAuthGroup) {
       // Redirect to tabs if authenticated and in auth screens
       router.replace('/(tabs)');
+    } else if (user?.justSignedUp && setupOpenedFor !== user.id) {
+      setupOpenedFor = user.id;
+      // New shop: address, logo and colour. Can be skipped; later it is in More.
+      updateUser({ justSignedUp: false });
+      router.push({ pathname: '/branding', params: { setup: '1' } });
     }
-  }, [isAuthenticated, isLoading, segments]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, isLoading, segments, user?.justSignedUp]);
 
   if (isLoading) {
     return (
@@ -57,7 +66,7 @@ function TabLayout() {
       tabBar={(props) => <SetuTabBar {...props} />}
       // The bar already clears the phone's gesture area. A provider per screen measures
       // the space left above the bar, so screens add bottom padding only when it is hidden.
-      screenLayout={({ children }) => <SafeAreaProvider>{children}</SafeAreaProvider>}
+      screenLayout={({ children }) => <SafeAreaProvider>{themedScreen({ children })}</SafeAreaProvider>}
     >
       {TABS.map((tab) => (
         <Tabs.Screen

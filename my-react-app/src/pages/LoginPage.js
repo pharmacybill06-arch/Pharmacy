@@ -1,5 +1,4 @@
 import React, { useState, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { authApi, setAuthToken } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { APP_NAME } from '../constants/brand';
@@ -8,7 +7,6 @@ import toast from 'react-hot-toast';
 
 export default function LoginPage() {
   const { login, sessionNotice } = useAuth();
-  const navigate = useNavigate();
   const [step, setStep] = useState('phone'); // phone | otp | signup
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
@@ -98,8 +96,8 @@ export default function LoginPage() {
         ? await authApi.updateProfile(verifiedUser.id, { name, shopName })
         : await authApi.verifyOtp(phone, otp.join(''), name, shopName);
       toast.success('Account created successfully!');
-      login(result.user, verifiedUser?.token || result.token);
-      navigate('/branding?setup=1', { replace: true }); // address, logo and colour; can be skipped
+      // justSignedUp: App.js opens the address, logo and colour step next (it can be skipped)
+      login({ ...result.user, justSignedUp: true }, verifiedUser?.token || result.token);
     } catch (err) {
       toast.error(err.message || 'Signup failed');
     } finally {

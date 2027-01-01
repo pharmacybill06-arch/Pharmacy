@@ -62,6 +62,7 @@ export default function ProfileScreen() {
     setConfirmLogout(false);
     setIsLoggingOut(true);
     await logout();
+    if (router.canDismiss()) router.dismissAll(); // no screen of this shop stays open under login
     router.replace('/auth/login');
   };
 

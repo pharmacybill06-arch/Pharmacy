@@ -1,5 +1,4 @@
-import React, { createContext, useContext } from 'react';
-import { Stack } from 'expo-router';
+import React, { createContext, Fragment, useContext } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { setShopTheme } from '@/constants/theme';
 import { getBranding } from '@/constants/brandThemes';
@@ -16,8 +15,20 @@ export default function ShopThemeProvider({ children }) {
   return <ThemeKeyContext.Provider value={key}>{children}</ThemeKeyContext.Provider>;
 }
 
-/** The app's screens, drawn afresh when the colour changes so no screen keeps the old one. */
-export function ThemedStack(props) {
-  return <Stack key={useContext(ThemeKeyContext)} {...props} />;
+/**
+ * screenLayout for every navigator: draws a screen afresh when the colour changes, so none
+ * keeps the old one. Only the screen, never the navigator: remounting a navigator loses the
+ * user's place (a login could land back on the login page).
+ */
+export function themedScreen({ children }) {
+  return <ThemedScreen>{children}</ThemedScreen>;
 }
-ThemedStack.Screen = Stack.Screen;
+
+function ThemedScreen({ children }) {
+  return <Fragment key={useContext(ThemeKeyContext)}>{children}</Fragment>;
+}
+
+/** For screens that hold another navigator; that navigator uses themedScreen itself. */
+export function plainScreen({ children }) {
+  return children;
+}

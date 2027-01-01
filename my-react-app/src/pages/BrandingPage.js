@@ -79,7 +79,7 @@ export default function BrandingPage() {
     setBusy(true);
     try {
       const { branding } = await brandingApi.update(user.id, form);
-      updateUser({ ...user, shopName: branding.shopName, branding });
+      updateUser({ ...user, shopName: branding.shopName, branding, justSignedUp: false });
       toast.success('Pharmacy Branding saved');
       if (setup) navigate('/', { replace: true });
     } catch (err) {
@@ -136,7 +136,7 @@ export default function BrandingPage() {
           </div>
           <div role="radiogroup" aria-label="Logo" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 12 }}>
             {READY_LOGOS.map(([key, label]) => tile(key, label, key === 'name'
-              ? <strong style={{ color: theme.primary, fontSize: 13 }}>{preview.shopName}</strong>
+              ? <strong style={{ color: theme.primary, fontSize: 13, lineHeight: 1.3, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{preview.shopName}</strong>
               : <ShopLogo branding={{ ...preview, logoStyle: key }} size={48} />))}
             {form.logoPath && tile('upload', 'My logo', <ShopLogo branding={{ ...preview, logoStyle: 'upload' }} size={52} />)}
           </div>

@@ -112,13 +112,10 @@ export default function OtpScreen() {
       
       if (response.success) {
         // Store user in auth context
-        const ok = await login(response.user, response.token);
+        // justSignedUp: the tabs layout opens the address, logo and colour step next
+        const ok = await login({ ...response.user, justSignedUp: !!response.isNewUser }, response.token);
         if (!ok) throw new Error('Login nahi hua. Dobara try karein.');
-        
-        // Navigate to main app
-        router.replace('/(tabs)');
-        // New shop: address, logo and colour next. Skippable, and later in More.
-        if (response.isNewUser) router.push({ pathname: '/branding', params: { setup: '1' } });
+        // app/auth/_layout.js opens the main app now
       }
     } catch (err) {
       setError(err.message || 'OTP galat hai. Dobara try karein.');
