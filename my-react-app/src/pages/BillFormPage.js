@@ -1,16 +1,31 @@
-import React, { useState, useEffect } from 'react';
+import React, { Fragment, useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { billApi, distributorApi, productApi, gstinApi, ledgerApi } from '../services/api';
 import { Save, Plus, Trash2, Loader, Check, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { checkLine, checkBillTotal, mrpWarning, rateSummary, costSummary, withAmountBasis } from '../utils/linePrice';
 import { checkBillHeader, isExpiryBeforeInvoice, toIso, DATE_MESSAGES } from '../utils/dateRules';
 
 const emptyItem = {
   name: '', manufacturer: '', batchNumber: '', expiryDate: '',
   hsnCode: '', quantity: 1, freeQuantity: 0, unit: 'pcs',
-  mrp: '', rate: '', gstPercent: '', discount: '', itemTotal: '',
+  mrp: '', rate: '', gstPercent: '', discountPercent: '', schemePercent: '', lineAmount: '',
 };
+
+// Prices as printed on the bill, in table order
+const PRICE_COLUMNS = [
+  { key: 'mrp', label: 'MRP', width: 80 },
+  { key: 'rate', label: 'Rate', width: 80 },
+  { key: 'discountPercent', label: 'Disc %', width: 60 },
+  { key: 'schemePercent', label: 'Scheme %', width: 60 },
+  { key: 'gstPercent', label: 'GST %', width: 60 },
+  { key: 'lineAmount', label: 'Amount', width: 90 },
+];
+const pricesOf = (item) => Object.fromEntries(PRICE_COLUMNS.map(({ key }) => [key, item[key] ?? '']));
+
+/** What the server saves: prices travel in linePrice, apart from the other item fields. */
+const toSavedItem = ({ fromScan, reviewReason, ...item }) => ({ ...item, linePrice: pricesOf(item) });
 
 export default function BillFormPage() {
   const { user } = useAuth();
@@ -119,9 +134,7 @@ export default function BillFormPage() {
         name: product.name,
         manufacturer: product.manufacturer || item.manufacturer,
         hsnCode: product.hsnCode || item.hsnCode,
-        mrp: product.defaultMrp || item.mrp,
-        rate: product.defaultRate || product.sellingRate || item.rate,
-        gstPercent: product.gstPercent || item.gstPercent,
+        // Prices stay as printed on this bill; the catalog's are not this bill's
       };
     }));
     setSearchResults([]);
@@ -152,7 +165,9 @@ export default function BillFormPage() {
         subtotal: toStr(parsedData.subtotal),
         cgst: toStr(parsedData.cgst),
         sgst: toStr(parsedData.sgst),
-        grandTotal: toStr(parsedData.grandTotal ?? parsedData.grand_total ?? parsedData.total),
+        // Always typed by the user from the bill, never pre-filled from a scan or a file.
+        // A draft brings back the total the user had typed.
+        grandTotal: draftId ? toStr(parsedData.grandTotal) : '',
         paymentType: parsedData.paymentType || 'credit',
       }));
 
@@ -168,11 +183,10 @@ export default function BillFormPage() {
           quantity: item.quantity ?? item.qty ?? 1,
           freeQuantity: item.freeQuantity ?? item.free_quantity ?? item.free ?? 0,
           unit: item.unit || 'pcs',
-          mrp: toStr(item.mrp),
-          rate: toStr(item.rate || item.price),
-          gstPercent: toStr(item.gstPercent ?? item.gst_percent ?? item.gst),
-          discount: toStr(item.discount),
-          itemTotal: toStr(item.itemTotal ?? item.item_total ?? item.amount ?? item.total),
+          // Only what was read from the price columns of a bill; linePriceRead is the AI's
+          // first reading and is never edited
+          ...Object.fromEntries(PRICE_COLUMNS.map(({ key }) => [key, toStr(item.linePrice?.[key])])),
+          linePriceRead: item.linePriceRead,
           // Scanned rows the AI doubted get a check (never blocks saving)
           fromScan: true,
           humanVerified: false,
@@ -191,23 +205,15 @@ export default function BillFormPage() {
     setItems(prev => prev.map((item, i) => {
       if (i !== index) return item;
       const updated = { ...item, [field]: value };
-      if (item.fromScan) updated.humanVerified = true; // the user edited it, so they have seen it
-      // Auto-calc item total (pre-tax: qty × rate × (1 - disc%))
-      if (['quantity', 'rate', 'discount', 'gstPercent'].includes(field)) {
-        const qty = parseFloat(updated.quantity) || 0;
-        const rate = parseFloat(updated.rate) || 0;
-        const disc = parseFloat(updated.discount) || 0;
-        const base = qty * rate;
-        const afterDisc = base - (base * disc / 100);
-        updated.itemTotal = afterDisc.toFixed(2);
-      }
+      // The user edited the row, so they have seen it. Price cells have their own check.
+      if (item.fromScan && !PRICE_COLUMNS.some(({ key }) => key === field)) updated.humanVerified = true;
       return updated;
     }));
   };
 
   // Keyboard navigation for Excel-like feel
   const handleKeyDown = (e, rowIndex, field) => {
-    const cols = ['name', 'batchNumber', 'expiryDate', 'quantity', 'freeQuantity', 'rate', 'discount', 'gstPercent'];
+    const cols = ['name', 'batchNumber', 'expiryDate', 'quantity', 'freeQuantity', ...PRICE_COLUMNS.map(({ key }) => key)];
     const colIndex = cols.indexOf(field);
 
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
@@ -274,24 +280,23 @@ export default function BillFormPage() {
 
   // Real-time totals — always computed fresh from items
   const calculateTotals = () => {
-    let subtotal = 0;  // sum of (qty × rate × (1-disc%))
+    let subtotal = 0;  // sum of (qty × rate × (1-disc%) × (1-scheme%))
     let totalGst = 0;  // sum of per-item GST amounts
 
     items.forEach(item => {
       const qty = parseFloat(item.quantity) || 0;
       const rate = parseFloat(item.rate) || 0;
-      const disc = parseFloat(item.discount) || 0;
+      const disc = parseFloat(item.discountPercent) || 0;
+      const scheme = parseFloat(item.schemePercent) || 0;
       const gstPct = parseFloat(item.gstPercent) || 0;
 
-      const base = qty * rate;
-      const afterDisc = base - (base * disc / 100);
+      const afterDisc = qty * rate * (1 - disc / 100) * (1 - scheme / 100);
       subtotal += afterDisc;
       totalGst += afterDisc * gstPct / 100;
     });
 
     const cgst = totalGst / 2;
     const sgst = totalGst / 2;
-    const grandTotal = subtotal + totalGst;
     // Aggregate GST %: totalGst / subtotal × 100
     const aggGstPct = subtotal > 0 ? (totalGst / subtotal) * 100 : 0;
     const cgstPct = aggGstPct / 2;
@@ -305,7 +310,6 @@ export default function BillFormPage() {
       aggGstPct: aggGstPct % 1 === 0 ? aggGstPct.toFixed(0) : aggGstPct.toFixed(1),
       cgstPct: cgstPct % 1 === 0 ? cgstPct.toFixed(0) : cgstPct.toFixed(1),
       sgstPct: sgstPct % 1 === 0 ? sgstPct.toFixed(0) : sgstPct.toFixed(1),
-      grandTotal: grandTotal.toFixed(2),
     };
   };
 
@@ -320,8 +324,7 @@ export default function BillFormPage() {
         cgst: parseFloat(billData.cgstOverride || totals.cgst),
         sgst: parseFloat(billData.sgstOverride || totals.sgst),
         totalGst: parseFloat(totals.totalGst),
-        grandTotal: parseFloat(billData.grandTotalOverride || totals.grandTotal),
-        items: items.filter((item) => item.name.trim()),
+        items: items.filter((item) => item.name.trim()).map(toSavedItem),
         billType: 'purchase',
       };
       await billApi.saveDraft(user.id, draftData, ocrText || '', photoPath || '');
@@ -381,8 +384,7 @@ export default function BillFormPage() {
         cgst: parseFloat(billData.cgstOverride || totals.cgst),
         sgst: parseFloat(billData.sgstOverride || totals.sgst),
         totalGst: parseFloat(totals.totalGst),
-        grandTotal: parseFloat(billData.grandTotalOverride || totals.grandTotal),
-        items: items.filter(item => item.name.trim()).map(({ fromScan, reviewReason, ...item }) => item),
+        items: items.filter(item => item.name.trim()).map(toSavedItem),
         billType: 'purchase',
       };
 
@@ -424,6 +426,24 @@ export default function BillFormPage() {
   };
 
   const totals = calculateTotals();
+  const priceLines = withAmountBasis(items.map((item) => ({
+    ...pricesOf(item), quantity: item.quantity, freeQuantity: item.freeQuantity,
+  })));
+  const totalCheck = checkBillTotal(priceLines, billData.grandTotal);
+
+  // MRP the same batches had on earlier bills, for the "MRP alag hai" warning
+  const batchList = JSON.stringify(items.map(({ name, batchNumber }) => ({ name, batchNumber })));
+  const [previousMrps, setPreviousMrps] = useState({ key: '', mrps: [] });
+  useEffect(() => {
+    if (!user?.id || !/"batchNumber":"[^"]/.test(batchList)) return undefined;
+    let current = true;
+    const timer = setTimeout(() => {
+      billApi.getPreviousMrps(user.id, JSON.parse(batchList))
+        .then((res) => current && setPreviousMrps({ key: batchList, mrps: res.mrps || [] }))
+        .catch(() => {}); // only a warning: the bill can be saved without it
+    }, 600);
+    return () => { current = false; clearTimeout(timer); };
+  }, [user?.id, batchList]);
 
   return (
     <div>
@@ -536,26 +556,20 @@ export default function BillFormPage() {
                 <th>Qty</th>
                 <th>Free</th>
                 <th title="Qty + Free — what actually enters stock">Total</th>
-                <th>Rate</th>
-                <th>Disc %</th>
-                <th>GST %</th>
-                <th style={{ color: '#1d4ed8' }}>GST ₹</th>
-                <th>Total</th>
+                {PRICE_COLUMNS.map(({ key, label }) => <th key={key}>{label}</th>)}
                 <th></th>
               </tr>
             </thead>
             <tbody>
               {items.map((item, index) => {
-                const qty = parseFloat(item.quantity) || 0;
-                const rate = parseFloat(item.rate) || 0;
-                const disc = parseFloat(item.discount) || 0;
-                const gstPct = parseFloat(item.gstPercent) || 0;
-                const base = qty * rate;
-                const afterDisc = base - (base * disc / 100);
-                const gstAmt = afterDisc * gstPct / 100;
+                const line = priceLines[index];
+                const check = checkLine(line);
+                const failed = check.status === 'fail';
+                const warning = mrpWarning(item.mrp, previousMrps.key === batchList ? previousMrps.mrps[index] : null);
                 return (
-                <tr key={index} id={`bill-item-row-${index}`} title={(item.reviewReason || []).join(' • ') || undefined}
-                  style={{ background: isFlaggedPending(item) ? '#fef08a' : undefined }}>
+                <Fragment key={index}>
+                <tr id={`bill-item-row-${index}`} title={(item.reviewReason || []).join(' • ') || undefined}
+                  style={{ background: isFlaggedPending(item) ? '#fef08a' : failed ? '#FEF3C7' : undefined }}>
                   <td>{index + 1}</td>
                   <td style={{ position: 'relative' }}>
                     <input 
@@ -618,15 +632,12 @@ export default function BillFormPage() {
                   <td style={{ color: 'var(--primary)', fontWeight: 700, minWidth: 48 }}>
                     {(parseFloat(item.quantity) || 0) + (parseFloat(item.freeQuantity) || 0)}
                   </td>
-                  <td><input id={`input-${index}-rate`} className="form-input" type="number" min="0" value={item.rate} onChange={e => updateItem(index, 'rate', e.target.value)} onKeyDown={e => handleKeyDown(e, index, 'rate')} placeholder="0.00" style={{ width: 80 }} /></td>
-                  <td><input id={`input-${index}-discount`} className="form-input" type="number" min="0" max="100" value={item.discount} onChange={e => updateItem(index, 'discount', e.target.value)} onKeyDown={e => handleKeyDown(e, index, 'discount')} placeholder="0" style={{ width: 55 }} /></td>
-                  <td>
-                    <input id={`input-${index}-gstPercent`} className="form-input" type="number" min="0" max="100" value={item.gstPercent} onChange={e => updateItem(index, 'gstPercent', e.target.value)} onKeyDown={e => handleKeyDown(e, index, 'gstPercent')} placeholder="0" style={{ width: 55 }} />
-                  </td>
-                  <td style={{ color: '#1d4ed8', fontWeight: 600, minWidth: 60 }}>
-                    {gstAmt > 0 ? `₹${gstAmt.toFixed(2)}` : '—'}
-                  </td>
-                  <td style={{ fontWeight: 600 }}>₹{item.itemTotal || '0.00'}</td>
+                  {PRICE_COLUMNS.map(({ key, label, width }) => (
+                    <td key={key}>
+                      <input id={`input-${index}-${key}`} aria-label={label} className="form-input" type="number" min="0" step="any" value={item[key]}
+                        onChange={e => updateItem(index, key, e.target.value)} onKeyDown={e => handleKeyDown(e, index, key)} placeholder="-" style={{ width }} />
+                    </td>
+                  ))}
                   <td style={{ whiteSpace: 'nowrap' }}>
                     {item.fromScan && item.needsReview && (item.humanVerified
                       ? <Check size={15} style={{ color: '#059669', verticalAlign: 'middle' }} aria-label="Checked" />
@@ -639,6 +650,18 @@ export default function BillFormPage() {
                     </button>
                   </td>
                 </tr>
+                {check.status !== 'empty' && (
+                  <tr style={{ background: failed ? '#FEF3C7' : undefined }}>
+                    <td />
+                    <td colSpan={PRICE_COLUMNS.length + 7} style={{ fontSize: 12, paddingTop: 0 }}>
+                      <span style={{ fontWeight: 600 }}>{[rateSummary(line, { excludeGst: user?.netRateExcludesGst === true }), costSummary(line)].filter(Boolean).join(' · ')}</span>
+                      {[...check.reasons.map((r) => r.text), warning].filter(Boolean).map((text) => (
+                        <div key={text} style={{ color: '#92400E', marginTop: 2 }}>⚠ {text}</div>
+                      ))}
+                    </td>
+                  </tr>
+                )}
+                </Fragment>
                 );
               })}
             </tbody>
@@ -650,7 +673,6 @@ export default function BillFormPage() {
       <div className="card">
         <div className="card-header">
           <h3>Bill Summary</h3>
-          <span style={{ fontSize: 12, color: '#64748B' }}>Auto-calculated from items above</span>
         </div>
         <div className="card-body">
           <div className="bill-summary" style={{ maxWidth: 460, marginLeft: 'auto' }}>
@@ -728,23 +750,31 @@ export default function BillFormPage() {
 
             {/* Grand Total */}
             <div className="bill-summary-row total" style={{ alignItems: 'center' }}>
-              <span>Grand Total</span>
+              <label htmlFor="bill-grand-total">Grand Total (bill dekh ke daalein)</label>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>₹</span>
                 <input
                   className="form-input"
                   style={{ width: 110, textAlign: 'right', fontWeight: 700, fontSize: 15 }}
-                  value={billData.grandTotalOverride !== undefined ? billData.grandTotalOverride : totals.grandTotal}
-                  onChange={e => updateBillField('grandTotalOverride', e.target.value)}
-                  title="Edit to override calculated Grand Total"
+                  id="bill-grand-total"
+                  inputMode="decimal"
+                  placeholder="0.00"
+                  value={billData.grandTotal}
+                  onChange={e => updateBillField('grandTotal', e.target.value)}
                 />
               </div>
             </div>
 
-            {/* Live calculation indicator */}
-            <div style={{ textAlign: 'right', fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
-              ⟳ Updates live as you edit items above
-            </div>
+            {totalCheck.text && (
+              <div style={{
+                fontSize: 13, fontWeight: 600, marginTop: 8, borderRadius: 8, padding: '8px 12px',
+                ...(totalCheck.state === 'match' ? { color: '#047857', background: '#ECFDF5' }
+                  : totalCheck.state === 'diff' ? { color: '#92400E', background: '#FEF3C7' }
+                    : { color: '#475569', background: '#F1F5F9' }),
+              }}>
+                {totalCheck.text}
+              </div>
+            )}
           </div>
         </div>
       </div>

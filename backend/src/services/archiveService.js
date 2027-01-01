@@ -30,7 +30,7 @@ async function writeArchive(tx, { userId, entityType, entityId, data, reason }) 
 async function archiveBill(tx, { billId, reason = 'user_delete', entityType }) {
   const bill = await tx.bill.findUnique({
     where: { id: billId },
-    include: { items: true, allocations: true, editLogs: true, sale: true },
+    include: { items: { include: { linePrice: true } }, allocations: true, editLogs: true, sale: true },
   });
   if (!bill) return null;
   const record = await writeArchive(tx, {
@@ -50,7 +50,7 @@ async function archiveBill(tx, { billId, reason = 'user_delete', entityType }) {
 async function archiveBillItem(tx, { itemId, reason = 'user_delete' }) {
   const item = await tx.billItem.findUnique({
     where: { id: itemId },
-    include: { bill: { select: { userId: true, invoiceNumber: true } } },
+    include: { linePrice: true, bill: { select: { userId: true, invoiceNumber: true } } },
   });
   if (!item) return null;
   const record = await writeArchive(tx, {

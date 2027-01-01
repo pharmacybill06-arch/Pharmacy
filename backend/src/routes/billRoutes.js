@@ -35,6 +35,10 @@ router.post('/:billId/convert', billController.convertDraft);
 // Bills missing invoice number/date ("Needs details") — home badge + fill-in list
 router.get('/user/:userId/needs-details', billController.getBillsNeedingDetails);
 
+// Price check on scanned bills: earlier MRP of a batch, and the 14 day report
+router.post('/user/:userId/previous-mrps', billController.getPreviousMrps);
+router.get('/user/:userId/price-check-report', billController.getPriceCheckReport);
+
 // Get all bills for a user
 router.get('/user/:userId', billController.getUserBills);
 

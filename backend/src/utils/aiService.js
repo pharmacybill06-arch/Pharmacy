@@ -11,6 +11,7 @@
 const { inferPackUnits } = require('./unitInference');
 const { parseInvoiceDate } = require('./dateUtils');
 const { isFutureIst } = require('./istDate');
+const { PRICE_FIELDS, toNum, checkLine, withAmountBasis } = require('./linePrice');
 
 const MAX_AI_LOG_CHARS = Number(process.env.AI_LOG_MAX_CHARS || 20000);
 
@@ -84,6 +85,29 @@ function extractJsonObject(text) {
 }
 
 /**
+ * Prices as read from one item row. They travel in their own `linePrice` object and are
+ * never touched by the repair steps in normalizeBillData: those steps change qty, rate and
+ * amount until they agree, which would hide exactly the misreads the price check is for.
+ */
+function readLinePrice(raw = {}) {
+  const source = raw.linePrice || { ...raw, lineAmount: raw.lineAmount ?? raw.itemTotal ?? raw.amount ?? raw.amt };
+  const price = {};
+  for (const field of PRICE_FIELDS) price[field] = toNum(source[field]);
+  if (price.gstPercent === null) {
+    const cgst = toNum(source.cgstPercent);
+    const sgst = toNum(source.sgstPercent);
+    if (cgst !== null || sgst !== null) price.gstPercent = (cgst || 0) + (sgst || 0);
+  }
+  return price;
+}
+
+/** Move the price columns of a vision row into `linePrice`; the rest of the row stays as it was. */
+function splitLinePrice(row) {
+  const { mrp, rate, discountPercent, schemePercent, gstPercent, lineAmount, otherMrp, ...rest } = row || {};
+  return { ...rest, linePrice: readLinePrice({ mrp, rate, discountPercent, schemePercent, gstPercent, lineAmount }) };
+}
+
+/**
  * The standard OCR-text-to-JSON prompt used by the text parser.
  */
 function getOcrTextPrompt(ocrText) {
@@ -121,6 +145,7 @@ Schema:
       "rate": number|null,
       "discount": number|null,
       "discountPercent": number|null,
+      "schemePercent": number|null,
       "gstPercent": number|null,
       "sgstPercent": number|null,
       "cgstPercent": number|null,
@@ -152,8 +177,8 @@ STEP 1 - IDENTIFY THE TABLE HEADER ROW:
   * "Expiry" / "Exp" / "Exp Dt" → expiryDate
   * "Mfg" / "Manufacturer" / "Company" → manufacturer
   * "Qty" / "Quantity" → quantity
-  * "Free" / "Schm" / "Scheme" → freeQuantity
-  * "MRP" / "M.R.P" → mrp (Maximum Retail Price per unit)
+  * "Free" / "Schm" / "Scheme" → freeQuantity if it is a count of units, schemePercent if it is a percentage (e.g. "10%")
+  * "MRP" / "M.R.P" → mrp (Maximum Retail Price per unit). ONLY the column headed exactly "MRP". Ignore "OLD MRP" and "NPPA MRP" completely.
   * "Rate" / "Rt" / "Price" / "P.Rate" / "Pur Rate" / "Net Rate" → rate (per-unit selling/purchase price)
   * "Dis" / "Dis%" / "Disc" / "Disc%" / "Discount" → discountPercent (if %) or discount (if amount)
   * "GST%" / "Tax%" → gstPercent
@@ -174,7 +199,7 @@ STEP 3 - DISTINGUISH PRICE FIELDS PRECISELY (THIS IS THE MOST IMPORTANT STEP):
 - itemTotal = Line total amount from the "Amount" / "Amt" / "Net Amt" / "Value" column.
 - CRITICAL: Read each value from its OWN column. If header says "MRP" → mrp. If "Rate" → rate. If "Amt" → itemTotal.
 - If the bill has BOTH MRP and Rate columns, populate BOTH fields separately with exact values from each column.
-- If only ONE price column labeled "MRP" → put in mrp field AND copy to rate field.
+- If only ONE price column labeled "MRP" → put in mrp field only, rate = null.
 - If only ONE price column labeled "Rate"/"Price" → put in rate field only.
 - If only ONE price column labeled "Amount"/"Amt"/"Value" → put in itemTotal only.
 - NEVER put the line total into mrp or rate fields.
@@ -364,6 +389,9 @@ function normalizeBillData(parsed, sourceText = '') {
       sgstPercent: toNumber(it.sgstPercent ?? it.sgst),
       cgstPercent: toNumber(it.cgstPercent ?? it.cgst),
 
+      // Prices exactly as read, for the line check on the review screen
+      linePrice: readLinePrice(it),
+
       // Totals
       itemTotal: round2(itemTotal),
       __rawItemTotal: rawItemTotal,
@@ -480,6 +508,9 @@ function normalizeBillData(parsed, sourceText = '') {
       rate: item.rate || undefined,
       mrp: item.mrp || undefined,
       itemTotal: item.itemTotal || undefined,
+      // The AI's first reading, kept next to the editable copy so a save can tell whether
+      // the user had to correct anything.
+      linePriceRead: { ...item.linePrice, quantity: item.quantity || 0, freeQuantity: item.freeQuantity ?? 0 },
       uncertainFields,
       needsReview: reasons.length > 0,
       reviewReason: reasons,
@@ -932,11 +963,17 @@ Extract EVERY printed item row from the table, from top to bottom. Return ONLY v
       "name": string|null,
       "batchNumber": string|null,
       "expiryDate": string|null,
+      "mrp": number|null,
+      "otherMrp": number|null,
+      "rate": number|null,
+      "discountPercent": number|null,
+      "schemePercent": number|null,
+      "gstPercent": number|null,
+      "lineAmount": number|null,
       "_uncertain_batchNumber": boolean,
       "_uncertain_expiryDate": boolean,
       "_uncertain_quantity": boolean,
-      "_uncertain_freeQuantity": boolean,
-      "_uncertain_rate": boolean
+      "_uncertain_freeQuantity": boolean
     }
   ]
 }
@@ -944,7 +981,7 @@ Extract EVERY printed item row from the table, from top to bottom. Return ONLY v
 Rules:
 - Read the table row-by-row visually from top to bottom. Ensure the items in the output array are in the EXACT SAME ORDER as they are printed in the table.
 - First read the table header row and map each value by visual column position.
-- Extract ONLY item serial number (sn), name, batch number, expiry date, quantity, and free quantity. Ignore MRP, Rate, Discount, GST, HSN, and Amount columns.
+- Extract ONLY the fields in the schema. Ignore HSN and any other column.
 - Expiry date is critical. Read Exp/Expiry/Exp Dt/Exp. columns carefully and format as MM/YY or MM/YYYY (or preserve the printed value if the full date is unclear).
 - Quantity must come only from the QTY column. Do not use pack-size text inside the item name (e.g., 10TAB, 30x10) as quantity.
 
@@ -955,6 +992,17 @@ FREE / SCHEME QUANTITY (bonus units the distributor supplies at no charge):
 - If the column exists but the cell is blank, 0, or "-", use 0. If there is no such column anywhere in the table, use null.
 - Never fold free units into quantity. quantity is the CHARGED count from the QTY column only. Example: QTY 16 with Free 4 must be quantity=16, freeQuantity=4 — never quantity=20.
 - If you cannot tell whether a number is free units or a percentage, set freeQuantity null and _uncertain_freeQuantity true.
+- If the scheme column holds a percentage (a % sign, or values that are clearly a second discount), put it in schemePercent and leave freeQuantity as above.
+
+PRICE COLUMNS (copy each printed number digit by digit; never calculate, correct or swap a value, a wrong-looking number must be copied as printed):
+- mrp: ONLY from the column headed exactly "MRP" (or "M.R.P."). Many bills print "OLD MRP" and/or "NPPA MRP" columns beside it: those are NOT the MRP. Put a value from such a column in otherMrp, never in mrp. Example: MRP 112.40 and OLD MRP 119.90 on a row means mrp=112.40, otherMrp=119.90. Do not pick the larger one.
+- rate: the distributor's price per unit, from "Rate" / "P.Rate" / "PTR" / "Trade Price" / "S.Rate". If there are several, use the one the line amount is calculated from.
+- discountPercent: from "Dis%" / "Disc" / "CD%". schemePercent: from "Sch%" / "Scheme%", or a "Sch%/free" cell that shows a % sign ("2.00%" = 2). Both are percentages. Blank cell = 0. No such column = null.
+- gstPercent: the TOTAL GST % of the row. If CGST % and SGST % are printed separately, add them. Nil rated = 0.
+- lineAmount: the last money column of the row, "Amount" / "Amt" / "Net Amt" / "Value". A box printed beside the table (e.g. "Due Bills Detail" with old invoice numbers and dues) is NOT part of any row: never take a number from it.
+- Read each value from its own column for THAT row. If a cell cannot be read, use null. Never fill it from another column.
+
+OTHER RULES:
 - Keep pack-size text inside the medicine name/unit. Example: "GPM SR 2 TAB 10TAB" can have quantity 20 if the QTY column says 20.
 - Preserve the exact number of item rows visible in the table. Do not summarize or skip rows.
 - If the table spans many rows, continue until the totals/class section begins.
@@ -971,7 +1019,7 @@ CHARACTER-LEVEL PRECISION (batch numbers and expiry dates are dense alphanumeric
 - Expiry dates are usually MM/YY — verify BOTH the month and year digits individually against the image; do not assume a plausible-looking year, read the actual printed digit.
 - If, after careful re-reading, you are still not fully confident in a character, mark that field's _uncertain_* flag true rather than guessing — a null with uncertain=true is far more useful than a confident wrong value.
 
-UNCERTAINTY RULE: For each item, if batchNumber, expiryDate, quantity, or rate text is
+UNCERTAINTY RULE: For each item, if batchNumber, expiryDate, quantity, or freeQuantity text is
 blurry/partially obscured/ambiguous in the image, set the corresponding _uncertain_* field to true.
 Do NOT guess a plausible value for an uncertain field — set null and mark uncertain.
 If digits could be two different numbers (e.g. 0 vs 6, 1 vs 7), set _uncertain_* true.
@@ -1027,6 +1075,10 @@ function reconcileItemPasses(itemsA = [], itemsB = []) {
     console.warn(`[AIService] Item-table double-read row count mismatch: pass A=${itemsA.length}, pass B=${itemsB.length}`);
   }
 
+  const basisOf = (items) => withAmountBasis(items.map((i) => ({ ...i?.linePrice, quantity: i?.quantity })))[0]?.amountBasis;
+  const basisA = basisOf(itemsA);
+  const basisB = basisOf(itemsB);
+
   const reconciled = [];
   for (let i = 0; i < maxLen; i++) {
     const a = itemsA[i];
@@ -1044,8 +1096,16 @@ function reconcileItemPasses(itemsA = [], itemsB = []) {
       _uncertain_expiryDate: !!a?._uncertain_expiryDate || !!b?._uncertain_expiryDate,
       _uncertain_quantity: !!a?._uncertain_quantity || !!b?._uncertain_quantity,
       _uncertain_freeQuantity: !!a?._uncertain_freeQuantity || !!b?._uncertain_freeQuantity,
-      _uncertain_rate: !!a?._uncertain_rate || !!b?._uncertain_rate,
+      linePrice: a?.linePrice ?? b?.linePrice,
     };
+
+    // Two readings are available anyway: if the prices of the first do not add up and the
+    // second's do, take the second's.
+    if (hasBoth && b.linePrice) {
+      const passes = (p, amountBasis) =>
+        checkLine({ ...p, quantity: row.quantity, freeQuantity: row.freeQuantity, amountBasis }).status === 'pass';
+      if (!passes(a.linePrice, basisA) && passes(b.linePrice, basisB)) row.linePrice = b.linePrice;
+    }
 
     if (!hasBoth) {
       // One pass didn't return this row at all — can't cross-verify, so don't trust it blindly.
@@ -1093,5 +1153,7 @@ module.exports = {
   mergeParsedBill,
   parseJsonResponse,
   reconcileItemPasses,
+  readLinePrice,
+  splitLinePrice,
   logAiFilledData,
 };

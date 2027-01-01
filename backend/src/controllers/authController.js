@@ -54,6 +54,7 @@ function publicUser(user) {
     name: user.name,
     shopName: user.shopName,
     email: user.email,
+    netRateExcludesGst: user.netRateExcludesGst,
     createdAt: user.createdAt,
   };
 }
@@ -326,14 +327,15 @@ exports.updateProfile = async (req, res) => {
       }
     }
 
-    const { shopName: newShopName } = req.body;
+    const { shopName: newShopName, netRateExcludesGst } = req.body;
 
     const updatedUser = await withRetry(() => prisma.user.update({
       where: { id: userId },
       data: {
         name: name !== undefined ? name : user.name,
         email: email !== undefined ? email : user.email,
-        shopName: newShopName !== undefined ? newShopName : user.shopName
+        shopName: newShopName !== undefined ? newShopName : user.shopName,
+        ...(typeof netRateExcludesGst === 'boolean' && { netRateExcludesGst })
       }
     }));
 
@@ -346,6 +348,7 @@ exports.updateProfile = async (req, res) => {
         name: updatedUser.name,
         shopName: updatedUser.shopName,
         email: updatedUser.email,
+        netRateExcludesGst: updatedUser.netRateExcludesGst,
         createdAt: updatedUser.createdAt
       }
     });
@@ -389,6 +392,7 @@ exports.getProfile = async (req, res) => {
         name: user.name,
         shopName: user.shopName,
         email: user.email,
+        netRateExcludesGst: user.netRateExcludesGst,
         createdAt: user.createdAt,
         billCount: user._count.bills
       }

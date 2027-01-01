@@ -5,7 +5,7 @@ import Toast from '@/components/ui/Toast';
 import LoadingOverlay from '@/components/ui/LoadingOverlay';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import DistributorFormScreen from '@/components/screens/DistributorFormScreen';
-import { distributorApi } from '@/services/api';
+import { billApi, distributorApi } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   calculateParseConfidence,
@@ -119,7 +119,9 @@ export default function BillFormRedesigned({
     invoiceDate: formatDDMMYYYY(initialData?.invoiceDate) || '',
     dueDate: formatDDMMYYYY(initialData?.dueDate) || '',
     paymentType: initialData?.paymentType || '',
-    grandTotal: initialData?.grandTotal != null ? String(initialData.grandTotal) : '',
+    // Always typed by the user from the bill, never pre-filled from a scan or a file: it is
+    // what goes in the khata, and what the line amounts are checked against.
+    grandTotal: editMode && initialData?.grandTotal != null ? String(initialData.grandTotal) : '',
     items: initialData?.items || [],
   });
 
@@ -161,6 +163,26 @@ export default function BillFormRedesigned({
   const hideToast = () => {
     setToast({ ...toast, visible: false });
   };
+
+  // MRP the same batches had on earlier bills, for the "MRP alag hai" warning
+  const batchList = editMode
+    ? ''
+    : JSON.stringify(formData.items.map(({ name, batchNumber }) => ({ name, batchNumber })));
+  const [previousMrps, setPreviousMrps] = useState({ key: '', mrps: [] });
+  useEffect(() => {
+    if (!userId || !batchList || !/"batchNumber":"[^"]/.test(batchList)) return undefined;
+    let current = true;
+    const timer = setTimeout(() => {
+      billApi
+        .getPreviousMrps(userId, JSON.parse(batchList))
+        .then((res) => current && setPreviousMrps({ key: batchList, mrps: res.mrps || [] }))
+        .catch(() => {}); // only a warning: the bill can be saved without it
+    }, 600);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [userId, batchList]);
 
   // Parse OCR text via the backend AI parser when provided
   useEffect(() => {
@@ -294,6 +316,15 @@ export default function BillFormRedesigned({
 
         return updatedItem;
       }),
+    }));
+  };
+
+  const updateItemPrice = (index, field, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      items: prev.items.map((item, i) =>
+        i === index ? { ...item, linePrice: { ...item.linePrice, [field]: value } } : item
+      ),
     }));
   };
 
@@ -526,6 +557,8 @@ export default function BillFormRedesigned({
         onUpdateItems={updateItems}
         onAddItem={handleAddItem}
         onUpdateItemCell={updateItemCell}
+        onUpdateItemPrice={updateItemPrice}
+        previousMrps={previousMrps.key === batchList ? previousMrps.mrps : []}
         onRemoveItem={handleRemoveItem}
         onVerifyItem={markItemVerified}
         onSubmit={handleSubmit}
